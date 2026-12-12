@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="320" viewBox="0 0 940 320"><rect width="940" height="320" fill="#f3f6f3" rx="14"/><g font-family="Arial, Noto Sans CJK SC, sans-serif" fill="#15363a"><g transform="translate(45 1) scale(1.25)">
+<defs><marker id="t" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#0c7068" d="M0 0L6 3 0 6Z"/></marker><marker id="n" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#343d40" d="M0 0L6 3 0 6Z"/></marker><marker id="g" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#c05028" d="M0 0L6 3 0 6Z"/></marker></defs>
+<g fill="none" stroke="#748687" stroke-width="1.6"><path d="M57 46V193Q110 211 163 193V46"/><ellipse cx="110" cy="46" rx="53" ry="9"/><path stroke-dasharray="3 4" d="M57 193Q110 175 163 193"/></g>
+<path fill="#d0eae6" d="M62 96V187Q110 203 158 187V96Z"/><ellipse cx="110" cy="96" rx="48" ry="8" fill="#a5d7d2"/><path d="M73 65v104" stroke="white" stroke-width="5"/>
+<g stroke="#1f393e" fill="#e4e7e3" stroke-width="2"><rect x="23" y="101" width="31" height="55" rx="7"/><rect x="166" y="101" width="31" height="55" rx="7"/></g>
+<g stroke-width="2.6" fill="none"><path stroke="#0c7068" marker-end="url(#t)" d="M57 128V69"/><path stroke="#0c7068" marker-end="url(#t)" d="M163 128V69"/><path stroke="#343d40" marker-end="url(#n)" d="M57 128H91"/><path stroke="#343d40" marker-end="url(#n)" d="M163 128H129"/><path stroke="#c05028" marker-end="url(#g)" d="M110 131V214"/></g>
+<g fill="#0c7068"><circle cx="57" cy="128" r="4"/><circle cx="163" cy="128" r="4"/></g><circle cx="110" cy="131" r="4" fill="#c05028"/>
+<g font-family="Georgia,serif" font-size="17" font-style="italic"><text x="30" y="83" fill="#0c7068">T₁</text><text x="175" y="83" fill="#0c7068">T₂</text><text x="66" y="150">N₁</text><text x="132" y="150">N₂</text><text x="99" y="237" fill="#c05028">mg</text></g></g><text x="378" y="65" font-weight="700" font-size="24" fill="#17383e" text-anchor="start">N₁、N₂    法向力</text>
+<text x="378" y="99" font-weight="400" font-size="20" fill="#17383e" text-anchor="start">垂直于杯壁，决定接触能提供多少摩擦。</text>
+<text x="378" y="157" font-weight="700" font-size="24" fill="#0c7068" text-anchor="start">T₁、T₂    向上静摩擦力</text>
+<text x="378" y="191" font-weight="400" font-size="20" fill="#17383e" text-anchor="start">沿杯壁共同承担重量，不一定平分。</text>
+<text x="378" y="249" font-weight="700" font-size="24" fill="#b34c23" text-anchor="start">mg    重力</text>
+<text x="378" y="283" font-weight="400" font-size="20" fill="#17383e" text-anchor="start">作用于质心。偏心时还需平衡力矩。</text>
+</g></svg>

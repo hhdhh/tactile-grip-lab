@@ -1,0 +1,12 @@
+#!/usr/bin/env node
+// One offline HTML, including the exact same estimator used by the CLI.
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
+const html=read('web/index.html').replace('<!-- STYLE -->',()=>`<style>${read('web/style.css')}</style>`)
+  .replace('<!-- SCRIPTS -->',()=>['src/grip.js','src/lab.js','web/view.js'].map(f=>`<script>\n${read(f)}</script>`).join('\n'));
+if (process.argv.includes('--check')) {
+  if (html!==read('demo.html')) throw new Error('Rebuild demo.html with node tools/build.js');
+} else fs.writeFileSync(path.join(root,'demo.html'),html);

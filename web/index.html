@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tactile Grip Lab · 触觉抓握实验台</title>
+<!-- STYLE -->
+</head><body><main>
+<header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
+<div class="bar"><span id="source">合成信号 · 本地运行</span><button id="open">导入 JSON</button><input hidden id="file" type="file" accept="application/json,.json"><button id="save">导出当前帧</button></div></header>
+<div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button></nav>
+<div id="warning" role="alert" hidden></div>
+<div class="layout">
+<section class="board"><div class="row"><h2>接触压力场</h2><span id="dims"></span></div>
+<div id="maps"></div>
+<div class="legend"><span>0</span><canvas id="key" width="256" height="12"></canvas><span>≥ 100 kPa</span><span>⊕ 压力中心</span></div>
+<div class="inspect" id="inspect">点选或悬停某个格点，查看原始压力和局部法向力。</div>
+<div class="row chart-title"><h2 id="chartName">单侧法向力</h2><span><i></i> 输入值　<b></b> 参考需求　N</span></div>
+<canvas id="plot" aria-label="首个传感面法向力随帧变化"></canvas>
+</section>
+<section class="controls">
+<div class="decision" id="decision"><strong id="state"></strong><p id="why"></p></div>
+<div class="numbers"><div>首面法向力 · N<output id="force"></output></div><div>单侧需求 · N<output id="goal"></output></div><div>最小摩擦余量 · N<output id="margin"></output></div><div>最高压力 · kPa<output id="peak"></output></div></div>
+<div id="parameters">
+<label>杯子总质量 <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
+<label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
+<label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
+<label class="check"><input type="checkbox" id="loop"> 将建议反馈给虚拟夹爪</label>
+</div>
+<div id="replay" hidden><label>回放帧 <output id="pos"></output><input type="range" id="scrub" min="0" max="0" value="0" step="1"></label><p id="meta"></p><button id="exit">退出回放</button></div>
+<div class="actions"><button id="play">暂停</button><button id="reset">重置本组</button></div>
+</section></div>
+<footer><span id="limits"></span><span>离线研究演示 · 非真机控制器 · 不判定物体安全</span></footer>
+<details><summary>如何读图与复现实验</summary><p>选择「双指夹杯」后切到「摩擦下降」。同样的法向压力，摩擦余量更小。勾选虚拟反馈，观察青线如何靠近虚线。为便于对照，修改参数会重新开始计时。报警会取消反馈。示意箭头仅表示方向，不按比例。</p><p>热力图采用固定量程，深色表示高压力；超出色标的数值仍保留。⊕ 表示压力中心，不代表滑移。点按任一格读取数值。单侧需求不是发给电机的指令。仅法向模式不从质量猜测切向力。</p><p>合成信号每步 25 ms；回放按帧顺序显示，不复现原时钟。支持导入项目 examples 中的 JSON，文件在本机处理。不同面积或形状的触面按各自网格显示。自由抓持时不主动减力。</p></details>
+</main>
+<template id="cup"><div class="glass"><svg viewBox="0 0 220 255" role="img" aria-label="杯体受力：左右法向力、向上摩擦力和向下重力">
+<defs><marker id="t" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#0c7068" d="M0 0L6 3 0 6Z"/></marker><marker id="n" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#343d40" d="M0 0L6 3 0 6Z"/></marker><marker id="g" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#c05028" d="M0 0L6 3 0 6Z"/></marker></defs>
+<g fill="none" stroke="#748687" stroke-width="1.6"><path d="M57 46V193Q110 211 163 193V46"/><ellipse cx="110" cy="46" rx="53" ry="9"/><path stroke-dasharray="3 4" d="M57 193Q110 175 163 193"/></g>
+<path fill="#d0eae6" d="M62 96V187Q110 203 158 187V96Z"/><ellipse cx="110" cy="96" rx="48" ry="8" fill="#a5d7d2"/><path d="M73 65v104" stroke="white" stroke-width="5"/>
+<g stroke="#1f393e" fill="#e4e7e3" stroke-width="2"><rect x="23" y="101" width="31" height="55" rx="7"/><rect x="166" y="101" width="31" height="55" rx="7"/></g>
+<g stroke-width="2.6" fill="none"><path stroke="#0c7068" marker-end="url(#t)" d="M57 128V69"/><path stroke="#0c7068" marker-end="url(#t)" d="M163 128V69"/><path stroke="#343d40" marker-end="url(#n)" d="M57 128H91"/><path stroke="#343d40" marker-end="url(#n)" d="M163 128H129"/><path stroke="#c05028" marker-end="url(#g)" d="M110 131V214"/></g>
+<g fill="#0c7068"><circle cx="57" cy="128" r="4"/><circle cx="163" cy="128" r="4"/></g><circle cx="110" cy="131" r="4" fill="#c05028"/>
+<g font-family="Georgia,serif" font-size="17" font-style="italic"><text x="30" y="83" fill="#0c7068">T₁</text><text x="175" y="83" fill="#0c7068">T₂</text><text x="66" y="150">N₁</text><text x="132" y="150">N₂</text><text x="99" y="237" fill="#c05028">mg</text></g></svg><span id="load"></span></div></template>
+<!-- SCRIPTS -->
+</body></html>

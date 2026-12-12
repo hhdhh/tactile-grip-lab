@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+*.log
+*.local.json
+.env
+.env.*
+/left.png
+/tactile-frame*.json
+/recordings/
+/private/
+/coverage/

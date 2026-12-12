@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="326" viewBox="0 0 940 326"><rect width="940" height="326" fill="#f3f6f3" rx="14"/><g font-family="Arial, Noto Sans CJK SC, sans-serif" fill="#15363a"><rect x="24" y="22" width="270" height="92" rx="7" fill="#dcece7"/><text x="42" y="59" font-weight="700" font-size="22" fill="#17383e" text-anchor="start">采样与对时</text>
+<text x="42" y="91" font-weight="400" font-size="18" fill="#17383e" text-anchor="start">原始值 + 健康状态</text>
+<text x="303" y="77" font-weight="400" font-size="23" fill="#17383e" text-anchor="start">→</text>
+<rect x="335" y="22" width="270" height="92" rx="7" fill="#dcece7"/><text x="353" y="59" font-weight="700" font-size="22" fill="#17383e" text-anchor="start">标定与坐标变换</text>
+<text x="353" y="91" font-weight="400" font-size="18" fill="#17383e" text-anchor="start">Pa、N、采集时间</text>
+<text x="614" y="77" font-weight="400" font-size="23" fill="#17383e" text-anchor="start">→</text>
+<rect x="646" y="22" width="270" height="92" rx="7" fill="#dcece7"/><text x="664" y="59" font-weight="700" font-size="22" fill="#17383e" text-anchor="start">统一触觉帧</text>
+<text x="664" y="91" font-weight="400" font-size="18" fill="#17383e" text-anchor="start">各指独立网格</text>
+<path d="M781 114V142H159V166 M470 142V166 M781 142V166" stroke="#578185" stroke-width="2" fill="none"/><rect x="24" y="166" width="270" height="92" rx="7" fill="#19474b"/><text x="42" y="203" font-weight="700" font-size="22" fill="white" text-anchor="start">人看接触</text>
+<text x="42" y="236" font-weight="400" font-size="18" fill="#d9f1ec" text-anchor="start">固定色标 · 压力中心</text>
+<rect x="335" y="166" width="270" height="92" rx="7" fill="#19474b"/><text x="353" y="203" font-weight="700" font-size="22" fill="white" text-anchor="start">机器分析</text>
+<text x="353" y="236" font-weight="400" font-size="18" fill="#d9f1ec" text-anchor="start">原始矩阵 · 16 位图</text>
+<rect x="646" y="166" width="270" height="92" rx="7" fill="#19474b"/><text x="664" y="203" font-weight="700" font-size="22" fill="white" text-anchor="start">力度建议</text>
+<text x="664" y="236" font-weight="400" font-size="18" fill="#d9f1ec" text-anchor="start">余量 · 限幅 · 否决</text>
+<text x="26" y="299" font-weight="400" font-size="19" fill="#17383e" text-anchor="start">真实执行器和独立安全监督器不在本项目内。图像渲染不进入控制路径。</text>
+</g></svg>

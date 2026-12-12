@@ -1,0 +1,1 @@
+trial_id,split,object_code,material,condition,mass_kg,com_offset_mm,grasp,control_group,calibration_id,recording,slip_truth_ms,alarm_ms,max_displacement_mm,max_rotation_deg,mean_side_N,max_pad_N,peak_Pa,delay_ms,limit_violation,dropped,damaged,aborted,notes

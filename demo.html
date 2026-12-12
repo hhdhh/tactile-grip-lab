@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tactile Grip Lab · 触觉抓握实验台</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#172c30;font:14px/1.55 "Helvetica Neue",Arial,"Noto Sans CJK SC",sans-serif}main{width:min(1176px,94%);margin:auto;padding:20px 0 36px}header,.brand,.bar,.row,.heading,.legend,footer,nav,.actions,.check{display:flex;align-items:center;gap:12px}header,.heading,.row,footer{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid #d7deda}.brand{font:bold 21px Georgia;letter-spacing:-.6px}.bar,footer,.row span,.legend,#clock,#meta,.inspect,details,.glass span{font-size:13px;color:#506161}.heading{margin:20px 0 12px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-1px}h2{font-size:17px}button{font:inherit;font-weight:500;border-radius:5px;padding:7px 14px;cursor:pointer;border:1px solid #d7deda;background:#fff;color:#1d3335}button:hover{border-color:#517b79}button:focus-visible,input:focus-visible{outline:3px solid #c97b4d;outline-offset:2px}button[aria-pressed=true],#play{background:#143f41;border-color:#143f41;color:white}nav{gap:6px;flex-wrap:wrap;margin-bottom:18px}nav button{background:transparent}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}section{border:1px solid #eaeaea;border-radius:10px;background:white;padding:22px;min-width:0}.controls{display:flex;flex-direction:column;gap:16px}.decision{background:#e8f3ee;color:#18554c;border-radius:6px;padding:13px 16px;min-height:96px}.decision strong{font-size:20px}.decision p{margin-top:3px;font-size:13px}.decision[data-state=BLOCK],#warning{color:#8b3224;background:#fbeae5}.decision[data-state=RAISE],.decision[data-state=TRIM]{color:#764714;background:#fff1d9}.decision[data-state=OBSERVE]{background:#eef1f4;color:#354b65}#warning{padding:12px;margin-bottom:15px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:#516163;font-size:13px;border-bottom:1px solid #e3e6e5;padding-bottom:12px}output,#clock,.reading,.glass span{font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-variant-numeric:tabular-nums}.numbers output{font-size:27px;line-height:1.35;display:block;color:#142e32;letter-spacing:-1px}label{display:block;font-size:14px}label output{float:right;font-weight:bold;color:#11615c}input{accent-color:#166e69;cursor:pointer}input[type=range]{margin:6px 0 13px;width:100%;display:block}input[type=checkbox]{width:17px;height:17px;margin:0}.actions{margin-top:auto}.actions button{flex:1}#maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));justify-items:center;align-items:center;gap:14px;margin:17px 0 14px;padding:12px 10px;background:#f8faf8;border-radius:6px}.pad,.glass{min-width:0;width:100%;text-align:center}.glass{max-width:230px}.glass svg{display:block;width:100%}.pad canvas{display:block;cursor:crosshair;margin:8px auto;max-width:100%;border-radius:3px}.pad strong{font-size:14px}.reading{font-size:12px;display:block;overflow-wrap:anywhere}.legend{justify-content:center;gap:8px;flex-wrap:wrap}#key{width:min(42%,245px);height:10px;border-radius:2px}.inspect{text-align:center;margin-top:8px;min-height:23px}.chart-title{margin-top:14px;padding-top:13px;border-top:1px solid #e3e6e5}.row i,.row b{display:inline-block;width:17px;vertical-align:middle;border-top:2px solid #136961}.row b{border-top:2px dashed #b94a23}#plot{display:block;width:100%;height:106px;margin-top:5px}footer{margin:14px 0;flex-wrap:wrap}details{border-top:1px solid #d7deda;padding-top:13px}summary{cursor:pointer;color:#223c3e;font-weight:600}details p,#meta{margin:10px 0}#replay{overflow-wrap:anywhere}[hidden]{display:none!important}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.bar{flex-wrap:wrap}.bar span{display:none}.controls{display:grid;grid-template-columns:1fr 1fr}.actions{grid-column:1/3}.decision{grid-column:1/3}.numbers{border:0}.row{flex-wrap:wrap}}
+@media(max-width:580px){main{width:94%;padding-top:14px}section{padding:13px}header,footer{align-items:start;flex-direction:column}.bar span{display:block}button{font-size:13px;padding:6px 9px}.bar,nav{gap:5px}#maps{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 6px}.glass{display:none}#maps.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{display:flex}.row span,.inspect,.reading,.legend{font-size:11px}.heading{flex-wrap:wrap;gap:5px}.numbers{padding-bottom:0}.actions{width:100%}#source{font-size:11px}.legend{gap:5px}.row{gap:4px}.tri .reading{font-size:10px}.tri .pad strong{font-size:12px}}
+@media(min-width:581px){#maps.pair,#maps.tri{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+</style>
+</head><body><main>
+<header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
+<div class="bar"><span id="source">合成信号 · 本地运行</span><button id="open">导入 JSON</button><input hidden id="file" type="file" accept="application/json,.json"><button id="save">导出当前帧</button></div></header>
+<div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button></nav>
+<div id="warning" role="alert" hidden></div>
+<div class="layout">
+<section class="board"><div class="row"><h2>接触压力场</h2><span id="dims"></span></div>
+<div id="maps"></div>
+<div class="legend"><span>0</span><canvas id="key" width="256" height="12"></canvas><span>≥ 100 kPa</span><span>⊕ 压力中心</span></div>
+<div class="inspect" id="inspect">点选或悬停某个格点，查看原始压力和局部法向力。</div>
+<div class="row chart-title"><h2 id="chartName">单侧法向力</h2><span><i></i> 输入值　<b></b> 参考需求　N</span></div>
+<canvas id="plot" aria-label="首个传感面法向力随帧变化"></canvas>
+</section>
+<section class="controls">
+<div class="decision" id="decision"><strong id="state"></strong><p id="why"></p></div>
+<div class="numbers"><div>首面法向力 · N<output id="force"></output></div><div>单侧需求 · N<output id="goal"></output></div><div>最小摩擦余量 · N<output id="margin"></output></div><div>最高压力 · kPa<output id="peak"></output></div></div>
+<div id="parameters">
+<label>杯子总质量 <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
+<label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
+<label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
+<label class="check"><input type="checkbox" id="loop"> 将建议反馈给虚拟夹爪</label>
+</div>
+<div id="replay" hidden><label>回放帧 <output id="pos"></output><input type="range" id="scrub" min="0" max="0" value="0" step="1"></label><p id="meta"></p><button id="exit">退出回放</button></div>
+<div class="actions"><button id="play">暂停</button><button id="reset">重置本组</button></div>
+</section></div>
+<footer><span id="limits"></span><span>离线研究演示 · 非真机控制器 · 不判定物体安全</span></footer>
+<details><summary>如何读图与复现实验</summary><p>选择「双指夹杯」后切到「摩擦下降」。同样的法向压力，摩擦余量更小。勾选虚拟反馈，观察青线如何靠近虚线。为便于对照，修改参数会重新开始计时。报警会取消反馈。示意箭头仅表示方向，不按比例。</p><p>热力图采用固定量程，深色表示高压力；超出色标的数值仍保留。⊕ 表示压力中心，不代表滑移。点按任一格读取数值。单侧需求不是发给电机的指令。仅法向模式不从质量猜测切向力。</p><p>合成信号每步 25 ms；回放按帧顺序显示，不复现原时钟。支持导入项目 examples 中的 JSON，文件在本机处理。不同面积或形状的触面按各自网格显示。自由抓持时不主动减力。</p></details>
+</main>
+<template id="cup"><div class="glass"><svg viewBox="0 0 220 255" role="img" aria-label="杯体受力：左右法向力、向上摩擦力和向下重力">
+<defs><marker id="t" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#0c7068" d="M0 0L6 3 0 6Z"/></marker><marker id="n" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#343d40" d="M0 0L6 3 0 6Z"/></marker><marker id="g" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#c05028" d="M0 0L6 3 0 6Z"/></marker></defs>
+<g fill="none" stroke="#748687" stroke-width="1.6"><path d="M57 46V193Q110 211 163 193V46"/><ellipse cx="110" cy="46" rx="53" ry="9"/><path stroke-dasharray="3 4" d="M57 193Q110 175 163 193"/></g>
+<path fill="#d0eae6" d="M62 96V187Q110 203 158 187V96Z"/><ellipse cx="110" cy="96" rx="48" ry="8" fill="#a5d7d2"/><path d="M73 65v104" stroke="white" stroke-width="5"/>
+<g stroke="#1f393e" fill="#e4e7e3" stroke-width="2"><rect x="23" y="101" width="31" height="55" rx="7"/><rect x="166" y="101" width="31" height="55" rx="7"/></g>
+<g stroke-width="2.6" fill="none"><path stroke="#0c7068" marker-end="url(#t)" d="M57 128V69"/><path stroke="#0c7068" marker-end="url(#t)" d="M163 128V69"/><path stroke="#343d40" marker-end="url(#n)" d="M57 128H91"/><path stroke="#343d40" marker-end="url(#n)" d="M163 128H129"/><path stroke="#c05028" marker-end="url(#g)" d="M110 131V214"/></g>
+<g fill="#0c7068"><circle cx="57" cy="128" r="4"/><circle cx="163" cy="128" r="4"/></g><circle cx="110" cy="131" r="4" fill="#c05028"/>
+<g font-family="Georgia,serif" font-size="17" font-style="italic"><text x="30" y="83" fill="#0c7068">T₁</text><text x="175" y="83" fill="#0c7068">T₂</text><text x="66" y="150">N₁</text><text x="132" y="150">N₂</text><text x="99" y="237" fill="#c05028">mg</text></g></svg><span id="load"></span></div></template>
+<script>
+// Tactile Grip Lab | MIT | Offline estimator. No actuator interface.
+'use strict';
+const Grip = (() => {
+  const ok = (v, why) => { if (!v) throw new Error(why); };
+  const num = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
+  const list = (x, max=256) => Array.isArray(x) && x.length > 0 && x.length <= max;
+
+  // Calibrated mean pressure over square cells; origin at upper left edge.
+  function features(pad) {
+    const {id, p_Pa:grid, pitch_mm:d, shear_N:s, status} = pad;
+    ok(typeof id === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(id), 'ID');
+    ok(status === 'ok', 'SENSOR');
+    ok(num(d,0.001,1000) && list(grid) && list(grid[0]), 'GRID');
+    const w = grid[0].length, h = grid.length;
+    let sum=0, x=0, y=0, peak=0, active=0;
+    for (let r=0; r<h; r++) {
+      ok(list(grid[r]) && grid[r].length === w, 'GRID');
+      for (let c=0; c<w; c++) {
+        const p = grid[r][c];
+        ok(num(p,0,1e9), 'PRESSURE');
+        sum += p; x += (c+0.5)*p; y += (r+0.5)*p;
+        peak = Math.max(peak,p);
+        if (p >= 1000) active++;
+      }
+    }
+    if (s != null) ok(Array.isArray(s) && s.length===2 && num(s[0],-1e6,1e6) && num(s[1],-1e6,1e6), 'SHEAR');
+    return {id, rows:h, cols:w, pitch_mm:d, normal_N:sum*d*d*1e-6,
+      peak_Pa:peak, area_mm2:active*d*d, cop_mm:sum ? [x*d/sum,y*d/sum] : null,
+      tangent_N:s == null ? null : Math.hypot(...s), up_N:s == null ? null : s[1]};
+  }
+
+  // A scalar reference q per side. Tripod splits the opposing side equally.
+  const models = {pinch:[['L','R'],[1,1]], tripod:[['T','I','M'],[1,0.5,0.5]]};
+  class Advisor {
+    constructor(c) {
+      ok(c && ['pinch','tripod','observe'].includes(c.model), 'MODEL');
+      ok(num(c.limit_N,0.01,1e5) && num(c.limit_Pa,1,1e9), 'LIMITS');
+      if (c.model !== 'observe') {
+        ok(num(c.load_N,0.01,1e5) && num(c.mu,0.001,10) && num(c.factor,1.01,10)
+           && num(c.rate_N_s,0.001,1e4), 'CONFIG');
+      }
+      this.c=Object.freeze({...c});
+      this.last=null;
+    }
+    step(frame, now_ms) {
+      if (this.fault) return {state:'FAULT',reason:this.fault,next_N:null,pads:[]};
+      try { return this.evaluate(frame,now_ms); }
+      catch (err) {
+        this.fault=err instanceof TypeError ? 'FORMAT' : err.message;
+        return {state:'FAULT',reason:this.fault,next_N:null,pads:[]};
+      }
+    }
+    evaluate(f, now) {
+      const {t_ms:t, pads:raw, phase, slip}=f, c=this.c;
+      ok(num(t,0,Number.MAX_SAFE_INTEGER) && num(now,t,t+100), 'TIME');
+      ok(this.last===null || (t>this.last && t-this.last<=100), 'GAP');
+      ok(list(raw,16) && typeof slip==='boolean' && ['supported','free'].includes(phase), 'FORMAT');
+      const dt=this.last===null ? 0 : (t-this.last)/1000;
+      this.last=t;
+      const pads=Array.from(raw,features);
+      const names=pads.map(p=>p.id);
+      ok(new Set(names).size===pads.length, 'DUPLICATE_ID');
+      if (c.model!=='observe') ok(names.join()===models[c.model][0].join(), 'PAD_ORDER');
+      const key=JSON.stringify(pads.map(p=>[p.id,p.rows,p.cols,p.pitch_mm]));
+      ok(!this.geometry || this.geometry===key, 'GEOMETRY');
+      this.geometry=key;
+      const stop=(state,reason)=>({state,reason,pads,next_N:null});
+      if (slip) return stop('BLOCK','SLIP');
+      if (pads.some(p=>p.normal_N>=c.limit_N || p.peak_Pa>=c.limit_Pa)) return stop('BLOCK','LIMIT');
+      if (c.model==='observe' || pads.some(p=>p.tangent_N===null)) return stop('OBSERVE','NO_MODEL_OR_SHEAR');
+      if (pads.some(p=>p.normal_N<0.05)) return stop('BLOCK','CONTACT');
+      const [,b]=models[c.model];
+      const q=pads.map((p,i)=>p.normal_N/b[i]);
+      for (const p of pads) {
+        p.reserve_N=c.mu*p.normal_N-p.tangent_N;
+        p.utilization=p.tangent_N/(c.mu*p.normal_N);
+      }
+      const required_N=c.factor/c.mu * Math.max(c.load_N/2,...pads.map((p,i)=>p.tangent_N/b[i]));
+      const low=Math.min(...q), high=Math.max(...q);
+      const block=reason=>({...stop('BLOCK',reason),required_N});
+      if (high>1.1*low) return block('IMBALANCE');
+      const up=pads.reduce((v,p)=>v+p.up_N,0);
+      if (phase==='free' && (Math.abs(up-c.load_N)>0.1*c.load_N || pads.some(p=>p.up_N<0))) return block('LOAD');
+      // A fixed shape extrapolation can veto a target; it cannot certify one.
+      if (required_N>=c.limit_N || pads.some((p,i)=>p.peak_Pa*required_N/q[i]>=c.limit_Pa)) return block('INFEASIBLE');
+      if (pads.some(p=>p.reserve_N<=0)) return block('CONE');
+      let state='HOLD';
+      if (low < required_N-1e-9) state='RAISE';
+      else if (phase==='supported' && low>1.05*required_N) state='TRIM';
+      if (state==='TRIM' && b.some(weight=>weight*required_N<0.05)) return block('CONTACT_FLOOR');
+      const step=c.rate_N_s*dt;
+      const next_N=pads.map((p,i)=>{
+        const diff=required_N-q[i];
+        const delta=state==='RAISE' ? Math.max(0,Math.min(diff,step))
+          : state==='TRIM' ? Math.max(diff,-step/4) : 0;
+        return p.normal_N+delta*b[i];
+      });
+      return {state,pads,required_N,next_N};
+    }
+  }
+  return {features,Advisor};
+})();
+if (typeof module !== 'undefined') module.exports = Grip;
+</script>
+<script>
+// Synthetic pressure source and local replay. Not a dynamics solver.
+'use strict';
+const Lab = ((api) => {
+  function frame(c,t,q,opts={}) {
+    const tripod=c.model==='tripod';
+    const names=tripod ? ['T','I','M'] : ['L','R'];
+    const pads=names.map((id,i)=>{
+      const share=tripod && i>0 ? 0.5 : 1;
+      const d=1.25, k=opts.spot && !i ? 0.44 : 1;
+      const x=7.5+(i ? 1 : -1)*0.8+0.8*Math.sin(t/750+i);
+      const y=11.5+1.2*Math.cos(t/950+i*2)+(i===2 ? 2 : 0);
+      let sum=0;
+      const grid=Array.from({length:24},(_,r)=>Array.from({length:16},(_,col)=>{
+        const dx=col-x+(r-y)*(i ? -0.15 : 0.13);
+        const v=Math.exp(-0.5*((dx/2.1)**2+((r-y)/3.4)**2)/(k*k));
+        sum+=v;return v;
+      }));
+      const scale=q*share*1e6/(sum*d*d);
+      const p_Pa=grid.map(row=>row.map(v=>v*scale));
+      const shear_N=opts.normalOnly ? null : [0,opts.supported ? 0 : c.load_N*share/2];
+      return {id,pitch_mm:d,status:'ok',p_Pa,shear_N};
+    });
+    return {t_ms:t,phase:opts.supported ? 'supported' : 'free',slip:!!opts.slip,pads};
+  }
+
+  function replay(data) {
+    if (data?.version!==1 || !Array.isArray(data.frames) || !data.frames.length || data.frames.length>5000)
+      throw new Error('RECORDING');
+    const controller=new api.Advisor(data.config);
+    return data.frames.map((f,i)=>{
+      const r=controller.step(f,f?.t_ms);
+      if (r.state==='FAULT') throw new Error(`frame ${i}: ${r.reason}`);
+      return r;
+    });
+  }
+  return {frame,replay};
+})(typeof module!=='undefined' ? require('./grip') : Grip);
+if (typeof module!=='undefined') module.exports=Lab;
+</script>
+<script>
+/* global Grip, Lab */
+'use strict';
+(() => {
+  const $=id=>document.getElementById(id);
+  const txt=(id,v)=>{ $(id).textContent=v; };
+  const fmt=(v,k=2)=>Number.isFinite(v) ? v.toFixed(k) : '—';
+  const explain={
+    HOLD:['保持当前力度','按当前假设，摩擦余量达到设定目标。不能据此排除转动或局部初滑。'],
+    RAISE:['建议补力','单侧夹力低于目标。仅在虚拟反馈中逐步增加，不代表物体已经滑动。'],
+    TRIM:['有支撑，缓慢减力','只在确认物体有支撑时回调。悬空状态不自动松手。'],
+    OBSERVE:['仅观察','未启用受力模型或缺少切向测量。可查看压力，不能确认防滑余量。'],
+    BLOCK:['暂停建议','当前条件不适用。']
+  };
+  const reasons={CONTACT_FLOOR:'回调目标低于可用接触范围，已取消减力。',LIMIT:'已达力或局部压力上限。改变接触位置或衬垫，不再加力。',
+    INFEASIBLE:'需求达到或超过力或预计压力上限。不要继续提起。',CONE:'已触及或超出保守摩擦边界。不代表检测到了滑动。',
+    SLIP:'外部滑移标志已触发。没有自动加力或松手。',CONTACT:'缺少预期接触。',IMBALANCE:'各指偏离预设分担比例。',LOAD:'竖直分力与载荷假设不一致。'};
+  const stops=[[232,242,239],[170,221,205],[79,179,166],[20,128,134],[18,76,103],[16,32,62]];
+  const colors=Array.from({length:256},(_,i)=>{
+    const u=i/255*5,k=Math.min(4,Math.floor(u));
+    return `rgb(${stops[k].map((v,j)=>Math.round(v+(stops[k+1][j]-v)*(u-k))).join(',')})`;
+  });
+  const key=$('key').getContext('2d');
+  colors.forEach((v,i)=>{key.fillStyle=v;key.fillRect(i,0,1,12);});
+  let scene=0,t=0,q=4,playing=true,ctrl,cfg,current,result,history=[],data,rows,index=0,probe;
+  const maps=[];
+  function setupMaps(){
+    maps.length=0;probe=null;$('maps').replaceChildren();
+    $('maps').className=cfg.model==='tripod' ? 'tri' : (!data && scene!==5 ? 'pair' : '');
+    txt('inspect','点选或悬停某个格点，查看原始压力和局部法向力。');
+    const names={L:'左指',R:'右指',T:'拇指',I:'食指',M:'中指'};
+    current.pads.forEach((p,i)=>{
+      const box=document.createElement('div');box.className='pad';
+      const h=document.createElement('strong');h.textContent=(data ? p.id : `${names[p.id]} / ${p.id}`);
+      const canvas=document.createElement('canvas'), label=document.createElement('span');
+      canvas.setAttribute('aria-label',h.textContent+' 压力图');label.className='reading';
+      box.append(h,canvas,label);$('maps').append(box);
+      const w=p.p_Pa[0].length, r=p.p_Pa.length, s=Math.min(24,Math.max(2,Math.floor(780/Math.max(w,r))));
+      canvas.width=w*s;canvas.height=r*s;canvas.style.width=Math.min(220,250*w/r)+'px';
+      function select(e){
+        const rect=canvas.getBoundingClientRect();
+        const x=Math.floor(w*(e.clientX-rect.left)/rect.width), y=Math.floor(r*(e.clientY-rect.top)/rect.height);
+        if (x>=0 && x<w && y>=0 && y<r){probe={i,x,y};inspect();}
+      }
+      canvas.onpointermove=canvas.onpointerdown=select;
+      maps.push({canvas,label,s});
+      if (!data && i===0 && cfg.model==='pinch' && scene!==5) $('maps').append($('cup').content.cloneNode(true));
+    });
+  }
+  function inspect(){
+    if(!probe)return;
+    const {i,x,y}=probe,p=current.pads[i], v=p.p_Pa[y][x];
+    txt('inspect',`${p.id} [${y}, ${x}]　${fmt(v/1000)} kPa　·　${fmt(v*p.pitch_mm**2/1000,3)} mN　·　格点边长 ${p.pitch_mm} mm`);
+  }
+  function paint(p,i){
+    const {canvas,label,s}=maps[i],ctx=canvas.getContext('2d'), a=result.pads[i];
+    ctx.fillStyle='#fafbf8';ctx.fillRect(0,0,canvas.width,canvas.height);
+    p.p_Pa.forEach((row,y)=>row.forEach((v,x)=>{
+      ctx.fillStyle=colors[Math.min(255,Math.round(255*v/100000))];
+      const gap=s>8 ? 1.7 : 0;ctx.fillRect(x*s,y*s,s-gap,s-gap);
+    }));
+    if (a.cop_mm){
+      const [x,y]=a.cop_mm.map(v=>v*s/p.pitch_mm),r=Math.min(canvas.width,canvas.height)*0.044;
+      ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.moveTo(x-r*1.55,y);ctx.lineTo(x+r*1.55,y);
+      ctx.moveTo(x,y-r*1.55);ctx.lineTo(x,y+r*1.55);
+      ctx.strokeStyle='#162e37';ctx.lineWidth=r/3;ctx.stroke();ctx.strokeStyle='white';ctx.lineWidth=r/6;ctx.stroke();
+    }
+    label.textContent=`${fmt(a.normal_N)} N · ${fmt(a.area_mm2,0)} mm²`;
+  }
+  function chart(){
+    const cv=$('plot'),w=cv.clientWidth,h=cv.clientHeight,ctx=cv.getContext('2d');
+    cv.width=w*2;cv.height=h*2;ctx.scale(2,2);
+    const top=Math.max(2,Math.ceil(Math.max(...history.flat().filter(Number.isFinite))*1.2));
+    const y=v=>h-19-(h-30)*v/top;
+    ctx.font='11px monospace';ctx.fillStyle='#617878';
+    for(const v of [0,top/2,top]){
+      ctx.fillText(String(v),2,y(v)+4);ctx.fillStyle='#e6eae9';ctx.fillRect(38,y(v),w-40,1);ctx.fillStyle='#617878';
+    }
+    const step=(w-45)/Math.max(1,history.length-1);
+    for(const col of [1,0]){
+      ctx.strokeStyle=ctx.fillStyle=col ? '#b94a23' : '#136961';ctx.lineWidth=2;ctx.setLineDash(col ? [6,5]:[]);ctx.beginPath();
+      history.forEach((p,i)=>{if(Number.isFinite(p[col]))ctx.lineTo(39+step*i,y(p[col]));});ctx.stroke();
+      const end=history.at(-1)?.[col];if(Number.isFinite(end)){
+        ctx.beginPath();ctx.arc(39+step*(history.length-1),y(end),3,0,Math.PI*2);ctx.fill();
+      }
+    }
+    ctx.fillStyle='#617878';ctx.fillText(`最近 ${history.length} 帧`,39,h-2);
+  }
+  function draw(rebuild=false){
+    if(rebuild)setupMaps();
+    const {pads,state,reason,required_N}=result;
+    const [title,description]=explain[state];
+    txt('state',title);txt('why',reasons[reason]||description);$('decision').dataset.state=state;
+    txt('clock',`t = ${fmt(current.t_ms/1000,3)} s  /  ${current.phase==='free'?'无支撑':'有支撑'}`);
+    const dims=new Set(pads.map(p=>`${p.cols} × ${p.rows}`));
+    txt('dims',`${pads.length} 个触面　/　${dims.size===1 ? [...dims][0]+'（列 × 行）' : '多种尺寸'}`);
+    if($('load'))txt('load',`载荷 ${fmt(cfg.load_N,3)} N`);
+    txt('force',fmt(pads[0].normal_N));txt('goal',fmt(required_N));txt('margin',fmt(Math.min(...pads.map(p=>p.reserve_N))));
+    txt('peak',fmt(Math.max(...pads.map(p=>p.peak_Pa))/1000,1));
+    txt('chartName',cfg.model==='observe'?'首面法向力':'单侧法向力');
+    txt('limits',`单面限制 ${cfg.limit_N} N / ${fmt(cfg.limit_Pa/1000,1)} kPa`+(cfg.model==='observe'?'':`　·　目标系数 ${cfg.factor}`));
+    if (data) {
+      $('scrub').value=index;txt('pos',`${index+1} / ${rows.length}`);
+      txt('meta',`${cfg.model}　μ = ${fmt(cfg.mu)}　载荷 ${fmt(cfg.load_N,3)} N`);
+    }else{
+      txt('ma',$('mass').value+' g');txt('muval',fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
+      if(!result.next_N)$('loop').checked=false;
+      $('loop').disabled=!result.next_N;$('q').disabled=$('loop').checked;
+    }
+    current.pads.forEach(paint);inspect();chart();
+  }
+  const value=r=>[r.pads[0].normal_N,r.required_N];
+  function renderFrame(rebuild){
+    current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,slip:scene===6});
+    result=ctrl.step(current,t);
+    history.push(value(result));if(history.length>160)history.shift();draw(rebuild);
+  }
+  function play(on){playing=on;txt('play',on?'暂停':'播放');}
+  function mode(){
+    $('parameters').hidden=!!data;$('replay').hidden=!data;
+    txt('source',data?'文件回放 · 本地运行':'合成信号 · 本地运行');
+    document.querySelectorAll('[data-scene]').forEach((b,i)=>b.setAttribute('aria-pressed',String(!data&&i===scene)));
+  }
+  function init(){
+    data=rows=null;history=[];t=0;q=Number($('q').value);$('warning').hidden=true;
+    cfg={model:scene===3?'tripod':'pinch',load_N:Number($('mass').value)*9.81/1000,mu:Number($('mu').value),
+      factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);
+  }
+  function preset(i){
+    scene=i;$('mu').value=i===1?0.4:0.6;$('mass').value=300;$('q').value=i===5?5:4;
+    $('loop').checked=false;init();play(true);
+  }
+  function show(i,rebuild=false){
+    index=i;current=data.frames[i];result=rows[i];history=rows.slice(Math.max(0,i-159),i+1).map(value);draw(rebuild);
+  }
+  $('scenes').onclick=e=>{if(e.target.dataset.scene!==undefined)preset(Number(e.target.dataset.scene));};
+  for(const id of ['mass','mu','q'])$(id).oninput=init;
+  $('loop').onchange=()=>{$('q').disabled=$('loop').checked;if($('loop').checked)play(true);};
+  $('play').onclick=()=>{if(data&&!playing&&index===rows.length-1)show(0);play(!playing);};
+  $('reset').onclick=()=>{if(data){play(false);show(0);}else preset(scene);};
+  $('exit').onclick=()=>preset(0);
+  $('scrub').oninput=()=>{play(false);show(Number($('scrub').value));};
+  $('open').onclick=()=>$('file').click();
+  $('file').onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    e.target.value='';play(false);
+    try {
+      if(file.size>10*1024*1024)throw new Error('文件超过 10 MiB');
+      const record=JSON.parse(await file.text()), results=Lab.replay(record);
+      data=record;cfg=data.config;rows=results;$('scrub').max=rows.length-1;
+      $('warning').hidden=true;mode();show(0,true);
+    } catch(err){txt('warning','无法加载，已暂停：'+err.message);$('warning').hidden=false;}
+  };
+  $('save').onclick=()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,config:cfg,frames:[current]})],{type:'application/json'}));
+    link.download='tactile-frame.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1200);
+  };
+  window.addEventListener('resize',chart);
+  preset(0);
+  setInterval(()=>{
+    if(!playing)return;
+    if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
+    if($('loop').checked && result.next_N)q=result.next_N[0];
+    t+=25;renderFrame(false);
+  },25);
+})();
+</script>
+</body></html>
