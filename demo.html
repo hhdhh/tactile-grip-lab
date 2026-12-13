@@ -7,13 +7,30 @@
 @media(max-width:920px){.layout{grid-template-columns:1fr}.bar{flex-wrap:wrap}.bar span{display:none}.controls{display:grid;grid-template-columns:1fr 1fr}.actions{grid-column:1/3}.decision{grid-column:1/3}.numbers{border:0}.row{flex-wrap:wrap}}
 @media(max-width:580px){main{width:94%;padding-top:14px}section{padding:13px}header,footer{align-items:start;flex-direction:column}.bar span{display:block}button{font-size:13px;padding:6px 9px}.bar,nav{gap:5px}#maps{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 6px}.glass{display:none}#maps.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{display:flex}.row span,.inspect,.reading,.legend{font-size:11px}.heading{flex-wrap:wrap;gap:5px}.numbers{padding-bottom:0}.actions{width:100%}#source{font-size:11px}.legend{gap:5px}.row{gap:4px}.tri .reading{font-size:10px}.tri .pad strong{font-size:12px}}
 @media(min-width:581px){#maps.pair,#maps.tri{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.analysis{margin-top:16px}.bar{flex-wrap:wrap}.bar button{white-space:nowrap}
+#scenario,.note,#match,#matchError{font-size:13px;line-height:1.6}
+#scenario{background:#f4f6f2;padding:8px 12px;border-left:3px solid #29776c;margin-bottom:12px}
+.note{color:#506161;margin:9px 0 0}.analysis h2{font-size:16px}
+#diagnostics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:12px;margin:13px 0}
+.sense{min-width:0;background:#f6f8f6;border:1px solid #e2eae6;border-radius:6px;padding:12px 14px}
+.sense .id{overflow-wrap:anywhere;color:#125651;font-size:15px;max-width:60%}
+.sense .top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.sense .top span{font-size:13px}.sense .vector{width:40px;height:40px;flex:none}
+.sense dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.sense dt{font-size:12px;color:#506161}.sense dd{margin:0;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sense meter{display:block;width:100%;height:10px}.sense[data-risk=true]{background:#fff4e4;border-color:#e9d7c1}
+.library,.form{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.library{border-top:1px solid #e2eae6;margin-top:16px;padding-top:15px}.form input{font:inherit;padding:7px 10px;width:146px;min-width:0;border:1px solid #cbd7d3;border-radius:4px;cursor:text}
+#match{margin-top:10px;color:#145f57;overflow-wrap:anywhere}#matchError{color:#9e4528}
+button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay button{padding:6px 9px}
+@media(max-width:580px){.form input{width:100%}.sense{padding:10px}.sense dt{font-size:11px}.sense dd{font-size:14px}.library{gap:14px}.analysis .row span{font-size:12px}}
 
 </style>
 </head><body><main>
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
-<div class="bar"><span id="source">合成信号 · 本地运行</span><button id="open">导入 JSON</button><input hidden id="file" type="file" accept="application/json,.json"><button id="save">导出当前帧</button></div></header>
+<div class="bar"><span id="source">合成信号 · 本地运行</span><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button></nav>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><span id="dims"></span></div>
@@ -27,16 +44,27 @@
 <div class="decision" id="decision"><strong id="state"></strong><p id="why"></p></div>
 <div class="numbers"><div>首面法向力 · N<output id="force"></output></div><div>单侧需求 · N<output id="goal"></output></div><div>最小摩擦余量 · N<output id="margin"></output></div><div>最高压力 · kPa<output id="peak"></output></div></div>
 <div id="parameters">
-<label>杯子总质量 <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
+<p id="scenario" hidden></p>
+<label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
 <label class="check"><input type="checkbox" id="loop"> 将建议反馈给虚拟夹爪</label>
 </div>
-<div id="replay" hidden><label>回放帧 <output id="pos"></output><input type="range" id="scrub" min="0" max="0" value="0" step="1"></label><p id="meta"></p><button id="exit">退出回放</button></div>
+<div id="replay" hidden><label>回放帧 <output id="pos"></output><input type="range" id="scrub" min="0" max="0" value="0" step="1"></label><p id="meta"></p><button id="event">首个拦截</button> <button id="exit">退出回放</button></div>
 <div class="actions"><button id="play">暂停</button><button id="reset">重置本组</button></div>
 </section></div>
+<section class="analysis">
+<div class="row"><h2>逐指受力</h2><span id="weak"></span></div>
+<div id="diagnostics"></div>
+<p class="note">箭头表示每个触面的切向合力方向，非单点剪切。边缘占比指最外圈承担的法向力比例。破折号表示数据不足。</p>
+<div class="library">
+<div><h2>接触印迹比对</h2><p class="note">只比较相同布局下的压力分布，不参与力度决策。最多 12 个样本，同名更新，刷新清空。</p></div>
+<div class="form"><input id="tag" aria-label="样本名称" maxlength="48" placeholder="样本名，如空杯"><button id="learn">记住当前帧</button><button id="clearBank">清空样本</button></div>
+</div>
+<p id="match"></p><p id="matchError" role="alert"></p>
+</section>
 <footer><span id="limits"></span><span>离线研究演示 · 非真机控制器 · 不判定物体安全</span></footer>
-<details><summary>如何读图与复现实验</summary><p>选择「双指夹杯」后切到「摩擦下降」。同样的法向压力，摩擦余量更小。勾选虚拟反馈，观察青线如何靠近虚线。为便于对照，修改参数会重新开始计时。报警会取消反馈。示意箭头仅表示方向，不按比例。</p><p>热力图采用固定量程，深色表示高压力；超出色标的数值仍保留。⊕ 表示压力中心，不代表滑移。点按任一格读取数值。单侧需求不是发给电机的指令。仅法向模式不从质量猜测切向力。</p><p>合成信号每步 25 ms；回放按帧顺序显示，不复现原时钟。支持导入项目 examples 中的 JSON，文件在本机处理。不同面积或形状的触面按各自网格显示。自由抓持时不主动减力。</p></details>
+<details><summary>如何读图与复现实验</summary><p>选择「双指夹杯」后切到「摩擦下降」。同样的法向压力，摩擦余量更小。勾选虚拟反馈，观察青线如何靠近虚线。为便于对照，修改参数会重新开始计时。报警会取消反馈。示意箭头仅表示方向，不按比例。</p><p>热力图采用固定量程，深色表示高压力；超出色标的数值仍保留。⊕ 表示压力中心，不代表滑移。点按任一格读取数值。单侧需求不是发给电机的指令。仅法向模式不从质量猜测切向力。</p><p>合成信号每步 25 ms；回放按帧顺序显示，不复现原时钟。支持导入 JSON 或 JSONL，文件在本机处理。合成信号导出片段只保留本次实验的前 320 帧，单帧不能还原历史漂移。导入记录的导出片段保存标准化数值，不代替原始标定数据。不同面积或形状的触面按各自网格显示。自由抓持时不主动减力。</p></details>
 </main>
 <template id="cup"><div class="glass"><svg viewBox="0 0 220 255" role="img" aria-label="杯体受力：左右法向力、向上摩擦力和向下重力">
 <defs><marker id="t" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#0c7068" d="M0 0L6 3 0 6Z"/></marker><marker id="n" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#343d40" d="M0 0L6 3 0 6Z"/></marker><marker id="g" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path fill="#c05028" d="M0 0L6 3 0 6Z"/></marker></defs>
@@ -62,24 +90,57 @@ const Grip = (() => {
     ok(num(d,0.001,1000) && list(grid) && list(grid[0]), 'GRID');
     const w = grid[0].length, h = grid.length;
     let sum=0, x=0, y=0, peak=0, active=0;
+    let edge=0, squares=0, xx=0, yy=0, xy=0;
     for (let r=0; r<h; r++) {
       ok(list(grid[r]) && grid[r].length === w, 'GRID');
       for (let c=0; c<w; c++) {
         const p = grid[r][c];
         ok(num(p,0,1e9), 'PRESSURE');
         sum += p; x += (c+0.5)*p; y += (r+0.5)*p;
+        squares+=p*p;
+        if (r===0 || c===0 || r===h-1 || c===w-1) edge+=p;
+        xx+=(c+0.5)**2*p; yy+=(r+0.5)**2*p; xy+=(c+0.5)*(r+0.5)*p;
         peak = Math.max(peak,p);
         if (p >= 1000) active++;
       }
     }
+    if (pad.twist_Nmm!=null) ok(num(pad.twist_Nmm,-1e9,1e9),'TWIST');
     if (s != null) ok(Array.isArray(s) && s.length===2 && num(s[0],-1e6,1e6) && num(s[1],-1e6,1e6), 'SHEAR');
+    // Inverse concentration and principal spreads, including within-cell variance.
+    // These describe the observed imprint, not the object's identity or material.
+    const count=squares>0 ? sum*sum/squares : 0;
+    let footprint='none';
+    if (active) {
+      const vx=xx/sum-(x/sum)**2+1/12, vy=yy/sum-(y/sum)**2+1/12;
+      const spread=Math.hypot(vx-vy,2*(xy/sum-x*y/(sum*sum)));
+      const ratio=(vx+vy+spread)/(vx+vy-spread);
+      footprint=count<2 ? 'spot' : ratio>=6.25 ? 'band' : 'patch';
+    }
     return {id, rows:h, cols:w, pitch_mm:d, normal_N:sum*d*d*1e-6,
+      edge_fraction:sum ? edge/sum : null, effective_mm2:count*d*d, footprint,
+      shear_N:s==null ? null : [...s], twist_Nmm:pad.twist_Nmm??null,
       peak_Pa:peak, area_mm2:active*d*d, cop_mm:sum ? [x*d/sum,y*d/sum] : null,
       tangent_N:s == null ? null : Math.hypot(...s), up_N:s == null ? null : s[1]};
   }
 
   // A scalar reference q per side. Tripod splits the opposing side equally.
   const models = {pinch:[['L','R'],[1,1]], tripod:[['T','I','M'],[1,0.5,0.5]]};
+  function contactLimits(c) {
+    if (c.contacts===undefined) return null;
+    const ids=models[c.model]?.[0];
+    ok(ids && c.contacts && Object.keys(c.contacts).length===ids.length,'CONTACTS');
+    return Object.freeze(ids.map(id=>{
+      const x=c.contacts[id];
+      ok(x && typeof x==='object' && !Array.isArray(x) &&
+        Object.keys(x).every(k=>['limit_N','limit_Pa','mu','torsion_radius_mm'].includes(k)),'CONTACTS');
+      const {limit_N=c.limit_N,limit_Pa=c.limit_Pa,mu=c.mu}=x;
+      ok(num(limit_N,0.01,c.limit_N) && num(limit_Pa,1,c.limit_Pa) && num(mu,0.001,c.mu),'CONTACTS');
+      const radius=x.torsion_radius_mm;
+      ok(radius===undefined || num(radius,0.001,1e5),'RADIUS');
+      return Object.freeze({limit_N,limit_Pa,mu,radius});
+    }));
+  }
+
   class Advisor {
     constructor(c) {
       ok(c && ['pinch','tripod','observe'].includes(c.model), 'MODEL');
@@ -88,7 +149,18 @@ const Grip = (() => {
         ok(num(c.load_N,0.01,1e5) && num(c.mu,0.001,10) && num(c.factor,1.01,10)
            && num(c.rate_N_s,0.001,1e4), 'CONFIG');
       }
-      this.c=Object.freeze({...c});
+      ok(c.max_skew_ms===undefined || num(c.max_skew_ms,0,100),'SYNC');
+      const {uncertainty_N=0}=c;
+      ok(num(uncertainty_N,0,1e5),'UNCERTAINTY');
+      this.limits=contactLimits(c);
+      if (c.motion_guard!==undefined) {
+        const g=c.motion_guard;
+        ok(g && num(g.speed_mm_s,0.001,1e6) && num(g.dwell_ms,1,1e5) &&
+          num(g.utilization,0.001,1),'MOTION_CONFIG');
+        this.guard=Object.freeze({...g});
+      }
+      this.tracks=[];
+      this.c=Object.freeze({...c,uncertainty_N});
       this.last=null;
     }
     step(frame, now_ms) {
@@ -99,44 +171,106 @@ const Grip = (() => {
         return {state:'FAULT',reason:this.fault,next_N:null,pads:[]};
       }
     }
+    // Only a sustained, directionally coherent change at high utilization can
+    // veto advice. A CoP trace alone is neither slip proof nor a force input.
+    track(pads,phase) {
+      const g=this.guard;
+      this.tracks=pads.map((p,i)=>{
+        const prev=this.tracks[i], pos=p.cop_mm && p.normal_N>=0.05 ? [...p.cop_mm] : null;
+        const stamp=this.padTimes?.[i]??this.last;
+        const dt=prev ? (stamp-prev.stamp)/1000 : 0;
+        const track={stamp,pos,phase,steps:0,ms:0,util:p.utilization};
+        p.cop_speed_mm_s=null;
+        if (!pos || !prev?.pos || prev.phase!==phase || dt<=0) return track;
+        const dx=pos[0]-prev.pos[0],dy=pos[1]-prev.pos[1];
+        const speed=Math.hypot(dx,dy)/dt;
+        ok(Number.isFinite(speed),'TIME');
+        p.cop_speed_mm_s=speed;
+        if (!g || speed<g.speed_mm_s || !(p.utilization>=g.utilization && prev.util>=g.utilization))
+          return track;
+        const aligned=prev.steps && dx*prev.dx+dy*prev.dy>0;
+        track.dx=dx;track.dy=dy;
+        track.steps=1+(aligned ? prev.steps : 0);
+        track.ms=dt*1000+(aligned ? prev.ms : 0);
+        if (track.steps>=2 && track.ms>=g.dwell_ms && !this.event) {
+          this.event=Object.freeze({pad:p.id,t_ms:this.last,speed_mm_s:speed,
+            dwell_ms:track.ms,utilization:p.utilization});
+        }
+        return track;
+      });
+    }
     evaluate(f, now) {
       const {t_ms:t, pads:raw, phase, slip}=f, c=this.c;
-      ok(num(t,0,Number.MAX_SAFE_INTEGER) && num(now,t,t+100), 'TIME');
+      ok(num(t,0,Number.MAX_SAFE_INTEGER) && num(now,t,t+100) &&
+        (this.received===undefined || now>=this.received), 'TIME');
+      this.received=now;
       ok(this.last===null || (t>this.last && t-this.last<=100), 'GAP');
       ok(list(raw,16) && typeof slip==='boolean' && ['supported','free'].includes(phase), 'FORMAT');
       const dt=this.last===null ? 0 : (t-this.last)/1000;
       this.last=t;
       const pads=Array.from(raw,features);
+      if (c.max_skew_ms!==undefined || raw.some(p=>p.t_ms!==undefined)) {
+        ok(c.max_skew_ms!==undefined && raw.every((p,i)=>
+          num(p.t_ms,Math.max(0,t-c.max_skew_ms,now-100),t) &&
+          (!this.padTimes || p.t_ms>this.padTimes[i])), 'SYNC');
+        this.padTimes=raw.map(p=>p.t_ms);
+      }
       const names=pads.map(p=>p.id);
       ok(new Set(names).size===pads.length, 'DUPLICATE_ID');
       if (c.model!=='observe') ok(names.join()===models[c.model][0].join(), 'PAD_ORDER');
       const key=JSON.stringify(pads.map(p=>[p.id,p.rows,p.cols,p.pitch_mm]));
       ok(!this.geometry || this.geometry===key, 'GEOMETRY');
       this.geometry=key;
-      const stop=(state,reason)=>({state,reason,pads,next_N:null});
-      if (slip) return stop('BLOCK','SLIP');
-      if (pads.some(p=>p.normal_N>=c.limit_N || p.peak_Pa>=c.limit_Pa)) return stop('BLOCK','LIMIT');
-      if (c.model==='observe' || pads.some(p=>p.tangent_N===null)) return stop('OBSERVE','NO_MODEL_OR_SHEAR');
-      if (pads.some(p=>p.normal_N<0.05)) return stop('BLOCK','CONTACT');
+      const dynamic=f.load_N!==undefined;
+      ok(this.dynamic===undefined || dynamic===this.dynamic,'LOAD_MODE');
+      this.dynamic=dynamic;
+      const load=dynamic ? f.load_N : c.load_N;
+      if (load!==undefined) ok(num(load,0.01,1e5),'LOAD_VALUE');
+      const e=c.uncertainty_N;
+      const summary={pads,load_N:load??null};
+      const stop=(state,reason)=>({...summary,state,reason,next_N:null});
+      const limits=this.limits || pads.map(()=>c);
+      const track=()=>{
+        this.track(pads,phase);
+        if(this.event){summary.motion_pad=this.event.pad;summary.motion_event=this.event;}
+      };
+      const skip=(state,why)=>{ track(); return stop(state,why); };
+      if (slip) return skip('BLOCK','SLIP');
+      if (pads.some((p,i)=>p.normal_N+e>=limits[i].limit_N || p.peak_Pa>=limits[i].limit_Pa))
+        return skip('BLOCK','LIMIT');
+      if (c.model==='observe' || pads.some(p=>p.tangent_N===null)) return skip('OBSERVE','NO_MODEL_OR_SHEAR');
+      if (pads.some((p,i)=>(p.twist_Nmm!==null)!==(limits[i].radius!==undefined)))
+        return skip('OBSERVE','TWIST_INCOMPLETE');
+      if (pads.some(p=>p.normal_N-e<0.05)) return skip('BLOCK','CONTACT');
       const [,b]=models[c.model];
       const q=pads.map((p,i)=>p.normal_N/b[i]);
-      for (const p of pads) {
-        p.reserve_N=c.mu*p.normal_N-p.tangent_N;
-        p.utilization=p.tangent_N/(c.mu*p.normal_N);
+      for (const [i,p] of pads.entries()) {
+        const {mu}=limits[i];
+        const capacity=mu*(p.normal_N-e);
+        // Optional conservative linear sharing of the tangential budget.
+        const twist=p.twist_Nmm===null ? 0 : Math.abs(p.twist_Nmm)/limits[i].radius;
+        p.equivalent_N=p.tangent_N+twist+e;
+        p.reserve_N=capacity-p.equivalent_N;
+        p.utilization=p.equivalent_N/capacity;
+        p.demand_N=c.factor*(Math.max(load*b[i]/2,p.tangent_N)+twist+e)/mu+e;
       }
-      const required_N=c.factor/c.mu * Math.max(c.load_N/2,...pads.map((p,i)=>p.tangent_N/b[i]));
+      summary.critical_pad=pads.reduce((a,p)=>p.reserve_N<a.reserve_N ? p : a).id;
+      const required_N=Math.max(...pads.map((p,i)=>p.demand_N/b[i]));
       const low=Math.min(...q), high=Math.max(...q);
       const block=reason=>({...stop('BLOCK',reason),required_N});
+      track();
       if (high>1.1*low) return block('IMBALANCE');
       const up=pads.reduce((v,p)=>v+p.up_N,0);
-      if (phase==='free' && (Math.abs(up-c.load_N)>0.1*c.load_N || pads.some(p=>p.up_N<0))) return block('LOAD');
-      // A fixed shape extrapolation can veto a target; it cannot certify one.
-      if (required_N>=c.limit_N || pads.some((p,i)=>p.peak_Pa*required_N/q[i]>=c.limit_Pa)) return block('INFEASIBLE');
+      if (phase==='free' && (Math.abs(up-load)>0.1*load || pads.some(p=>p.up_N<0))) return block('LOAD');
+      // Reject the entire balanced target if any participating pad has no room.
+      if (pads.some((p,i)=>required_N*b[i]+e>=limits[i].limit_N ||
+          p.peak_Pa*required_N/q[i]>=limits[i].limit_Pa)) return block('INFEASIBLE');
       if (pads.some(p=>p.reserve_N<=0)) return block('CONE');
+      if (this.event) return block('MOTION_RISK');
       let state='HOLD';
       if (low < required_N-1e-9) state='RAISE';
       else if (phase==='supported' && low>1.05*required_N) state='TRIM';
-      if (state==='TRIM' && b.some(weight=>weight*required_N<0.05)) return block('CONTACT_FLOOR');
+      if (state==='TRIM' && b.some(weight=>weight*required_N-e<0.05)) return block('CONTACT_FLOOR');
       const step=c.rate_N_s*dt;
       const next_N=pads.map((p,i)=>{
         const diff=required_N-q[i];
@@ -144,7 +278,7 @@ const Grip = (() => {
           : state==='TRIM' ? Math.max(diff,-step/4) : 0;
         return p.normal_N+delta*b[i];
       });
-      return {state,pads,required_N,next_N};
+      return {...summary,state,required_N,next_N};
     }
   }
   return {features,Advisor};
@@ -152,17 +286,80 @@ const Grip = (() => {
 if (typeof module !== 'undefined') module.exports = Grip;
 </script>
 <script>
+// Decode hardware-neutral, row-major samples without inferring units.
+'use strict';
+const Taxels = (()=>{
+  function check(valid,reason){ if (!valid) throw new Error(reason); }
+  const size=x=>Number.isInteger(x) && x>=1 && x<=256;
+  function decoder(spec) {
+    const {id,rows,cols,pitch_mm:d,unit}=spec;
+    check(typeof id==='string' && /^[A-Za-z0-9_-]{1,24}$/.test(id),'ID');
+    check(size(rows) && size(cols) && Number.isFinite(d) && d>=0.001 && d<=1000,'GRID');
+    check(['Pa','kPa','N','counts'].includes(unit),'UNIT');
+    const {flip_x=false,flip_y=false,full_scale}=spec;
+    check(typeof flip_x==='boolean' && typeof flip_y==='boolean','ORIENTATION');
+    function coefficients(v,valid){
+      const a=Array.isArray(v) ? Array.from(v) : Array(rows*cols).fill(v);
+      check(a.length===rows*cols && a.every(x=>Number.isFinite(x) && valid(x)),'CALIBRATION');
+      return a;
+    }
+    let zero,gain;
+    if (unit==='counts') {
+      check(Number.isSafeInteger(full_scale) && full_scale>0,'CALIBRATION');
+      zero=coefficients(spec.zero,v=>v>=0 && v<full_scale);
+      gain=coefficients(spec.Pa_per_count,v=>v>0);
+    } else check(!['zero','Pa_per_count','full_scale'].some(k=>k in spec),'CALIBRATION');
+    const scale=unit==='N' ? 1e6/(d*d) : unit==='kPa' ? 1000 : 1;
+    return pad=>{
+      check(pad?.id===id,'PAD_ORDER');
+      const {status,values,shear_N}=pad;
+      check(status==='ok','SENSOR');
+      check(Array.isArray(values) && values.length===rows*cols,'LENGTH');
+      const p_Pa=Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>{
+        const index=(flip_y ? rows-1-r : r)*cols+(flip_x ? cols-1-c : c);
+        const v=values[index];
+        check(Number.isFinite(v) && v>=0,'VALUE');
+        if (unit!=='counts') return v*scale;
+        check(Number.isSafeInteger(v),'VALUE');
+        check(v<full_scale,'SATURATED');
+        check(v>=zero[index],'BELOW_ZERO');
+        return (v-zero[index])*gain[index];
+      }));
+      return {id,status,pitch_mm:d,p_Pa,shear_N:shear_N??null,t_ms:pad.t_ms,twist_Nmm:pad.twist_Nmm};
+    };
+  }
+
+  function adapter(header) {
+    check(header && typeof header==='object','RECORDING');
+    if (header.format===undefined && header.version===1) return f=>f;
+    check(header.format==='taxels/1' && header.version===undefined,'RECORDING');
+    const {layout}=header;
+    check(Array.isArray(layout) && layout.length>0 && layout.length<=16,'LAYOUT');
+    const convert=Array.from(layout,decoder);
+    return f=>{
+      check(Array.isArray(f?.pads) && f.pads.length===convert.length,'PAD_COUNT');
+      const pads=convert.map((fn,i)=>fn(f.pads[i]));
+      return {...f,pads};
+    };
+  }
+  return {adapter};
+})();
+if (typeof module!=='undefined') module.exports=Taxels;
+</script>
+<script>
 // Synthetic pressure source and local replay. Not a dynamics solver.
 'use strict';
-const Lab = ((api) => {
+const Lab = ((api, source) => {
   function frame(c,t,q,opts={}) {
     const tripod=c.model==='tripod';
+    const load=c.load_N+(opts.pour ? 1.5*Math.min(1,t/3000) : 0);
+    const migration=opts.drift ? Math.max(0,Math.min(1,(t-500)/300)) : 0;
     const names=tripod ? ['T','I','M'] : ['L','R'];
     const pads=names.map((id,i)=>{
       const share=tripod && i>0 ? 0.5 : 1;
       const d=1.25, k=opts.spot && !i ? 0.44 : 1;
       const x=7.5+(i ? 1 : -1)*0.8+0.8*Math.sin(t/750+i);
-      const y=11.5+1.2*Math.cos(t/950+i*2)+(i===2 ? 2 : 0);
+      const y=11.5+1.2*Math.cos(t/950+i*2)+(i===2 ? 2 : 0)+(i===0 ? 5*migration : 0);
       let sum=0;
       const grid=Array.from({length:24},(_,r)=>Array.from({length:16},(_,col)=>{
         const dx=col-x+(r-y)*(i ? -0.15 : 0.13);
@@ -171,24 +368,109 @@ const Lab = ((api) => {
       }));
       const scale=q*share*1e6/(sum*d*d);
       const p_Pa=grid.map(row=>row.map(v=>v*scale));
-      const shear_N=opts.normalOnly ? null : [0,opts.supported ? 0 : c.load_N*share/2];
+      const side=opts.drift ? (i===0 ? 0.35 : -0.35*share) : 0;
+      const shear_N=opts.normalOnly ? null : [side,opts.supported ? 0 : load*share/2];
       return {id,pitch_mm:d,status:'ok',p_Pa,shear_N};
     });
-    return {t_ms:t,phase:opts.supported ? 'supported' : 'free',slip:!!opts.slip,pads};
+    const out={t_ms:t,phase:opts.supported ? 'supported' : 'free',slip:!!opts.slip,pads};
+    if (opts.pour) out.load_N=load;
+    return out;
   }
 
-  function replay(data) {
-    if (data?.version!==1 || !Array.isArray(data.frames) || !data.frames.length || data.frames.length>5000)
-      throw new Error('RECORDING');
-    const controller=new api.Advisor(data.config);
-    return data.frames.map((f,i)=>{
-      const r=controller.step(f,f?.t_ms);
-      if (r.state==='FAULT') throw new Error(`frame ${i}: ${r.reason}`);
-      return r;
-    });
+  // One calibration and one clock domain per session. Reject further packets
+  // after any decoding or timing fault, including faults before the advisor.
+  class Session {
+    constructor(header) {
+      this.decode=source.adapter(header);
+      this.controller=new api.Advisor(header.config);
+    }
+    push(raw,now_ms) {
+      if (this.error) throw this.error;
+      try {
+        const frame=this.decode(raw);
+        const result=this.controller.step(frame,now_ms);
+        if (result.state==='FAULT') throw new Error(result.reason);
+        return {frame,result};
+      } catch(err) { this.error=err; throw err; }
+    }
   }
-  return {frame,replay};
-})(typeof module!=='undefined' ? require('./grip') : Grip);
+
+  function open(data) {
+    const session=new Session(data);
+    if (!Array.isArray(data.frames) || !data.frames.length || data.frames.length>5000)
+      throw new Error('RECORDING');
+    const frames=[],results=[];
+    for(const [i,raw] of data.frames.entries()) {
+      try {
+        const {frame,result}=session.push(raw,raw?.t_ms);
+        frames.push(frame);results.push(result);
+      } catch(err) { throw new Error(`frame ${i}: ${err.message}`); }
+    }
+    return {recording:{version:1,config:data.config,frames},results};
+  }
+  // Accept a normal JSON document or a one-line header followed by JSONL frames.
+  function parse(text) {
+    try { return JSON.parse(text); } catch { /* try line-delimited input */ }
+    const lines=text.trimEnd().split(/\r?\n/,5002);
+    if (lines.length<2 || lines.length>5001) throw new Error('RECORDING');
+    const [header,...frames]=lines.map((line,i)=>{
+      try { return JSON.parse(line); } catch { throw new Error(`line ${i+1}: JSON`); }
+    });
+    if (header?.frames!==undefined) throw new Error('HEADER_ONLY');
+    return {...header,frames};
+  }
+  const replay=data=>open(data).results;
+  // A supervised nearest-template baseline, deliberately isolated from advice.
+  // Compare aligned load distributions, not RGB images or material identity.
+  function imprint(f) {
+    if (!Array.isArray(f?.pads) || !f.pads.length || f.pads.length>16) throw new Error('PADS');
+    const info=Array.from(f.pads,api.features);
+    if (new Set(info.map(p=>p.id)).size!==info.length) throw new Error('DUPLICATE_ID');
+    if (info.some(p=>p.normal_N<0.05 || !p.area_mm2)) return null;
+    const key=JSON.stringify(info.map(p=>[p.id,p.rows,p.cols,p.pitch_mm]));
+    const maps=f.pads.map((pad,i)=>{
+      const k=pad.pitch_mm**2*1e-6/info[i].normal_N;
+      return Float64Array.from(pad.p_Pa.flat(),v=>v*k);
+    });
+    return {key,maps};
+  }
+  class Library {
+    #entries=new Map();
+    get size() { return this.#entries.size; }
+    learn(label,f) {
+      if (typeof label!=='string' || !label.trim() || label.length>48) throw new Error('LABEL');
+      if (this.size>=12 && !this.#entries.has(label.trim())) throw new Error('FULL');
+      const sample=imprint(f);
+      if (!sample) throw new Error('NO_CONTACT');
+      if (this.size && sample.key!==this.key) throw new Error('GEOMETRY');
+      this.key=sample.key;
+      this.#entries.set(label.trim(),sample.maps);
+    }
+    match(f) {
+      if (!this.size) return {label:null,reason:'EMPTY'};
+      const sample=imprint(f);
+      if (!sample) return {label:null,reason:'NO_CONTACT'};
+      if (sample.key!==this.key) return {label:null,reason:'GEOMETRY'};
+      const scores=[];
+      for (const [label,maps] of this.#entries) {
+        let distance=0;
+        maps.forEach((m,i)=>{
+          let diff=0;
+          for(let j=0;j<m.length;j++) diff+=Math.abs(m[j]-sample.maps[i][j]);
+          distance=Math.max(distance,diff/2);
+        });
+        scores.push({label,distance});
+      }
+      scores.sort((a,b)=>a.distance-b.distance);
+      const [first,second]=scores, distance=first.distance;
+      if (distance>0.20) return {label:null,reason:'DISTANT',distance};
+      if (second && second.distance-distance<0.05) return {label:null,reason:'AMBIGUOUS',distance};
+      return first;
+    }
+  }
+  return {frame,replay,open,parse,Session,Library};
+})(typeof module!=='undefined' ? require('./grip') : Grip,
+   typeof module!=='undefined' ? require('./input') : Taxels);
 if (typeof module!=='undefined') module.exports=Lab;
 </script>
 <script>
@@ -205,7 +487,9 @@ if (typeof module!=='undefined') module.exports=Lab;
     OBSERVE:['仅观察','未启用受力模型或缺少切向测量。可查看压力，不能确认防滑余量。'],
     BLOCK:['暂停建议','当前条件不适用。']
   };
-  const reasons={CONTACT_FLOOR:'回调目标低于可用接触范围，已取消减力。',LIMIT:'已达力或局部压力上限。改变接触位置或衬垫，不再加力。',
+  const reasons={MOTION_RISK:'高摩擦利用率伴随持续的接触中心漂移。已锁定建议，不能据此认定滑移。',
+    TWIST_INCOMPLETE:'扭矩和有效抗扭半径不完整，仅显示触觉读数。',
+    CONTACT_FLOOR:'回调目标低于可用接触范围，已取消减力。',LIMIT:'已达力或局部压力上限。改变接触位置或衬垫，不再加力。',
     INFEASIBLE:'需求达到或超过力或预计压力上限。不要继续提起。',CONE:'已触及或超出保守摩擦边界。不代表检测到了滑动。',
     SLIP:'外部滑移标志已触发。没有自动加力或松手。',CONTACT:'缺少预期接触。',IMBALANCE:'各指偏离预设分担比例。',LOAD:'竖直分力与载荷假设不一致。'};
   const stops=[[232,242,239],[170,221,205],[79,179,166],[20,128,134],[18,76,103],[16,32,62]];
@@ -217,8 +501,56 @@ if (typeof module!=='undefined') module.exports=Lab;
   colors.forEach((v,i)=>{key.fillStyle=v;key.fillRect(i,0,1,12);});
   let scene=0,t=0,q=4,playing=true,ctrl,cfg,current,result,history=[],data,rows,index=0,probe;
   const maps=[];
+  let library=new Lab.Library(),clip=[],firstBlock=-1;
+  const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
+  function diagnostics(){
+    const box=document.createElement('div');box.className='sense';
+    const top=document.createElement('div');top.className='top';
+    const id=document.createElement('strong'),shape=document.createElement('span');id.className='id';
+    const arrow=document.createElement('canvas');arrow.width=80;arrow.height=80;arrow.className='vector';
+    top.append(id,shape,arrow);
+    const dl=document.createElement('dl'), bar=document.createElement('meter');bar.min=0;bar.max=1;
+    bar.setAttribute('aria-label','摩擦利用率');bar.low=0.65;bar.high=0.85;bar.optimum=0;
+    const fields=['法向力 N','切向力 N','扭矩 N·mm','利用率','余量 N','建议值 N','边缘占比','漂移 mm/s','峰压 kPa'];
+    const cells=fields.map(title=>{
+      const group=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=title;group.append(dt,dd);dl.append(group);return dd;
+    });
+    box.append(top,bar,dl);$('diagnostics').append(box);
+    const ctx=arrow.getContext('2d');ctx.scale(2,2);
+    const percent=v=>Number.isFinite(v) ? fmt(v*100,1)+'%' : '—';
+    return (p,i)=>{
+      id.textContent=p.id;shape.textContent=shapes[p.footprint];
+      box.dataset.risk=String(p.utilization>=0.85 || result.motion_pad===p.id);
+      bar.hidden=p.utilization===undefined;bar.value=p.utilization??0;
+      const vals=[fmt(p.normal_N),fmt(p.tangent_N),fmt(p.twist_Nmm),percent(p.utilization),fmt(p.reserve_N),
+        fmt(result.next_N?.[i]),percent(p.edge_fraction),fmt(p.cop_speed_mm_s,1),fmt(p.peak_Pa/1000,1)];
+      vals.forEach((value,k)=>{if(cells[k].textContent!==value)cells[k].textContent=value;});
+      ctx.clearRect(0,0,40,40);ctx.save();ctx.translate(20,20);
+      ctx.strokeStyle='#b6c9c6';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);
+      ctx.moveTo(-16,0);ctx.lineTo(16,0);ctx.moveTo(0,-16);ctx.lineTo(0,16);ctx.stroke();
+      arrow.setAttribute('aria-label',p.shear_N ? `水平、竖直切向力 ${p.shear_N.map(v=>fmt(v)).join('、')} N` : '无切向读数');
+      arrow.title=arrow.getAttribute('aria-label');
+      if (p.tangent_N>0){
+        ctx.rotate(Math.atan2(-p.shear_N[1],p.shear_N[0]));ctx.lineWidth=2;ctx.strokeStyle='#146d69';
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(14,0);ctx.moveTo(8,-4);ctx.lineTo(14,0);ctx.lineTo(8,4);ctx.stroke();
+      }
+      ctx.restore();
+    };
+  }
+  function compare(){
+    const descriptions={EMPTY:'未记录样本。先给当前触面取个名字。',DISTANT:'未知：与样本差异过大',
+      AMBIGUOUS:'未知：多个样本过于相似',GEOMETRY:'未知：触面布局与样本不一致',NO_CONTACT:'未知：接触信号不足'};
+    const m=library.match(current);
+    txt('match',m.label ? `最接近：${m.label}　·　分布距离 ${fmt(m.distance,3)}（越小越近）` : descriptions[m.reason]);
+  }
+  $('learn').onclick=()=>{
+    try{library.learn($('tag').value,current);txt('matchError','');compare();}
+    catch(e){txt('matchError',({LABEL:'请输入样本名。',FULL:'已达样本上限。',NO_CONTACT:'接触不足，不能记录。',GEOMETRY:'请切回相同触面布局或清空样本。'})[e.message]||e.message);}
+  };
+  $('clearBank').onclick=()=>{library=new Lab.Library();$('tag').value='';txt('matchError','');compare();};
   function setupMaps(){
-    maps.length=0;probe=null;$('maps').replaceChildren();
+    maps.length=0;probe=null;$('maps').replaceChildren();$('diagnostics').replaceChildren();txt('matchError','');
     $('maps').className=cfg.model==='tripod' ? 'tri' : (!data && scene!==5 ? 'pair' : '');
     txt('inspect','点选或悬停某个格点，查看原始压力和局部法向力。');
     const names={L:'左指',R:'右指',T:'拇指',I:'食指',M:'中指'};
@@ -236,7 +568,7 @@ if (typeof module!=='undefined') module.exports=Lab;
         if (x>=0 && x<w && y>=0 && y<r){probe={i,x,y};inspect();}
       }
       canvas.onpointermove=canvas.onpointerdown=select;
-      maps.push({canvas,label,s});
+      maps.push({canvas,label,s,update:diagnostics()});
       if (!data && i===0 && cfg.model==='pinch' && scene!==5) $('maps').append($('cup').content.cloneNode(true));
     });
   }
@@ -283,28 +615,41 @@ if (typeof module!=='undefined') module.exports=Lab;
     if(rebuild)setupMaps();
     const {pads,state,reason,required_N}=result;
     const [title,description]=explain[state];
-    txt('state',title);txt('why',reasons[reason]||description);$('decision').dataset.state=state;
+    const alarm=result.motion_event;
+    const detail=reason==='MOTION_RISK' ? ` ${alarm.pad} · ${fmt(alarm.t_ms/1000,3)} s · ${fmt(alarm.speed_mm_s,1)} mm/s` : '';
+    txt('state',title);txt('why',(reasons[reason]||description)+detail);$('decision').dataset.state=state;
     txt('clock',`t = ${fmt(current.t_ms/1000,3)} s  /  ${current.phase==='free'?'无支撑':'有支撑'}`);
     const dims=new Set(pads.map(p=>`${p.cols} × ${p.rows}`));
     txt('dims',`${pads.length} 个触面　/　${dims.size===1 ? [...dims][0]+'（列 × 行）' : '多种尺寸'}`);
-    if($('load'))txt('load',`载荷 ${fmt(cfg.load_N,3)} N`);
+    if($('load'))txt('load',`载荷 ${fmt(result.load_N,3)} N`);
+    const min=Math.min(...pads.map(p=>p.reserve_N));
+    const weak=pads.filter(p=>p.reserve_N!==undefined && Math.abs(p.reserve_N-min)<1e-8);
+    txt('weak',result.motion_pad ? `漂移拦截：${result.motion_pad}` : weak.length ?
+      `最小余量：${weak.map(p=>p.id).join(' / ')}　·　${fmt(min)} N` : '未评估摩擦余量');
+    $('save').disabled=!!result.motion_pad;
+    $('save').title=result.motion_pad ? '漂移风险依赖历史，请导出片段' : '单帧不包含运动历史';
     txt('force',fmt(pads[0].normal_N));txt('goal',fmt(required_N));txt('margin',fmt(Math.min(...pads.map(p=>p.reserve_N))));
     txt('peak',fmt(Math.max(...pads.map(p=>p.peak_Pa))/1000,1));
     txt('chartName',cfg.model==='observe'?'首面法向力':'单侧法向力');
     txt('limits',`单面限制 ${cfg.limit_N} N / ${fmt(cfg.limit_Pa/1000,1)} kPa`+(cfg.model==='observe'?'':`　·　目标系数 ${cfg.factor}`));
     if (data) {
       $('scrub').value=index;txt('pos',`${index+1} / ${rows.length}`);
-      txt('meta',`${cfg.model}　μ = ${fmt(cfg.mu)}　载荷 ${fmt(cfg.load_N,3)} N`);
+      txt('meta',`${cfg.model}　μ = ${fmt(cfg.mu)}　载荷 ${fmt(result.load_N,3)} N`+
+        (firstBlock>=0 ? `　·　首个拦截在第 ${firstBlock+1} 帧` : '　·　无拦截帧'));
     }else{
       txt('ma',$('mass').value+' g');txt('muval',fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       if(!result.next_N)$('loop').checked=false;
       $('loop').disabled=!result.next_N;$('q').disabled=$('loop').checked;
     }
     current.pads.forEach(paint);inspect();chart();
+    pads.forEach((p,i)=>maps[i].update(p,i));
+    if (rebuild || library.size) compare();
   }
   const value=r=>[r.pads[0].normal_N,r.required_N];
   function renderFrame(rebuild){
-    current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,slip:scene===6});
+    current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
+      slip:scene===6,pour:scene===7,drift:scene===8});
+    if(clip.length<320)clip.push(current);
     result=ctrl.step(current,t);
     history.push(value(result));if(history.length>160)history.shift();draw(rebuild);
   }
@@ -315,12 +660,18 @@ if (typeof module!=='undefined') module.exports=Lab;
     document.querySelectorAll('[data-scene]').forEach((b,i)=>b.setAttribute('aria-pressed',String(!data&&i===scene)));
   }
   function init(){
-    data=rows=null;history=[];t=0;q=Number($('q').value);$('warning').hidden=true;
+    data=rows=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
+    txt('massTitle',scene===7 ? '初始质量' : '杯子总质量');
+    $('scenario').hidden=scene<7;
+    txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
+      '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
     cfg={model:scene===3?'tripod':'pinch',load_N:Number($('mass').value)*9.81/1000,mu:Number($('mu').value),
-      factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);
+      factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+    if(scene===8)cfg.motion_guard={speed_mm_s:10,dwell_ms:75,utilization:0.8};
+    ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);
   }
   function preset(i){
-    scene=i;$('mu').value=i===1?0.4:0.6;$('mass').value=300;$('q').value=i===5?5:4;
+    scene=i;$('mu').value=i===1?0.4:i===8?0.44:0.6;$('mass').value=300;$('q').value=i===5?5:4;
     $('loop').checked=false;init();play(true);
   }
   function show(i,rebuild=false){
@@ -332,6 +683,7 @@ if (typeof module!=='undefined') module.exports=Lab;
   $('play').onclick=()=>{if(data&&!playing&&index===rows.length-1)show(0);play(!playing);};
   $('reset').onclick=()=>{if(data){play(false);show(0);}else preset(scene);};
   $('exit').onclick=()=>preset(0);
+  $('event').onclick=()=>{if(data && firstBlock>=0){play(false);show(firstBlock);}};
   $('scrub').oninput=()=>{play(false);show(Number($('scrub').value));};
   $('open').onclick=()=>$('file').click();
   $('file').onchange=async e=>{
@@ -339,16 +691,20 @@ if (typeof module!=='undefined') module.exports=Lab;
     e.target.value='';play(false);
     try {
       if(file.size>10*1024*1024)throw new Error('文件超过 10 MiB');
-      const record=JSON.parse(await file.text()), results=Lab.replay(record);
+      const {recording:record,results}=Lab.open(Lab.parse(await file.text()));
+      firstBlock=results.findIndex(r=>r.state==='BLOCK');$('event').disabled=firstBlock<0;
       data=record;cfg=data.config;rows=results;$('scrub').max=rows.length-1;
       $('warning').hidden=true;mode();show(0,true);
     } catch(err){txt('warning','无法加载，已暂停：'+err.message);$('warning').hidden=false;}
   };
-  $('save').onclick=()=>{
-    const link=document.createElement('a');
-    link.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,config:cfg,frames:[current]})],{type:'application/json'}));
-    link.download='tactile-frame.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1200);
-  };
+  function download(frames,name){
+    const blob=new Blob([JSON.stringify({version:1,config:cfg,frames})],{type:'application/json'});
+    if(blob.size>10*1024*1024){txt('warning','标准化记录超过 10 MiB，请先拆分原文件。');$('warning').hidden=false;return;}
+    const link=document.createElement('a');link.href=URL.createObjectURL(blob);
+    link.download=`tactile-${name}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1200);
+  }
+  $('save').onclick=()=>download([current],'frame');
+  $('segment').onclick=()=>download(data ? data.frames : clip,'segment');
   window.addEventListener('resize',chart);
   preset(0);
   setInterval(()=>{

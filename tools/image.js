@@ -3,7 +3,7 @@
 'use strict';
 const {crc32,deflateSync}=require('node:zlib');
 const fs=require('node:fs');
-const {replay}=require('../src/lab');
+const Lab=require('../src/lab');
 function u32(n) { const b=Buffer.alloc(4);b.writeUInt32BE(n);return b; }
 function chunk(type,data) {
   const body=Buffer.concat([Buffer.from(type),data]);
@@ -31,8 +31,7 @@ if (require.main===module) {
     const [file,index,id,dest]=process.argv.slice(2);
     if(!dest || !/^[0-9]+$/.test(index) || !fs.statSync(file).isFile() || fs.statSync(file).size>10*1024*1024)
       throw new Error('Usage: node tools/image.js input.json frameIndex padID output.png');
-    const record=JSON.parse(fs.readFileSync(file,'utf8'));
-    replay(record);
+    const {recording:record}=Lab.open(Lab.parse(fs.readFileSync(file,'utf8')));
     const frame=record.frames[Number(index)],pad=frame?.pads.find(p=>p.id===id);
     if (!pad) throw new Error('No such frame or pad');
     fs.writeFileSync(dest,encode(pad.p_Pa),{flag:'wx'});

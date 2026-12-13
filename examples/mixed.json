@@ -1,0 +1,201 @@
+{
+  "format": "taxels/1",
+  "config": {
+    "model": "pinch",
+    "mu": 0.6,
+    "load_N": 3,
+    "limit_N": 8,
+    "limit_Pa": 120000,
+    "rate_N_s": 2,
+    "factor": 1.4,
+    "max_skew_ms": 5,
+    "uncertainty_N": 0.02,
+    "contacts": {
+      "L": {
+        "mu": 0.5,
+        "torsion_radius_mm": 10
+      },
+      "R": {
+        "limit_N": 6.5
+      }
+    }
+  },
+  "layout": [
+    {
+      "id": "L",
+      "unit": "counts",
+      "rows": 2,
+      "cols": 2,
+      "pitch_mm": 5,
+      "zero": 100,
+      "Pa_per_count": 100,
+      "full_scale": 4095
+    },
+    {
+      "id": "R",
+      "unit": "N",
+      "rows": 2,
+      "cols": 2,
+      "pitch_mm": 5,
+      "flip_x": true
+    }
+  ],
+  "frames": [
+    {
+      "t_ms": 10,
+      "load_N": 3,
+      "phase": "free",
+      "slip": false,
+      "pads": [
+        {
+          "id": "L",
+          "t_ms": 8,
+          "status": "ok",
+          "values": [
+            400,
+            600,
+            400,
+            600
+          ],
+          "shear_N": [
+            0,
+            1.5
+          ],
+          "twist_Nmm": 0
+        },
+        {
+          "id": "R",
+          "t_ms": 10,
+          "status": "ok",
+          "values": [
+            1.25,
+            0.75,
+            1.25,
+            0.75
+          ],
+          "shear_N": [
+            0,
+            1.5
+          ]
+        }
+      ]
+    },
+    {
+      "t_ms": 35,
+      "load_N": 3,
+      "phase": "free",
+      "slip": false,
+      "pads": [
+        {
+          "id": "L",
+          "t_ms": 33,
+          "status": "ok",
+          "values": [
+            400,
+            600,
+            400,
+            600
+          ],
+          "shear_N": [
+            0,
+            1.5
+          ],
+          "twist_Nmm": 2
+        },
+        {
+          "id": "R",
+          "t_ms": 35,
+          "status": "ok",
+          "values": [
+            1.25,
+            0.75,
+            1.25,
+            0.75
+          ],
+          "shear_N": [
+            0,
+            1.5
+          ]
+        }
+      ]
+    },
+    {
+      "t_ms": 60,
+      "load_N": 3.2,
+      "phase": "free",
+      "slip": false,
+      "pads": [
+        {
+          "id": "L",
+          "t_ms": 58,
+          "status": "ok",
+          "values": [
+            400,
+            600,
+            400,
+            600
+          ],
+          "shear_N": [
+            0,
+            1.6
+          ],
+          "twist_Nmm": 2
+        },
+        {
+          "id": "R",
+          "t_ms": 60,
+          "status": "ok",
+          "values": [
+            1.25,
+            0.75,
+            1.25,
+            0.75
+          ],
+          "shear_N": [
+            0,
+            1.6
+          ]
+        }
+      ]
+    },
+    {
+      "t_ms": 85,
+      "load_N": 3.2,
+      "phase": "free",
+      "slip": false,
+      "pads": [
+        {
+          "id": "L",
+          "t_ms": 83,
+          "status": "ok",
+          "values": [
+            400,
+            600,
+            400,
+            600
+          ],
+          "shear_N": [
+            0,
+            1.6
+          ],
+          "twist_Nmm": 6
+        },
+        {
+          "id": "R",
+          "t_ms": 85,
+          "status": "ok",
+          "values": [
+            1.25,
+            0.75,
+            1.25,
+            0.75
+          ],
+          "shear_N": [
+            0,
+            1.6
+          ]
+        }
+      ]
+    }
+  ]
+}
