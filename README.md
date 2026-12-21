@@ -1,6 +1,6 @@
 # Tactile Grip Lab · 通用机器人触觉感知与反馈框架
 
-**简体中文** · [English](README.en.md)　|　[技术方案](docs/DESIGN.md) · [下载 PDF](docs/Tactile-Grip-Lab.pdf) · [数据接口](docs/PROTOCOL.md) · [试验与验收](docs/VALIDATION.md) · [MIT](LICENSE)
+**简体中文** · [English](README.en.md)　|　[技术方案](docs/DESIGN.md) · [旧版 PDF（v0.2.0）](docs/Tactile-Grip-Lab.pdf) · [数据接口](docs/PROTOCOL.md) · [试验与验收](docs/VALIDATION.md) · [v0.3.0 更新说明](docs/RELEASE_NOTES-v0.3.0.md) · [MIT](LICENSE)
 
 机械手夹住一只玻璃杯。往杯里倒水，杯子变重了，指腹上的压力图却可能几乎不变。这时该加力吗？如果夹爪只压在杯沿的一小块区域，还能继续夹紧吗？
 
@@ -10,11 +10,25 @@
 
 ![双指夹杯实验：左右触觉压力、受力方向、摩擦余量和力度建议](docs/assets/preview.png)
 
-> **v0.2.0 · 研究原型。** 输入来自合成信号、本地文件或只读数据流，反馈只作用于虚拟夹爪。示例未经真机验证，不提供玻璃容器的安全夹力，不能直接驱动执行器。
+> **v0.3.0 · 本地候选版。** 新增本机只读实时工作台、JSONL 数据源、断流与过期保护、录制回放和可选 ROS 2 输入转换。仍是研究软件，未经真机验证，不提供玻璃容器的安全夹力，不能直接驱动执行器。
 
 ## 先试这两个实验
 
 双击 [demo.html](demo.html)，不需要联网或安装依赖。点「杯中加水」，勾选虚拟反馈：载荷在三秒内增加 1.5 N，观察单侧夹力如何跟上需求。再点「接触漂移」：左指压力中心持续移动，且摩擦利用率较高。实验台暂停建议，记录触发时间和速度，不将漂移冒充已经滑落。
+
+## 一分钟体验实时工作台
+
+在项目根目录执行下面这一条命令，启动只绑定 `127.0.0.1` 的本地只读服务。
+
+```sh
+node tools/live.js --scenario tour
+```
+
+打开 `http://127.0.0.1:8765/`。页面会显示实时压力热图、逐触面特征、建议租约和风险事件。合成源只用于软件验证，按 `Ctrl-C` 停止服务。也可以使用 `pour`、`pressure`、`drift` 或 `fault` 场景。
+
+要接入自己的 JSONL 管道，可执行 `node tools/live.js --stdin`，再把带有协议头和触觉帧的 JSON Lines 写入标准输入。文件回放使用 `node tools/live.js --file examples/mixed.jsonl`。页面的 `/offline` 保留原有离线实验台。
+
+浏览器只在收到新鲜的单调时钟帧、服务状态为 `LIVE` 且模型输出 `HOLD`、`TRIM` 或 `RAISE` 时显示建议。心跳不能续租，超过 100 ms 没有新采样会进入 `STALE`，服务断开会进入 `DISCONNECTED`，建议变为 `—`，最后一帧只作为历史数据保留。漂移风险会锁存，需结束本次会话后重新核验。
 
 点击「导出片段」再导入，选「首个拦截」就能回到风险发生的那一帧。还可以暂停后在「接触印迹比对」记录样本，再切换预设看结果。布局不一致、样本过远或结果相近时返回未知。
 
@@ -64,7 +78,7 @@ $$N_i=\sum_j p_{ij}A_{ij}, \qquad R_i=\mu_{\mathrm{low}}N_i-\lVert T_i\rVert_2$$
 
 ## 运行参考实现
 
-在项目根目录用 Node.js 24，无第三方包，浏览器和命令行共用同一个估计器。
+在项目根目录用 Node.js 24，无第三方包，离线页面、实时工作台和命令行共用同一个估计器。
 
 ```sh
 node --test
@@ -72,9 +86,16 @@ node tools/replay.js examples/pinch.json
 node tools/image.js examples/pinch.json 0 L left.png
 node tools/build.js --check
 node tools/stream.js < examples/mixed.jsonl
+node tools/synthetic.js pressure --frames 5
+python3 examples/live.py --frames 7 | node tools/stream.js
+python3 bridges/ros2_input.py --convert-stdin < examples/mixed.jsonl
+node tools/package.js --check
+node tools/package.js
 ```
 
 如果使用 Python，可运行 `python3 examples/emit.py | node tools/stream.js`，把示例中的 `samples()` 换成自己的已标定数据源。流接口逐行处理，不打开串口或网络端口。
+
+`node tools/package.js --check` 校验 56 个候选包文件，`node tools/package.js` 创建不含 `.git` 的本地 ZIP。打包脚本只负责本地候选版，不会发布任何内容。
 
 回放逐帧输出 JSON Lines。`pinch.json` 样本依次为 `RAISE → RAISE → HOLD → BLOCK`。图像命令导出第 0 帧左指的 **16 位灰度 PNG**，每个码值代表 10 Pa，不是网页截图；为保护已有文件，输出路径必须不存在。
 
@@ -82,8 +103,8 @@ node tools/stream.js < examples/mixed.jsonl
 |---|---|
 | [src/grip.js](src/grip.js) | 网格积分、压力中心、模型约束、异常拦截、力度建议 |
 | [src/lab.js](src/lab.js) · [src/input.js](src/input.js) | 输入适配、会话、合成信号、印迹样本库和离线回放 |
-| [web](web/) · [tools](tools/) | 界面源码、单文件打包、命令行回放和数值图像 |
-| [examples](examples/) · [test](test/) | 可导入记录、空白试验表、自动化测试 |
+| [web](web/) · [tools](tools/) | 离线与实时界面源码、打包、回放和数值图像 |
+| [examples](examples/) · [bridges](bridges/) · [test](test/) | 可导入记录、数据源、只读桥接和自动化测试 |
 | [docs](docs/) | 方案、接口、试验设计和插图 |
 
 修改 `src` 或 `web` 后运行 `node tools/build.js` 重新生成 `demo.html`，然后运行测试。欢迎按[贡献指南](CONTRIBUTING.md)补充脱敏数据、适配器或失败案例。

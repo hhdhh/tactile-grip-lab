@@ -131,6 +131,45 @@ for (const packet of sample.frames) {
 - `config.max_skew_ms` 在 0–100 范围内。开启后所有触面都要填 `t_ms`，处于 `[帧时间 − 允许时差, 帧时间]`，每面独立严格递增，接收时帧龄不超过 100 ms；也不能只提供时间戳而省略时差约束。未启用时输入端负责保证同步。
 - 浏览器和文件工具整份输入限 10 MiB、5000 帧。导出合成片段保留起始 320 帧，导入后再导出片段则保留标准化记录。单帧丢失运动历史，不能复原风险锁存；漂移锁存时禁用单帧按钮。请保留原始文件、时间和标定表。自定义元数据可能出现在导出中，对外提供前单独审查。
 
+## 7.1 v0.3 实时只读传输
+
+`node tools/live.js` 是本机实验工具，不是控制网关。默认监听 `127.0.0.1`，只接受 `GET`，校验 `Host`、同源 `Origin` 和浏览器 `Sec-Fetch-Site`。服务只暴露以下路径：
+
+| 路径 | 返回 | 规则 |
+|---|---|---|
+| `/` | `web/live.html` | 实时只读工作台 |
+| `/live.js`、`/live.css` | 工作台静态资源 | 同源、无缓存、CSP 限制脚本和连接来源 |
+| `/events` | `text/event-stream` | SSE 快照，最多 12 个客户端，不提供写入消息 |
+| `/status.json` | 当前状态 JSON | 与 SSE 快照字段相同 |
+| `/recording.json` | 当前录制 JSON | 没有录制时返回 404 |
+| `/previous.json` | 上一个录制片段 | 没有上一片段时返回 404 |
+| `/events.json` | 风险事件 JSON | 只读事件和风险锁存信息 |
+| `/offline` | 既有 `demo.html` | 保持离线页面，不连接实时服务 |
+
+状态快照至少包含 `session`、`source`、`fixture`、`clock`、`health`、`reason`、`seq`、`count`、`hz`、`lost`、`age_ms`、`timeout_ms`、`frame`、`result`、`events`、`recorded`、`continuation`、`previous` 和 `risk`。服务额外提供 `instance`、`sent_ms`、`scenario` 与 `skipped_writes`。`sent_ms` 是服务本机墙上时间，只用于浏览器判断传输延迟，不能替代传感器的 `t_ms`。
+
+`health` 的主要状态是 `WAIT`、`LIVE`、`STALE`、`FAULT`、`EOF` 和 `DISCONNECTED`。`LIVE` 只由新的有效触觉帧产生。单独的 `{\"heartbeat\":true}` 可用于保持管道可观察，但不能更新帧龄、计数或建议租约。单调时钟下超过 100 ms 没有新帧进入 `STALE`。断流由浏览器连接状态单独判断，超过约 1.6 s 没有服务快照进入 `DISCONNECTED`。
+
+`clock: \"monotonic\"` 仅用于同一主机上由接收进程维护的帧龄。`clock: \"replay\"` 表示使用采集时间回放，只允许历史查看。`clock: \"unknown\"` 表示没有可信时间映射，保持 `observe`，不输出下一步力值。
+
+一个录制的形状如下：
+
+```json
+{
+  "version": 1,
+  "config": {"model": "observe", "limit_N": 8, "limit_Pa": 120000},
+  "frames": [],
+  "capture": {
+    "source": "stdin", "session": 1, "fixture": null,
+    "clock": "monotonic", "continuation": false,
+    "received_ms": [], "health": "LIVE", "reason": null,
+    "motion_event": null
+  }
+}
+```
+
+`continuation: true` 表示当前片段是因帧数或字节上限旋转后的后缀。该片段的 `config.model` 会被降为 `observe`，回放只能用于查看。公开导出只保留标准化帧和公共配置，不带输入行中的私有注释或自定义元数据。风险事件跨传输断开和重连继续锁存，新的生产者会话不能自动清除它。
+
 ## 8. 可选反馈扩展
 
 **兼容方向：** 新程序接受旧样例；不要让旧版处理依赖新字段的记录，它可能忽略保护条件。新项都不把建议转成电机命令。

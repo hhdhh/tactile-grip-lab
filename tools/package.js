@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+'use strict';
+
+// Build a local candidate archive from an explicit, reviewable allowlist.
+// The archive contains source and documentation only. It never includes .git.
+const fs=require('node:fs');
+const path=require('node:path');
+const {spawnSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..');
+const files=[
+  '.gitignore','CONTRIBUTING.md','LICENSE','README.md','README.en.md','demo.html',
+  'docs/COMPARISON.md','docs/DESIGN.md','docs/PROTOCOL.md','docs/RELEASE_NOTES-v0.3.0.md',
+  'docs/Tactile-Grip-Lab.pdf','docs/VALIDATION.md',
+  'docs/assets/diagnostics.png','docs/assets/flow.svg','docs/assets/forces.svg',
+  'docs/assets/pressure.svg','docs/assets/preview.png',
+  'examples/emit.py','examples/live.py','examples/mixed.json','examples/mixed.jsonl',
+  'examples/observe.json','examples/pinch.json','examples/trials.csv','examples/tripod.json',
+  'bridges/ros2_input.py',
+  'src/grip.js','src/input.js','src/lab.js','src/monitor.js','src/sources.js',
+  'test/core.test.js','test/feedback.test.js','test/input.test.js','test/io.test.js',
+  'test/lab.test.js','test/live-http.test.js','test/matcher.test.js','test/monitor.test.js',
+  'test/observer.test.js','test/ros-input.test.js','test/sources.test.js',
+  'tools/build.js','tools/image.js','tools/live.js','tools/package.js','tools/replay.js',
+  'tools/stream.js','tools/sweep.js','tools/synthetic.js',
+  'web/index.html','web/live.css','web/live.html','web/live.js','web/style.css','web/view.js'
+];
+const forbidden=/(^|\/)(\.git|node_modules|\.env(?:\.|$)|auth\.json|credentials?|private|recordings?|coverage)(\/|$)/i;
+function check(){
+  if(new Set(files).size!==files.length)throw new Error('duplicate allowlist entry');
+  for(const file of files){
+    if(path.isAbsolute(file)||file.includes('..')||forbidden.test(file))throw new Error(`forbidden path: ${file}`);
+    const full=path.join(root,file);
+    if(!fs.statSync(full).isFile())throw new Error(`missing file: ${file}`);
+  }
+  return files.length;
+}
+function main(){
+  const args=process.argv.slice(2);
+  const checkOnly=args.includes('--check');
+  const at=args.indexOf('--out');
+  const out=path.resolve(root,at>=0?args[at+1]||'../tactile-grip-lab-v0.3.0.zip':'../tactile-grip-lab-v0.3.0.zip');
+  const count=check();
+  if(checkOnly){console.log(`package allowlist ${count} files`);return;}
+  fs.rmSync(out,{force:true});
+  const result=spawnSync('zip',['-q','-X',out,...files],{cwd:root,stdio:'inherit'});
+  if(result.error)throw result.error;
+  if(result.status!==0)throw new Error(`zip exited ${result.status}`);
+  console.log(`created ${out} (${count} files)`);
+}
+try{main();}catch(error){console.error(error.message);process.exitCode=1;}

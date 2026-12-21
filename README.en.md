@@ -1,6 +1,6 @@
 # Tactile Grip Lab · A framework for robotic tactile perception and feedback
 
-[简体中文](README.md) · **English**　|　[Design](docs/DESIGN.md) · [PDF](docs/Tactile-Grip-Lab.pdf) · [Frame specification](docs/PROTOCOL.md) · [Validation](docs/VALIDATION.md) · [MIT](LICENSE)
+[简体中文](README.md) · **English**　|　[Design](docs/DESIGN.md) · [Legacy PDF (v0.2.0)](docs/Tactile-Grip-Lab.pdf) · [Frame specification](docs/PROTOCOL.md) · [Validation](docs/VALIDATION.md) · [v0.3.0 release notes](docs/RELEASE_NOTES-v0.3.0.md) · [MIT](LICENSE)
 
 A gripper holds a glass while someone pours water into it. The glass gets heavier, but the pressure maps on the fingertips may barely change. Should the gripper squeeze harder? What if one finger is already pressing on a narrow patch near the rim?
 
@@ -10,9 +10,9 @@ Our goal is to help robots use touch alongside vision to answer three questions:
 
 ![Interactive pressure maps, a free-body diagram of the glass and grip-force advice](docs/assets/preview.png)
 
-> **v0.2.0 · Research prototype.** The viewer uses synthetic signals or local recordings. The feedback loop drives a virtual gripper only. The examples have not been validated on hardware and do not establish safe forces for glassware.
+> **v0.3.0 · Local candidate.** Adds a loopback-only read-only workbench, JSONL sources, stale and disconnect protection, bounded recording and replay, and an optional ROS 2 input conversion path. This remains research software. It has no hardware validation, glassware safety force, or actuator interface.
 
-## New in 0.2.0
+## Features carried from 0.2.0
 
 - **杯中加水 / Pouring:** increase the expected load by 1.5 N over three seconds. Check the virtual feedback box and compare the target and measured forces. This is a prescribed load, not a measurement of the mass of water.
 - **接触漂移 / Contact drift:** the left imprint migrates under high friction utilization. The optional guard latches a veto, not a claim of measured slip. Export a segment (**导出片段**), re-import it and choose **首个拦截** to inspect the first block.
@@ -20,6 +20,20 @@ Our goal is to help robots use touch alongside vision to answer three questions:
 - **接触印迹比对 / Template matching:** pause, type a name and select **记住当前帧**. Templates are local to the page. Distant, ambiguous and incompatible inputs are rejected. Matching never feeds the force advisor.
 
 ![Per-pad force diagnostics and contact template controls](docs/assets/diagnostics.png)
+
+## One-minute live workbench
+
+From the repository root, run this command to start a read-only service bound to `127.0.0.1`.
+
+```sh
+node tools/live.js --scenario tour
+```
+
+Open `http://127.0.0.1:8765/`. The page shows live pressure maps, per-pad features, the recommendation lease and risk events. Synthetic scenarios are for software verification. Press `Ctrl-C` to stop the service. Other scenarios are `pour`, `pressure`, `drift` and `fault`.
+
+For a JSONL producer, use `node tools/live.js --stdin` and write one protocol header followed by tactile frames to standard input. Replay a file with `node tools/live.js --file examples/mixed.jsonl`. The original offline viewer remains available at `/offline`.
+
+The browser shows a recommendation only for a fresh monotonic-clock frame while the service is `LIVE` and the model state is `HOLD`, `TRIM` or `RAISE`. Heartbeats cannot renew the lease. After 100 ms without a new sample the service reports `STALE`, a broken connection reports `DISCONNECTED`, and the recommendation becomes `—`. The last frame remains available as historical data. Motion risk is latched until the trial is ended and reviewed.
 
 ## Choose a starting point
 
@@ -52,13 +66,20 @@ node tools/replay.js examples/pinch.json
 node tools/image.js examples/pinch.json 0 L left.png
 node tools/build.js --check
 node tools/stream.js < examples/mixed.jsonl
+node tools/synthetic.js pressure --frames 5
+python3 examples/live.py --frames 7 | node tools/stream.js
+python3 bridges/ros2_input.py --convert-stdin < examples/mixed.jsonl
+node tools/package.js --check
+node tools/package.js
 ```
 
-[Mixed-sensor input](examples/mixed.json) combines calibrated counts and per-cell newtons. The [JSONL version](examples/mixed.jsonl) begins with a single header followed by one frame per line. `python3 examples/emit.py | node tools/stream.js` demonstrates an optional standard-library producer. Modify the generator to supply your readings. Supply `now_ms` from the acquisition clock for live telemetry; otherwise the CLI assumes replay time. No watchdog or actuator is connected.
+[Mixed-sensor input](examples/mixed.json) combines calibrated counts and per-cell newtons. The [JSONL version](examples/mixed.jsonl) begins with a single header followed by one frame per line. `python3 examples/emit.py | node tools/stream.js` demonstrates an optional standard-library producer. `examples/live.py` emits a pressure-only live-shaped stream. Modify the generator to supply your readings. The loopback workbench has no actuator or device write path.
 
 Use `Lab.open(record)` from `src/lab.js` for converted frames and results, or create `const session = new Lab.Session(header)` once and call `session.push(frame, receiptTimeMs)` for each new packet. Start a new session after a decoding fault. The original v1 format still works. Do not feed newer safety options to older tools; older versions may silently ignore them.
 
 The CLI emits one JSON object per frame. The image is a numerical 16-bit grayscale PNG, **10 Pa per code**, row zero at the top. Load it without converting to 8-bit. The JSON file retains pitch, time, shear and full precision. Rebuild the standalone viewer after source changes with `node tools/build.js`.
+
+`node tools/package.js --check` verifies the 56-file candidate allowlist, and `node tools/package.js` creates a local ZIP without `.git`. The package script is a local release helper. It does not publish anything.
 
 ## What it estimates
 
@@ -72,4 +93,4 @@ For `pinch` and `tripod`, shear is measured **per pad on the object** in newtons
 
 The optional `config.contacts` map can only tighten per-pad limits. A measured `twist_Nmm` requires a matching `torsion_radius_mm`; the budget charges `abs(twist_Nmm)/torsion_radius_mm` against available friction. `uncertainty_N` reduces usable normal force and increases tangential demand. No online friction estimator is included. See [the design comparison](docs/COMPARISON.md) for references and limitations.
 
-**Research software only.** No real hardware tests, slip classifier, glass strength limits or actuator interface are included. `BLOCK`, `FAULT` and `OBSERVE` produce no next-force advice; null never means release. A real device needs independent safeguards and validation. Do not start physical trials with fragile objects.
+**Research software only.** No real hardware tests, ROS 2 runtime test, slip classifier, glass strength limits or actuator interface are included. The ROS bridge only validates and converts JSON when `rclpy` is unavailable. `BLOCK`, `FAULT` and `OBSERVE` produce no next-force advice; null never means release. A real device needs independent safeguards and validation. Do not start physical trials with fragile objects.
