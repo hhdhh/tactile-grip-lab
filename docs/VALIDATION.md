@@ -8,28 +8,31 @@
 
 在项目根目录使用 Node.js 24 执行 `node --test`。再运行 `node tools/build.js --check` 核对网页与参考内核一致。无网络依赖。测试覆盖压力积分、中心位置、摩擦变化、横向剪切、缺失信号、非有限值、乱序、过期、几何变化、限值冲突、三指分担、支撑减力、回放和数值图像。
 
-### v0.3.0 本地候选版实测记录
+### 当前分支本地实测记录（基于 v0.3.0 持续开发）
 
-验收环境为 Ubuntu Linux x86_64，Node.js `v24.20.0`，Python `3.14.9`，Google Chrome `156.0.8078.47`。实际执行结果如下：
+验收环境为 Ubuntu Linux x86_64，Node.js `v24.20.0`，Python `3.14.9`，Google Chrome `159.0.8154.58`。实际执行结果如下：
 
-| 检查 | 实测结果 |
-|---|---|
-| 完整 Node 测试 | `70` 项通过，`0` 失败，`0` 取消 |
-| `node tools/build.js --check` | 通过，离线 `demo.html` 与源码构建一致 |
-| `node tools/sweep.js` | `2250` 组通过，`BLOCK 1472`、`OBSERVE 350`、`RAISE 154`、`HOLD 146`、`TRIM 128` |
-| JSONL 混合输入 | 4 个输出帧通过 |
-| Python 压力源 | 7 个输出帧通过，法向序列为 `0 → 0.5 → 1 → 1.5 → 1 → 0.5 → 0 N`，保持 `OBSERVE` |
-| 合成 `pressure`、`pour`、`drift` | 各 5 个有限帧通过，包含协议头 |
-| ROS JSON 转换 | 5 个输出行通过，保留采集时间并强制 `clock: unknown` |
-| 实时服务节拍 | `pour` 场景约 `39.47 Hz`，2.2 秒采样最后计数 `84`，状态 `LIVE`，最后帧龄约 `11.25 ms` |
-| 实时浏览器验收 | `STALE`、`DISCONNECTED`、恢复 `LIVE`、动态载荷、漂移风险、导出、离线页面和窄屏滚动通过，控制台运行时错误为 `[]` |
-| 停流发现时间 | 浏览器实测约 `110.74 ms` 进入 `STALE` |
-| 多客户端与慢客户端 | 2 个客户端通过，未读客户端没有阻塞正常客户端。服务限制最多 12 个 SSE 客户端 |
-| 有界性 | 录制默认上限 5000 帧或 8 MiB，输入文件上限 10 MiB，单行上限 1 MiB |
+| 检查 | 对应命令 | 实测结果 |
+|---|---|---|
+| 完整 Node 测试 | `node --test --test-reporter=spec` | `105` 项通过，`0` 失败，`0` 跳过（含 5 大灵巧手构型、欠驱动肌腱冲突、灵巧手 Python 适配器与 NumPy `.npy` / RLDS VLA 数据集导出验证） |
+| 离线页面构建一致性 | `node tools/build.js --check` | 通过，离线 `demo.html` 与源码构建一致（含解剖手形触觉图、5 灵巧手构型切换、2.5D 立体地形、摩擦锥雷达、3D 力旋量、初滑候选与 2D PCA 面板） |
+| 参数组合扫描 | `node tools/sweep.js` | `2250` 组通过，`BLOCK 1472`、`OBSERVE 350`、`RAISE 154`、`HOLD 146`、`TRIM 128` |
+| 打包清单校验 | `node tools/package.js --check` | 通过，显式清单 `80` 个文件（全新测试包已在独立空目录解压复测通过） |
+| JSONL 混合输入 | `node tools/stream.js < examples/mixed.jsonl` | 4 个输出帧通过：前三帧 `RAISE`，末帧 `BLOCK / CONE` |
+| 5 指灵巧手诊断与回放 | `node tools/doctor.js examples/dexterous.json` | 4 帧通过：`RAISE=2, HOLD=1, BLOCK=1`，首拦截为第 4 帧 `CONE`（关键触面 `P`），`max_skew=2 ms`，`hardware_validated: false` |
+| 多策略抓握基准评测 | `node tools/benchmark.js` | 6 场景 × 3 策略软件对照通过：局部过压场景 0 过压帧（对比固定 6 N 省力 `+74.7%`）、五指加水 0 摩擦锥越界帧（仅法向越界 67 帧）、30 mm 偏心 60/60 检出 3D 倾覆告警且其余 5 场景 0 误报 |
+| 多厂商 Python SDK | `python3 bridges/sdk_adapter.py --profile <fsr\|uskin\|optical> --frames 4` | 3 类参考适配（非线性 FSR LUT、3 轴磁敏 uSkin 含扭矩、光学触觉阵列）均通过流处理与实时监督验证 |
+| Python 固定压力源 | `python3 examples/emit.py \| node tools/stream.js` | 7 个输出帧通过，法向力序列为 `0 → 0.5 → 1 → 1.5 → 1 → 0.5 → 0 N`，全程 `OBSERVE` |
+| Python 实时形态源 | `python3 examples/live.py --frames 7 \| node tools/stream.js` | 7 个输出帧通过，前 7 帧法向力约 `3.808 N`（约 `3.81 N`），压力中心 `x` 由 `13.50` 移至 `14.40 mm`，全程 `OBSERVE` |
+| 合成源默认与有限帧 | `node tools/synthetic.js` 及 `node tools/synthetic.js <pressure\|pour\|drift\|dexterous> --frames 5` / `--frames 5` | 无参默认启动 `tour` 并输出协议头和帧；各 5 帧有限命令均输出 6 行（1 协议头 + 5 帧） |
+| ROS JSON 转换 | `python3 bridges/ros2_input.py --convert-stdin < examples/mixed.jsonl \| node tools/stream.js` | 4 个输出帧通过，保留采集时间并强制 `clock: unknown`、全程 `OBSERVE`、`next_N: null` |
+| 浏览器端到端验收（桌面 + 窄屏 + 5 指 + 2.5D/3D） | `node tools/verify-browser.js` | 桌面（`1440×900`）与窄屏（`390×844`）均通过：`LIVE`、缺帧 `#1 · 第 2 帧` 对齐、`STALE`、新会话恢复与旧会话事件不可定位、`DISCONNECTED`、`drift` 导入 `/offline`「首个拦截」、5 指灵巧手实时/离线预设与 `dexterous.json` 回放、以及 2.5D 立体地形 + 30 mm 偏心 3D 倾覆告警；控制台错误为 `[]`，无横向溢出，并已完成全页截图目视核验 |
+| 多客户端与慢客户端 | `node --test test/live-http.test.js` | 2 个客户端通过，未读客户端没有阻塞正常客户端。服务限制最多 12 个 SSE 客户端 |
+| 有界性 | `node --test test/monitor.test.js test/sources.test.js` | 录制默认上限 5000 帧或 8 MiB，输入文件上限 10 MiB，实时单行上限 1 MiB（流 CLI 单行上限 10 MiB） |
 
-上面的节拍和帧龄是本机合成源与本机服务的工程测量，不是硬实时承诺。浏览器程序化检查覆盖页面状态和画布更新，视觉模型截图复核因视觉服务余额不足没有完成。
+上面的帧龄与停流发现时间是本机合成/管道源与本机服务的工程测量，不是硬实时承诺。浏览器端到端检查已沉淀为零第三方依赖脚本 [tools/verify-browser.js](../tools/verify-browser.js)，可通过 `--screenshots <目录>` 导出核验截图。
 
-ROS 2 运行时未验证。当前环境没有 `ros2`、`rclpy` 或 `/opt/ros`，本候选版只验证了无 ROS 依赖的 JSON 转换和错误拒绝路径。
+ROS 2 运行时未验证。当前环境没有 `ros2`、`rclpy` 或 `/opt/ros`，当前仅验证了无 ROS 依赖的 `--convert-stdin` JSON 转换和错误拒绝路径。
 
 | 操作 | 复现断言 |
 |---|---|

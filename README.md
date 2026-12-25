@@ -10,7 +10,7 @@
 
 ![双指夹杯实验：左右触觉压力、受力方向、摩擦余量和力度建议](docs/assets/preview.png)
 
-> **v0.3.0 · 本地候选版。** 新增本机只读实时工作台、JSONL 数据源、断流与过期保护、录制回放和可选 ROS 2 输入转换。仍是研究软件，未经真机验证，不提供玻璃容器的安全夹力，不能直接驱动执行器。
+> **基于 v0.3.0 持续研发（研究原型）。** 已具备本机只读实时工作台、JSONL 数据源、断流与过期保护、录制回放和可选 ROS 2 输入转换。仍是研究软件，未经真机验证，不提供玻璃容器的安全夹力，不能直接驱动执行器。
 
 ## 先试这两个实验
 
@@ -24,7 +24,7 @@
 node tools/live.js --scenario tour
 ```
 
-打开 `http://127.0.0.1:8765/`。页面会显示实时压力热图、逐触面特征、建议租约和风险事件。合成源只用于软件验证，按 `Ctrl-C` 停止服务。也可以使用 `pour`、`pressure`、`drift` 或 `fault` 场景。
+打开 `http://127.0.0.1:8765/`。页面会显示实时压力热图、逐触面特征、建议租约和风险事件。合成源只用于软件验证，按 `Ctrl-C` 停止服务。也可以使用 `pour`、`pressure`、`drift`、`fault`、`dexterous`（五指灵巧手）或 `inspire`（因时 RH56 风格 7 触区灵巧手）场景。
 
 要接入自己的 JSONL 管道，可执行 `node tools/live.js --stdin`，再把带有协议头和触觉帧的 JSON Lines 写入标准输入。文件回放使用 `node tools/live.js --file examples/mixed.jsonl`。页面的 `/offline` 保留原有离线实验台。
 
@@ -43,7 +43,7 @@ node tools/live.js --scenario tour
 | 还没有硬件 | 在浏览器里改变杯重、摩擦条件和接触面积，观察反馈 | [离线实验台](demo.html) |
 | 一维数组或原始计数 | 指定行列、单位和标定参数，转换成统一压力帧 | [适配器](src/input.js) · [接口规范](docs/PROTOCOL.md) |
 | 已标定的法向压力矩阵 | 看固定色标热力图，计算法向力、有效面积与压力中心 | [多触面记录](examples/observe.json) |
-| 每指切向合力、载荷和摩擦下界 | 在支持的几何下估算每指余量，检查何时补力、保持或停止建议 | [双指](examples/pinch.json) · [三指](examples/tripod.json) |
+| 每指切向合力、载荷和摩擦下界 | 在支持的几何下估算每指余量，检查何时补力、保持或停止建议 | [双指](examples/pinch.json) · [三指](examples/tripod.json) · [五指灵巧手](examples/dexterous.json) |
 | 想验证自己的算法 | 用同一段记录逐帧比较结果，或导出带压力刻度的 16 位图像 | [接口规范](docs/PROTOCOL.md) · [试验记录表](examples/trials.csv) |
 
 **通用的是接口，不是同一套夹力参数。** 每个触面独立保留网格、格距、单位与传感器状态。未知的切向力用 `null` 表示，系统只显示接触信息，不把缺失值当作零。
@@ -71,6 +71,7 @@ $$N_i=\sum_j p_{ij}A_{ij}, \qquad R_i=\mu_{\mathrm{low}}N_i-\lVert T_i\rVert_2$$
 | `observe` | 1–16 个独立矩形触面 | 任意指序的固定映射，显示压力、面积、合力、压力中心；不做力度分配 |
 | `pinch` | 左、右指面 + 对应剪切合力 | 竖直对称平行夹爪的单侧目标与限速建议 |
 | `tripod` | 拇指、食指、中指 + 对应剪切合力 | 仅拇指对两指、平行指面、指定分担比例的近似模型 |
+| `multifinger` | `config.fingers` 声明的 2–16 个平行对向触面 + 剪切合力 | 两侧分担比例之和均为 1 的平行对向多指近似模型（如五指对握）；不含一般三维非平行力矩求解 |
 
 ![从标定到显示、数值图像和力度建议的数据通路](docs/assets/flow.svg)
 
@@ -86,16 +87,27 @@ node tools/replay.js examples/pinch.json
 node tools/image.js examples/pinch.json 0 L left.png
 node tools/build.js --check
 node tools/stream.js < examples/mixed.jsonl
+node tools/synthetic.js
 node tools/synthetic.js pressure --frames 5
+python3 examples/emit.py | node tools/stream.js
 python3 examples/live.py --frames 7 | node tools/stream.js
 python3 bridges/ros2_input.py --convert-stdin < examples/mixed.jsonl
+node tools/doctor.js examples/dexterous.json
+node tools/benchmark.js
+node tools/report.js --out /tmp/tactile-report.html --force
+node tools/export-dataset.js examples/dexterous.json --out-dir /tmp/tactile-ds --force
+python3 bridges/hand_adapter.py --hand inspire --frames 5 | node tools/stream.js
+python3 bridges/protocol_codecs.py --demo inspire-modbus --frames 5 | node tools/stream.js
+python3 bridges/protocol_codecs.py --demo xela-can --frames 5 | node tools/stream.js
+python3 bridges/sdk_adapter.py --profile uskin --frames 5 | node tools/stream.js
+node tools/verify-browser.js
 node tools/package.js --check
-node tools/package.js
+node tools/package.js --out ../tactile-grip-lab-dev.zip
 ```
 
 如果使用 Python，可运行 `python3 examples/emit.py | node tools/stream.js`，把示例中的 `samples()` 换成自己的已标定数据源。流接口逐行处理，不打开串口或网络端口。
 
-`node tools/package.js --check` 校验 56 个候选包文件，`node tools/package.js` 创建不含 `.git` 的本地 ZIP。打包脚本只负责本地候选版，不会发布任何内容。
+`node tools/package.js --check` 校验 84 个打包清单文件，`node tools/package.js --out <新路径.zip>` 创建不含 `.git` 的本地 ZIP（切勿覆盖已发布版本的旧包）。打包脚本只负责本地归档，不会发布任何内容。
 
 回放逐帧输出 JSON Lines。`pinch.json` 样本依次为 `RAISE → RAISE → HOLD → BLOCK`。图像命令导出第 0 帧左指的 **16 位灰度 PNG**，每个码值代表 10 Pa，不是网页截图；为保护已有文件，输出路径必须不存在。
 

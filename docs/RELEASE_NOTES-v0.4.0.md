@@ -1,0 +1,38 @@
+# Tactile Grip Lab v0.4.0-dev · 灵巧手适配、3D 力旋量与触觉智能工作台（本地开发版）
+
+> 基于已发布的 [v0.3.0](RELEASE_NOTES-v0.3.0.md) 持续研发，保持零第三方依赖、`version: 1` / `taxels/1` 向后兼容、离线单文件与本机回环只读安全边界。仍为研究软件，未经真机标定或硬件闭环验证，不包含执行器写入接口，不提供玻璃容器安全夹力。
+
+## 这次增加了什么
+
+### 1. 可靠性修复（源自 v0.3.0 交接基线）
+- **缺帧事件 1-based 会话帧号对齐与防跨会话定位**（`src/monitor.js`、`web/live.js`、`web/view.js`）：`MISSING_SEQUENCE` 准确指向发现缺口的有效帧（保留源序号 `seq` 与缺失数 `missing`）；无帧时记 `frame_no: 0`；导出 `locateEvent(recording, event)` 与 `describeEventLocation(snapshot, event)`，严禁将旧会话或已轮转出的事件定位到新会话，不可定位时明确提示。
+- **合成源无参默认启动修复**（`tools/synthetic.js`）：支持无参默认启动 `tour`，以及 `--frames N`、`<scenario> N`、`<scenario> --frames N`，严格校验非法参数。
+- **零依赖浏览器端到端验收脚本**（`tools/verify-browser.js`）：基于 Node.js 24 原生 `WebSocket` + 本地无头 Chrome CDP，自动覆盖桌面（`1440×900`）与窄屏（`390×844`）停流、重连、缺帧定位、`drift` 离线回放、5 指实时 2.5D、3D 偏心倾覆与灵巧手解剖工作台。
+
+### 2. 多厂商传感器标定与适配层
+- **安装旋转与分段线性标定（LUT）**（`src/input.js`）：`taxels/1` 兼容新增 `rotate_deg`（`0/90/180/270`）与 `unit: "counts"` 下的共享/逐格分段线性标定表 `lut`，严格单调且禁止静默外推（`OUT_OF_RANGE`）。
+- **保序回归（PAVA）标定拟合器**（`tools/calibrate.js`）：从含噪声/迟滞的台架 CSV/JSON 数据自动拟合单调 `lut` 并输出 RMSE、最大误差与重复性迟滞跨度。
+- **只读记录与标定诊断 CLI**（`tools/doctor.js`）：一键体检 `v1`/`taxels/1` 记录的帧间隔裕量、序号缺口、触面时差、疑似卡死格点、接近满量程告警与受力模型状态。
+- **多厂商 Python 参考适配器**（`bridges/sdk_adapter.py`、`bridges/hand_adapter.py`）：提供非线性 FSR、三轴磁敏 uSkin、光学触觉阵列及 5 大主流灵巧手构型的零依赖 Python 标准库接入模板。
+
+### 3. 通用灵巧手适配与欠驱动肌腱分析
+- **通用对向多指抓握模型 `multifinger`**（`src/grip.js`、`examples/dexterous.json`）：支持 2–16 个自定义 ID 与分担权重（两侧之和分别等于 1）的平行对向多指配置，完整复用逐指 `contacts` 收紧、抗扭预算、`CONTACT_FLOOR` 与续段自动降级 `observe`。
+- **多厂商灵巧手拓扑与肌腱冲突内核**（`src/hand.js`）：内置 `inspire_rh56`（6-DOF 五指+耦合中节+掌心）、`allegro_uskin`（16-DOF 四指三轴）、`paxini_dexh13`（13-DOF 四指+掌心）、`shadow_5f`（20-DOF 五指）与 `unitree_dex3`（7-DOF 三指+掌心）名义参考构型，自动分类抓握类型（精抓/全掌包络）、做只读等效肌腱力矩投影并检出欠驱动 `TENDON_CONFLICT`。
+- **交互式解剖手形触觉工作台**（`web/view.js`、`demo.html`、`web/live.js`）：离线与 40 Hz 实时工作台均支持渲染手掌+五指解剖压力分布、肌腱耦合连线与冲突告警，并支持 `--scenario inspire` 7 触区实时流。
+
+### 4. 物理闭环粘滑动力学沙盒与工业协议编解码层
+- **软弹性体与库仑粘滑物理闭环沙盒**（`src/physics.js`、`demo.html` 预设「物理闭环沙盒」）：零依赖集中参数 1D 耦合动力学仿真，内建加水增重与液体晃动加速度、一阶电机滞后、Hertz 接触斑随法向力变化、静/动摩擦切换（`μ_k < μ_s`）与 Cattaneo-Mindlin 外缘局部剥离。实测可量化初滑预警提前量（`lead_time_ms`），并直观复现湿滑突变（`μ: 0.55 → 0.30`）下开环定力滑脱掉落 vs `Advisor + 初滑抢先补力` 零掉落截停。
+- **工业总线与多话题协议编解码器**（`bridges/protocol_codecs.py`）：纯 Python 标准库实现 `InspireModbusCodec`（Modbus-RTU `0x03` 寄存器解码与标准 CRC-16/Modbus 校验，异常/坏校验快速失败）、`XelaCanCodec`（CAN 2.0 8 字节与 CAN-FD 64 字节三轴 `(fx, fy, fz)` 聚合及 `twist_Nmm` 计算）与 `MultiTopicSynchronizer`（跨总线/多话题触面时间戳严格对齐与超偏丢弃），其 `--demo` 输出可直接通过管道接入 `tools/live.js --stdin` 与 `tools/replay.js`。
+
+### 5. 3D 力旋量、初滑候选、跨传感器指纹与 VLA 数据集链路
+- **3D 抓取力旋量与保守内接摩擦锥**（`src/wrench.js`）：计算 6D 静力平衡残差、8 面内接摩擦锥余量与 12 轴覆盖率，检出平面模型盲区中的偏心倾覆力矩（如 30 mm 偏心约 88.3 N·mm）。
+- **核心-边缘平滑差分初滑候选检测器**（`src/incipient.js`）：通过光滑二次权重分离粘着核心与外缘裙边，抑制刚体平移、法向加减压与单帧噪声，仅输出候选信号（非滑移真值）。
+- **跨传感器物理触觉指纹与 2D PCA**（`src/fingerprint.js`）：9×9 物理毫米重采样 + 10 维旋转/分辨率不变特征，支持异构传感器跨分辨率空间几何比对与实时 2D PCA 散点投影。
+- **2.5D 交互立体压力地形 + 摩擦锥雷达 + 可选触觉听觉化**（`web/view.js`、`web/live.js`）：零 WebGL 纯 Canvas 2D 实时拖拽旋转 3D 压力山峰与默认静音的 Web Audio 提示音。
+- **多策略基准评测、SVG 研究报告与 VLA 数据集导出**（`tools/benchmark.js`、`tools/report.js`、`tools/export-dataset.js`）：6 场景 × 3 策略软件消融对比、无脚本单文件 SVG 研究报告，以及纯 JS 生成的标准 NumPy v1.0 `.npy` 张量（`float32` + `uint8` 掩码）与 RLDS JSONL 导出。
+
+## 关键边界（未变）
+
+- 本开发版仍为只读研究软件，不含执行器写入 API，未连接真机、真实传感器或 ROS 2 运行时。
+- `next_N: null`、肌腱冲突提示与 3D 倾覆告警均不等于松手或零力指令；真机集成必须配备独立安全监督器与物理限位。
+- 跨传感器指纹仅描述空间压力几何相似性，不构成物体材质或身份证明；初滑候选信号不等于独立位移真值。

@@ -32,7 +32,7 @@
 | 路径 | 语义与约束 |
 |---|---|
 | `version` / `frames` | 数字 1；1–5000 帧，网页和命令行文件最大 10 MiB。长记录按试次切分，首帧不产生增量 |
-| `config.model` | `pinch` 必须依次 L、R；`tripod` 必须依次 T、I、M；`observe` 可以是 1–16 个任意编号触面 |
+| `config.model` | `pinch` 必须依次 L、R；`tripod` 必须依次 T、I、M；`multifinger` 由 `config.fingers` 显式声明 2–16 个平行对向触面及分担比例（`side: "a" \| "b"`，两侧 `share` 之和须分别等于 1）；`observe` 可以是 1–16 个任意编号触面 |
 | `config.limit_N` / `limit_Pa` | 每个触面独立检查、默认共用同一上限；解析域分别为 [0.01,100000] N、[1,10⁹] Pa。达到即否决。可选 contacts 只允许收紧限制 |
 | `config.load_N` | 计划承担的向上合力，含自重和竖直加速度，范围 [0.01,100000] N；不是单侧力 |
 | `config.mu` / `factor` | 静摩擦系数下界 [0.001,10]；预留系数 [1.01,10]。使用所有触面中可信的最小下界 |
@@ -99,7 +99,7 @@ for (const frame of frames) {
 
 原版 `version: 1` 记录可以继续读取，不用把嵌套阵列摊平。若 SDK 已输出一维读数，改用 `format: "taxels/1"` 替代顶层 version，额外给出 `layout`。两种标记不可混用。参考[完整 JSON](../examples/mixed.json) 和[同一试次的 JSONL](../examples/mixed.jsonl)。
 
-每个 layout 条目包含 `id, rows, cols, pitch_mm, unit`。各帧按相同顺序提供 `pads`，每个元素包含 `id, status, values` 和可选的 `t_ms, shear_N, twist_Nmm`。`values` 是行优先数组，长度严格等于 `rows × cols`。`flip_x` 反转列，`flip_y` 反转行，两者默认 false，只重排法向网格；剪切方向在上游转换。所有测量单位在同一次采集内固定。
+每个 layout 条目包含 `id, rows, cols, pitch_mm, unit`。各帧按相同顺序提供 `pads`，每个元素包含 `id, status, values` 和可选的 `t_ms, shear_N, twist_Nmm`。`values` 是行优先数组，长度严格等于 `rows × cols`。`flip_x` 反转列，`flip_y` 反转行，两者默认 false；可选 `rotate_deg` 取值 `0`、`90`、`180`、`270`（默认 `0`，顺时针旋转），在镜像后重排法向网格（`90`/`270` 时输出维度为 `cols × rows`）；剪切方向在上游转换。所有测量单位在同一次采集内固定。
 
 | unit | values 的含义 | 换成 Pa |
 |---|---|---|
@@ -108,7 +108,11 @@ for (const frame of frames) {
 | `N` | **单格**法向力 | 乘 10⁶ 再除以 `pitch_mm²` |
 | `counts` | 非负整型采集计数 | `(value − zero) × Pa_per_count` |
 
-`counts` 必须有 `zero`、正值 `Pa_per_count` 和正整数 `full_scale`。前两项可以是逐格数组，也可为标量；索引按镜像前的排列。负残差报 `BELOW_ZERO`，达到满量程报 `SATURATED`，均中止记录，不做静默截断。只支持已验证的线性响应。低于基线的噪声、迟滞和非线性必须先在适配端处理，不能把未标定计数直接作为 Pa。
+`counts` 必须有正整数 `full_scale`，并在以下两种标定方式中二选一（不可混用）：
+- **线性标定**：提供 `zero` 和正值 `Pa_per_count`（可为标量或长度等于 `rows × cols` 的逐格数组；索引按镜像/旋转前的原始排列），转换公式为 `(value − zero) × Pa_per_count`。
+- **分段线性标定表（`lut`）**：提供共享节点表 `[[count₀, Pa₀], [count₁, Pa₁], ...]` 或长度为 `rows × cols` 的逐格节点表数组。节点数至少 2 个（上限 256），原始计数严格递增且 `< full_scale`，对应压强单调非减且在 `[0, 10⁹]` Pa 内。
+
+负残差或低于首节点报 `BELOW_ZERO`，高于末节点但未达满量程报 `OUT_OF_RANGE`（禁止静默外推），达到满量程报 `SATURATED`，均中止记录，不做静默截断。低于基线的噪声、迟滞和蠕变必须先在适配端处理，不能把未标定计数直接作为 Pa。可用 `node tools/doctor.js <记录文件>` 对采集文件的噪声底、疑似卡死格点、接近满量程帧、触面时差与受力模型就绪状态做离线只读诊断。
 
 ### 调用接口
 
@@ -146,7 +150,14 @@ for (const packet of sample.frames) {
 | `/events.json` | 风险事件 JSON | 只读事件和风险锁存信息 |
 | `/offline` | 既有 `demo.html` | 保持离线页面，不连接实时服务 |
 
-状态快照至少包含 `session`、`source`、`fixture`、`clock`、`health`、`reason`、`seq`、`count`、`hz`、`lost`、`age_ms`、`timeout_ms`、`frame`、`result`、`events`、`recorded`、`continuation`、`previous` 和 `risk`。服务额外提供 `instance`、`sent_ms`、`scenario` 与 `skipped_writes`。`sent_ms` 是服务本机墙上时间，只用于浏览器判断传输延迟，不能替代传感器的 `t_ms`。
+状态快照至少包含 `session`、`source`、`fixture`、`clock`、`health`、`reason`、`seq`、`count`、`hz`、`lost`、`age_ms`、`timeout_ms`、`frame`、`result`、`events`、`recorded`、`first_frame_no`、`continuation`、`previous`、`previous_range` 和 `risk`。服务额外提供 `instance`、`sent_ms`、`scenario` 与 `skipped_writes`。`sent_ms` 是服务本机墙上时间，只用于浏览器判断传输延迟，不能替代传感器的 `t_ms`。
+
+### 事件帧号与录制定位约定
+
+- `events[]` 中每条事件的 `frame_no` 统一为**会话内从 1 起的有效帧号**；会话刚开始尚未接收有效帧时（如 `START/HEADER`、`NO_SAMPLE` 或首帧即 `FAULT`），`frame_no` 为 `0` 且 `t_ms` 为 `null`。
+- `GAP/MISSING_SEQUENCE` 事件指向**发现缺口的那一帧**（例如连续帧 `seq=4`、`seq=7` 时，第 2 帧同时产生 `frame_no: 2`、`t_ms` 为第 2 帧采集时刻，并附带 `seq: 7` 与 `missing: 2`）。若同一帧同时触发 `BLOCK`，两者共享相同的 `frame_no` 与 `t_ms`。
+- 分段旋转时，`SEGMENT/HISTORY_BOUNDARY` 指向新续段的首帧，且新片段的 `capture.first_frame_no` 记录该片段 `frames[0]` 对应的会话内帧号（首段为 `1`，续段为旋转后的起始帧号）。
+- 使用 `locateEvent(recording, event)`（或实时页事件列表）将事件定位到录制片段时，必须同时满足：`event.frame_no >= 1`、`event.session === recording.capture.session`、`event.frame_no` 落在 `[first_frame_no, first_frame_no + frames.length - 1]` 范围内，且对应的 `t_ms`（及存在时的 `seq`）一致。不同会话、尚无帧或已转入上一段的事件均明确标记为**当前录制不可定位**，严禁把旧会话或上一段的事件误指到新会话的同名帧号。
 
 `health` 的主要状态是 `WAIT`、`LIVE`、`STALE`、`FAULT`、`EOF` 和 `DISCONNECTED`。`LIVE` 只由新的有效触觉帧产生。单独的 `{\"heartbeat\":true}` 可用于保持管道可观察，但不能更新帧龄、计数或建议租约。单调时钟下超过 100 ms 没有新帧进入 `STALE`。断流由浏览器连接状态单独判断，超过约 1.6 s 没有服务快照进入 `DISCONNECTED`。
 
@@ -160,7 +171,7 @@ for (const packet of sample.frames) {
   "config": {"model": "observe", "limit_N": 8, "limit_Pa": 120000},
   "frames": [],
   "capture": {
-    "source": "stdin", "session": 1, "fixture": null,
+    "source": "stdin", "session": 1, "first_frame_no": 1, "fixture": null,
     "clock": "monotonic", "continuation": false,
     "received_ms": [], "health": "LIVE", "reason": null,
     "motion_event": null
@@ -177,7 +188,8 @@ for (const packet of sample.frames) {
 | 选项 | 作用 |
 |---|---|
 | `frame.load_N` | 按帧给出的真实或计划载荷，覆盖 `config.load_N`，不是从压力反推。动态模式必须每帧提供，禁止中途切换。范围同静态载荷 |
-| `config.contacts` | 仅 pinch / tripod。必须列齐对应 ID；单面可填空对象，或提供比全局更保守的 `mu, limit_N, limit_Pa`。未知子键和放宽限制均拒绝 |
+| `config.fingers` | 仅 `multifinger`。2–16 个 `{id, side, share}` 对象（`side` 为 `"a"` 或 `"b"`，`share ∈ [10⁻⁴, 1]`），两侧至少各 1 个触面且各自 `share` 之和为 1（容差 `10⁻⁶`）。只适用于平行对向竖直指面，不是一般三维力矩求解器 |
+| `config.contacts` | 仅 `pinch` / `tripod` / `multifinger`。必须列齐对应 ID；单面可填空对象，或提供比全局更保守的 `mu, limit_N, limit_Pa`。未知子键和放宽限制均拒绝 |
 | `config.uncertainty_N` | 单一非负绝对误差 e，默认 0，同时预算到法向与切向合力；未包括时间、摩擦估计、压强和扭矩误差 |
 | `pads[].twist_Nmm` | 带符号的绕触面法线扭矩，单位 N·mm。与 `contacts[id].torsion_radius_mm` 成对提供，后者须是标定得到的有效抗扭半径，不是几何外径。缺其一时 OBSERVE；两者都省略为基础模型 |
 | `config.motion_guard` | 可选对象，例如 `{"speed_mm_s":10,"utilization":0.8,"dwell_ms":75}`。仅示范门槛，不具有跨设备意义 |

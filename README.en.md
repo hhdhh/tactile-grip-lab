@@ -10,7 +10,7 @@ Our goal is to help robots use touch alongside vision to answer three questions:
 
 ![Interactive pressure maps, a free-body diagram of the glass and grip-force advice](docs/assets/preview.png)
 
-> **v0.3.0 · Local candidate.** Adds a loopback-only read-only workbench, JSONL sources, stale and disconnect protection, bounded recording and replay, and an optional ROS 2 input conversion path. This remains research software. It has no hardware validation, glassware safety force, or actuator interface.
+> **Active development on top of v0.3.0 (research prototype).** Includes a loopback-only read-only workbench, JSONL sources, stale and disconnect protection, bounded recording and replay, and an optional ROS 2 input conversion path. This remains research software. It has no hardware validation, glassware safety force, or actuator interface.
 
 ## Features carried from 0.2.0
 
@@ -29,7 +29,7 @@ From the repository root, run this command to start a read-only service bound to
 node tools/live.js --scenario tour
 ```
 
-Open `http://127.0.0.1:8765/`. The page shows live pressure maps, per-pad features, the recommendation lease and risk events. Synthetic scenarios are for software verification. Press `Ctrl-C` to stop the service. Other scenarios are `pour`, `pressure`, `drift` and `fault`.
+Open `http://127.0.0.1:8765/`. The page shows live pressure maps, per-pad features, the recommendation lease and risk events. Synthetic scenarios are for software verification. Press `Ctrl-C` to stop the service. Other scenarios are `pour`, `pressure`, `drift`, `fault`, `dexterous` (5-finger hand) and `inspire` (7-zone Inspire RH56-style hand).
 
 For a JSONL producer, use `node tools/live.js --stdin` and write one protocol header followed by tactile frames to standard input. Replay a file with `node tools/live.js --file examples/mixed.jsonl`. The original offline viewer remains available at `/offline`.
 
@@ -41,7 +41,7 @@ The browser shows a recommendation only for a fresh monotonic-clock frame while 
 |---|---|---|
 | No hardware yet | Vary mass, friction and contact area in the browser | [Standalone viewer](demo.html) |
 | Calibrated normal pressure arrays | Inspect fixed-scale maps, normal force, contact area and center of pressure | [Multiple pads](examples/observe.json) |
-| Per-pad shear, expected load and a friction lower bound | Inspect friction reserves and force advice for supported geometries | [Pinch](examples/pinch.json) · [Tripod](examples/tripod.json) |
+| Per-pad shear, expected load and a friction lower bound | Inspect friction reserves and force advice for supported geometries | [Pinch](examples/pinch.json) · [Tripod](examples/tripod.json) · [5-finger hand](examples/dexterous.json) |
 | A new algorithm to evaluate | Replay the same input frame by frame or export numerical pressure images | [Frame format](docs/PROTOCOL.md) · [Trial log](examples/trials.csv) |
 
 The frame format is portable; force settings are device-specific. Each pad has its own grid, pitch and health status. Missing shear is `null`, never an invented zero.
@@ -66,11 +66,22 @@ node tools/replay.js examples/pinch.json
 node tools/image.js examples/pinch.json 0 L left.png
 node tools/build.js --check
 node tools/stream.js < examples/mixed.jsonl
+node tools/synthetic.js
 node tools/synthetic.js pressure --frames 5
+python3 examples/emit.py | node tools/stream.js
 python3 examples/live.py --frames 7 | node tools/stream.js
 python3 bridges/ros2_input.py --convert-stdin < examples/mixed.jsonl
+node tools/doctor.js examples/dexterous.json
+node tools/benchmark.js
+node tools/report.js --out /tmp/tactile-report.html --force
+node tools/export-dataset.js examples/dexterous.json --out-dir /tmp/tactile-ds --force
+python3 bridges/hand_adapter.py --hand inspire --frames 5 | node tools/stream.js
+python3 bridges/protocol_codecs.py --demo inspire-modbus --frames 5 | node tools/stream.js
+python3 bridges/protocol_codecs.py --demo xela-can --frames 5 | node tools/stream.js
+python3 bridges/sdk_adapter.py --profile uskin --frames 5 | node tools/stream.js
+node tools/verify-browser.js
 node tools/package.js --check
-node tools/package.js
+node tools/package.js --out ../tactile-grip-lab-dev.zip
 ```
 
 [Mixed-sensor input](examples/mixed.json) combines calibrated counts and per-cell newtons. The [JSONL version](examples/mixed.jsonl) begins with a single header followed by one frame per line. `python3 examples/emit.py | node tools/stream.js` demonstrates an optional standard-library producer. `examples/live.py` emits a pressure-only live-shaped stream. Modify the generator to supply your readings. The loopback workbench has no actuator or device write path.
@@ -79,7 +90,7 @@ Use `Lab.open(record)` from `src/lab.js` for converted frames and results, or cr
 
 The CLI emits one JSON object per frame. The image is a numerical 16-bit grayscale PNG, **10 Pa per code**, row zero at the top. Load it without converting to 8-bit. The JSON file retains pitch, time, shear and full precision. Rebuild the standalone viewer after source changes with `node tools/build.js`.
 
-`node tools/package.js --check` verifies the 56-file candidate allowlist, and `node tools/package.js` creates a local ZIP without `.git`. The package script is a local release helper. It does not publish anything.
+`node tools/package.js --check` verifies the 84-file archive allowlist, and `node tools/package.js --out <new-path.zip>` creates a local ZIP without `.git` (avoid overwriting prior release archives). The package script is a local archive helper. It does not publish anything.
 
 ## What it estimates
 
@@ -87,7 +98,8 @@ For a planar pad with square cells, normal force is the integral of pressure ove
 
 - `observe`: 1–16 pads, including normal-only arrays. No grasp decision.
 - `pinch`: vertical parallel surfaces, opposing L/R pads.
-- `tripod`: thumb opposite two symmetric pads T/I/M, reference proportions 1:0.5:0.5. Not a general multifinger solver.
+- `tripod`: thumb opposite two symmetric pads T/I/M, reference proportions 1:0.5:0.5.
+- `multifinger`: 2–16 parallel-opposing pads declared in `config.fingers` (`side: "a" | "b"`, each side summing to 1, e.g. 5-finger thumb vs four fingers). Still a planar parallel-opposing approximation, not a general 3D wrench-closure solver.
 
 For `pinch` and `tripod`, shear is measured **per pad on the object** in newtons, horizontal tangent first and world-up second. Unknown shear is `null`, not a guessed zero. The slip flag is external, not a learned detector. Use an independent calibration and conservative friction bound. See [examples](examples/) for working inputs.
 
