@@ -12,6 +12,7 @@ const { runAudit } = require('./audit');
 const { runArena } = require('./arena');
 const { runStress } = require('./stress');
 const Shield = require('../src/shield');
+const Sim2Real = require('../src/sim2real');
 const SDK = require('../src/index');
 
 const root = path.resolve(__dirname, '..');
@@ -76,9 +77,13 @@ function runReleaseCheck(opts = {}) {
     && shieldBench.shielded.slew_violations === 0
     && shieldBench.shielded.veto_violations === 0
     && shieldBench.unshielded.safety_compliance_pct < 60;
+  const s2r = Sim2Real.runSim2RealSuite({ trialsPerRegime: 12, seed: 2026 });
+  const s2rOk = s2r.overall.adaptive_shielded.survival_rate_pct >= 95
+    && s2r.overall.adaptive_shielded.survival_rate_pct > s2r.overall.static_advisor.survival_rate_pct + 40
+    && s2r.overall.open_loop.survival_rate_pct <= 15;
   const tests = checkTests(opts.skipTests === true);
 
-  const ok = audit.ok && sdk.ok && historical.ok && sweep.ok && arenaOk && stress.ok && shieldOk && tests.ok;
+  const ok = audit.ok && sdk.ok && historical.ok && sweep.ok && arenaOk && stress.ok && shieldOk && s2rOk && tests.ok;
   return {
     ok,
     ready_for_local_release_review: ok,
@@ -97,6 +102,14 @@ function runReleaseCheck(opts = {}) {
         drops_prevented: shieldBench.unshielded.drops - shieldBench.shielded.drops,
         overpressure_prevented: shieldBench.unshielded.overpressure_frames - shieldBench.shielded.overpressure_frames,
         vetoes_enforced: shieldBench.unshielded.veto_violations - shieldBench.shielded.veto_violations
+      },
+      sim2real_stress: {
+        ok: s2rOk,
+        episodes: s2r.total_episodes,
+        open_loop_survival_pct: s2r.overall.open_loop.survival_rate_pct,
+        static_survival_pct: s2r.overall.static_advisor.survival_rate_pct,
+        adaptive_survival_pct: s2r.overall.adaptive_shielded.survival_rate_pct,
+        adaptive_ci95_pct: s2r.overall.adaptive_shielded.wilson_ci95_pct
       },
       tests
     },
@@ -119,6 +132,7 @@ function formatMarkdown(r) {
     `| Policy Arena | **${mark(c.arena.ok)}** | ${c.arena.challenges} challenges, top score ${c.arena.top_score}/100 |`,
     `| Real-Time Stress (100 Hz) | **${mark(c.stress.ok)}** | Worst p99 ${c.stress.max_p99_ms} ms, min sustained ${c.stress.min_sustained_hz} Hz |`,
     `| Adversarial VLA Safety Shield | **${mark(c.adversarial_shield.ok)}** | Unshielded ${c.adversarial_shield.unshielded_compliance_pct}% -> Shielded ${c.adversarial_shield.shielded_compliance_pct}% (0 drops / 0 crush / 0 veto bypass) |`,
+    `| Sim-to-Real Domain Randomization | **${mark(c.sim2real_stress.ok)}** | ${c.sim2real_stress.episodes} episodes: Open ${c.sim2real_stress.open_loop_survival_pct}% / Static ${c.sim2real_stress.static_survival_pct}% -> Shielded ${c.sim2real_stress.adaptive_survival_pct}% [${c.sim2real_stress.adaptive_ci95_pct[0]}, ${c.sim2real_stress.adaptive_ci95_pct[1]}] |`,
     `| Unit Test Suite | **${mark(c.tests.ok)}** | ${c.tests.skipped ? 'skipped (--skip-tests)' : `${c.tests.passed} passed, ${c.tests.failed} failed`} |`,
     '',
     `**Overall**: ${r.ok ? 'READY FOR LOCAL RELEASE REVIEW' : 'BLOCKED'}`,

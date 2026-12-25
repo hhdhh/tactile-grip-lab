@@ -74,7 +74,7 @@ footer{margin-top:18px;font-size:12.5px;color:#526766;text-align:center}
 </style></head><body><main>
 <header class="hero">
   <h1>Tactile Grip Lab · 通用机器人触觉感知与自适应抓握框架</h1>
-  <p>零第三方依赖 · 跨厂商标定（LUT / PAVA）· 5 大灵巧手构型 · 3D 力旋量 · 初滑剥离 · 物理闭环 · 柔顺防压溃 · 手内操作 · 双臂安全交接 · 视触融合 · CBF 安全护盾 · 热触觉防烫 · 只读 MCP 服务</p>
+  <p>零第三方依赖 · 跨厂商标定（LUT / PAVA）· 5 大灵巧手构型 · 3D 力旋量 · 初滑剥离 · 物理闭环 · 柔顺防压溃 · 手内操作 · 双臂安全交接 · 视触融合 · CBF 护盾 · 热触觉防烫 · Sim-to-Real 域随机化 · 只读 MCP 服务</p>
   <div class="kpis">
     <div class="kpi"><strong>${audit.checks.engines.count}</strong><span>核心引擎模块</span></div>
     <div class="kpi"><strong>${hands.length}</strong><span>灵巧手参考构型</span></div>
@@ -113,7 +113,7 @@ footer{margin-top:18px;font-size:12.5px;color:#526766;text-align:center}
   <text x="581" y="124" text-anchor="middle" font-size="11.5" fill="#184a48">物理粘滑沙盒 + 柔顺防压溃</text>
   <text x="581" y="148" text-anchor="middle" font-size="11.5" fill="#184a48">手内重力旋转 + Hann-FFT 纹理</text>
   <text x="581" y="172" text-anchor="middle" font-size="11.5" fill="#184a48">双臂交接 + 视触融合 + 精密插装</text>
-  <text x="581" y="196" text-anchor="middle" font-size="11.5" fill="#184a48">μ 辨识 + 线缆 + CBF 护盾 + 热触觉</text>
+  <text x="581" y="196" text-anchor="middle" font-size="11.5" fill="#184a48">CBF 护盾 + 热触觉 + Sim2Real 压测</text>
 
   <line x1="696" y1="124" x2="736" y2="124" stroke="#2c6361" stroke-width="2.2" marker-end="url(#arr)"/>
   <rect x="739" y="24" width="200" height="200" rx="8" fill="#eef3f8" stroke="#8eb0cc"/>
@@ -122,8 +122,8 @@ footer{margin-top:18px;font-size:12.5px;color:#526766;text-align:center}
   <text x="839" y="104" text-anchor="middle" font-size="11.5" fill="#274763">40Hz 实时手掌 + /semantic.json</text>
   <text x="839" y="130" text-anchor="middle" font-size="11.5" fill="#274763">Python Gym 桥 + ARS RL 训练</text>
   <text x="839" y="156" text-anchor="middle" font-size="11.5" fill="#274763">全栈 VLA 词元 + .npy / RLDS</text>
-  <text x="839" y="182" text-anchor="middle" font-size="11.5" fill="#274763">10 工具只读 MCP JSON-RPC 2.0</text>
-  <text x="839" y="206" text-anchor="middle" font-size="11.5" fill="#274763">统一 SDK (.d.ts) + 8 门禁总检</text>
+  <text x="839" y="182" text-anchor="middle" font-size="11.5" fill="#274763">11 工具只读 MCP JSON-RPC 2.0</text>
+  <text x="839" y="206" text-anchor="middle" font-size="11.5" fill="#274763">统一 SDK (.d.ts) + 9 门禁总检</text>
 </svg></section>
 
 <section><h2>多域闭环策略竞技场（${arena.challenges.length} 项物理 / 结构 / 插装 / 辨识 / 线缆任务实时评测）</h2>

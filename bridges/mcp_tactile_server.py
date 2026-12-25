@@ -96,6 +96,18 @@ TOOLS = [
         'description': 'Run the 7-scenario transient thermal-tactile material effusivity & hot-surface burn hazard benchmark and return JSON results.',
         'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
     },
+    {
+        'name': 'tactile_sim2real_audit',
+        'description': 'Run the deterministic seeded Sim-to-Real hardware perturbation Monte-Carlo suite (latency, packet drop, drift, noise) and return Wilson 95% CI JSON.',
+        'inputSchema': {
+            'type': 'object',
+            'properties': {
+                'trials': {'type': 'integer', 'minimum': 4, 'maximum': 60, 'description': 'Paired trials per regime (default 15)'},
+                'seed': {'type': 'integer', 'description': 'Deterministic seed (default 2026)'},
+            },
+            'additionalProperties': False,
+        },
+    },
 ]
 
 
@@ -164,6 +176,10 @@ def call_tool(name, arguments):
         return _run_node(['tools/shield-bench.js', '--json'])
     if name == 'tactile_thermal_eval':
         return _run_node(['tools/thermal-bench.js', '--json'])
+    if name == 'tactile_sim2real_audit':
+        trials = max(4, min(60, int(args.get('trials', 15))))
+        seed = int(args.get('seed', 2026))
+        return _run_node(['tools/sim2real-bench.js', '--trials', str(trials), '--seed', str(seed), '--json'])
     raise ValueError(f'unknown tool: {name}')
 
 
