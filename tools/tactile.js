@@ -22,6 +22,7 @@ const COMMANDS = {
   export:    { script: 'export-dataset.js', desc: '导出标准 NumPy v1.0 (.npy) 张量与 RLDS JSONL 数据集' },
   annotate:  { script: 'annotate.js',       desc: '通过 TactilePipeline 自动标注事件并生成多轨 SVG 时间轴报告' },
   audit:     { script: 'audit.js',          desc: '一键审计零依赖、回环只读安全、CSP 与 21 核心引擎健康状态' },
+  'release-check': { script: 'release-check.js', desc: '一键运行本地发布候选门禁总检（审计/SDK类型/扫参/8任务竞技场/压测/单测）' },
   scaffold:  { script: 'scaffold.js',       desc: '一键生成自定义传感器适配器、灵巧手构型或 Pipeline 插件脚手架' },
   image:     { script: 'image.js',          desc: '导出 16 位数值灰度 PNG（10 Pa / code）' },
   verify:    { script: 'verify-browser.js', desc: '运行零依赖无头 Chrome CDP 浏览器端到端验收' },
