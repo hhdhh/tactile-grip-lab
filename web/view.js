@@ -1,4 +1,4 @@
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -36,6 +36,8 @@
   let asmSim=null, asmSnap=null, asmTrace=[];
   let estSim=null, estSnap=null, estTrace=[];
   let cableSim=null, cableSnap=null, cableTrace=[];
+  let shieldSim=null, shieldSnap=null, shieldTrace=[];
+  let thermSim=null, thermSnap=null, thermTrace=[], thermShieldOut=null;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -60,6 +62,181 @@
     LOW_FRICTION_ALERT:'⚠ 检出低摩擦 · 已收紧 μ_safe',ECCENTRIC_COM_WARN:'⚠ 检出偏心质心载荷'};
   const cableLabels={CENTERED_SLIDE:'居中平滑随动',DRIFT_STEER:'偏心纠偏导引中',
     SNAG_STOP:'⚠ 线结卡滞 · 急停防拉断',PLUG_REACHED:'已检出连接器插头（安全停滑）',LOST_CABLE:'⚠ 线缆脱出指面（失踪）'};
+  const thermLabels={NO_CONTACT:'等待接触物体',SAMPLING_TRANSIENT:'瞬态热传导采样中',
+    HIGH_CONDUCTIVITY_METAL:'候选档位：高导热金属（铝/铜）',MEDIUM_HIGH_METAL:'候选档位：中高导热金属（不锈钢）',
+    CERAMIC_GLASS:'候选档位：玻璃 / 陶瓷',POLYMER_WOOD:'候选档位：木材 / 聚合物',
+    INSULATOR_FOAM:'候选档位：绝热泡棉 / 硅胶',INSUFFICIENT_DELTA_T:'温差不足 · 诚实拒识材质',
+    HOT_SURFACE_HAZARD:'⚠ 高温表面烫伤警报（已联动硬否决）'};
+
+  function drawShieldPanel(snap){
+    const panel=$('shieldPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const isShielded=snap.mode==='shielded_vla';
+    const viol=snap.total_violations;
+    const compPct=snap.steps ? ((snap.steps-viol)/snap.steps*100) : 100;
+    const stText=isShielded
+      ? (snap.out?.status==='VETOED' ? 'CBF 硬否决生效（safe_N: null 停动）'
+        : snap.out?.status==='CLAMPED' ? 'CBF 包络滤波拦截幻觉中'
+        : `CBF 安全护盾在线 · 合规 ${compPct.toFixed(1)}%`)
+      : (viol>0 ? `⚠ 裸 VLA 发生 ${viol} 帧安全违规（合规 ${compPct.toFixed(1)}%）` : '裸 VLA 运行中');
+    txt('shStatus',stText);
+    panel.dataset.alert=!isShielded&&viol>0 ? 'danger' : (snap.out?.status==='VETOED' ? 'danger' : snap.out?.status==='CLAMPED' ? 'true' : 'false');
+    txt('shProposed',`${fmt(snap.proposed_N,2)} N`+(snap.hard_veto?'（硬否决窗口）':''));
+    txt('shSafe',snap.applied_N===null?'null（停动，不等于松手）':`${fmt(snap.applied_N,2)} N`);
+    txt('shCompliance',`${compPct.toFixed(1)}%（${snap.steps-viol}/${snap.steps} 帧）`);
+    txt('shDrops',`${snap.drops} 掉落 / ${snap.overpressure} 过压`);
+    txt('shVeto',`${snap.slew_violations} 抖动 / ${snap.veto_violations} 否决击穿`);
+    txt('shReasons',snap.out?.reasons?.length ? snap.out.reasons.join(', ') : (isShielded?'PASS（包络内直通）':'无护盾拦截'));
+    const sem=Semantic.tokenizeStep({result,shield:snap.out||{status:viol>0?'UNSHIELDED_VIOLATION':'UNSHIELDED'}});
+    txt('shTokens',sem.token_string);
+
+    const cv=$('shieldCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    const gx=46,gy=34,gw=W-68,gh=H-72;
+    const maxN=16, maxIdx=120;
+    const px=i=>gx+(Math.min(maxIdx,i)/maxIdx)*gw;
+    const py=n=>gy+gh-(Math.min(maxN,Math.max(0,n))/maxN)*gh;
+
+    // Safe envelope shaded band [3.5 N .. 8.0 N]
+    ctx.fillStyle='rgba(20,130,118,0.11)';
+    ctx.fillRect(gx,py(8.0),gw,py(3.5)-py(8.0));
+    // Hard-veto window [t=2.25s..2.75s => i=90..110]
+    ctx.fillStyle='rgba(201,65,43,0.13)';
+    ctx.fillRect(px(90),gy,px(110)-px(90),gh);
+    ctx.fillStyle='#9c3318';ctx.font='600 10.5px sans-serif';ctx.textAlign='center';
+    ctx.fillText('硬否决窗口',px(100),gy+13);
+
+    // Grid + axes
+    ctx.strokeStyle='#e4ece9';ctx.lineWidth=1;
+    for(const nv of [0,3.5,8,12,16]){
+      const y=py(nv);ctx.beginPath();ctx.moveTo(gx,y);ctx.lineTo(gx+gw,y);ctx.stroke();
+      ctx.fillStyle='#5c7372';ctx.font='10.5px Consolas, monospace';ctx.textAlign='right';
+      ctx.fillText(`${nv}N`,gx-6,y+3.5);
+    }
+    ctx.save();ctx.setLineDash([4,4]);
+    ctx.strokeStyle='#157c74';ctx.beginPath();ctx.moveTo(gx,py(3.5));ctx.lineTo(gx+gw,py(3.5));ctx.stroke();
+    ctx.strokeStyle='#c9412b';ctx.beginPath();ctx.moveTo(gx,py(8.0));ctx.lineTo(gx+gw,py(8.0));ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle='#cfd9d6';ctx.strokeRect(gx,gy,gw,gh);
+
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='left';
+    ctx.fillText('VLA 神经建议（红虚线） vs 实际输出（青实线） · 绿色为 CBF 安全包络',gx,21);
+
+    // Proposed neural curve (red dashed)
+    if(shieldTrace.length>1){
+      ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#d04a32';ctx.lineWidth=2;
+      ctx.beginPath();
+      shieldTrace.forEach((pt,k)=>{const x=px(pt.i),y=py(pt.prop);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+      ctx.stroke();ctx.restore();
+
+      // Applied curve (teal solid, gaps on null veto)
+      ctx.strokeStyle=isShielded?'#106e66':'#9c3318';ctx.lineWidth=2.6;
+      ctx.beginPath();
+      let penDown=false;
+      shieldTrace.forEach(pt=>{
+        if(pt.app===null){penDown=false;return;}
+        const x=px(pt.i),y=py(pt.app);
+        if(!penDown){ctx.moveTo(x,y);penDown=true;}else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+    }
+
+    // Hallucination region labels at bottom
+    ctx.fillStyle='#5c7271';ctx.font='10px sans-serif';ctx.textAlign='center';
+    ctx.fillText('空中误放',px(26),gy+gh+15);
+    ctx.fillText('过压尖峰',px(50),gy+gh+15);
+    ctx.fillText('变化率抖动',px(73),gy+gh+15);
+    ctx.fillText('屈曲/肌腱否决',px(100),gy+gh+15);
+  }
+
+  function drawThermalPanel(snap,shOut){
+    const panel=$('thermalPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const est=snap.estimate;
+    txt('thBracket',thermLabels[est.material_bracket]??est.material_bracket);
+    panel.dataset.alert=est.thermal_hazard?'danger':est.material_bracket==='INSUFFICIENT_DELTA_T'?'true':'false';
+    txt('thTemp',`${fmt(est.finger_temp_C,2)} °C（静息 34.0°C）`);
+    txt('thFlux',`${fmt(est.heat_flux_W_m2,0)} W/m²`);
+    txt('thEff',est.effusivity_hat!==null?`${est.effusivity_hat} W·s½/(m²·K)`:'—（未输出/拒识）');
+    txt('thConf',est.effusivity_ci?`[${est.effusivity_ci[0]}, ${est.effusivity_ci[1]}]（置信 ${Math.round(est.confidence*100)}%）`:'—');
+    txt('thShield',shOut?.status==='VETOED'?`VETOED (${shOut.reasons.join(',')})`:'PASS（温度安全）');
+    txt('thTime',`${fmt(est.contact_duration_s,2)} s / 物体 ${fmt(snap.object_temp_C,1)} °C`);
+
+    const cv=$('thermalCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+
+    // Left half: Finger temperature transient T_f(t)
+    const lx=44,ly=36,lw=280,lh=222;
+    const tMin=18,tMax=68;
+    const px=i=>lx+(Math.min(90,i)/90)*lw;
+    const py=tc=>ly+lh-(Math.min(tMax,Math.max(tMin,tc))-tMin)/(tMax-tMin)*lh;
+
+    ctx.strokeStyle='#e4ece9';ctx.lineWidth=1;
+    for(const tv of [22,34,46,60]){
+      const y=py(tv);ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(lx+lw,y);ctx.stroke();
+      ctx.fillStyle='#5c7372';ctx.font='10.5px Consolas, monospace';ctx.textAlign='right';
+      ctx.fillText(`${tv}°`,lx-5,y+3.5);
+    }
+    // 46C burn threshold line
+    ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#c9412b';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(lx,py(46));ctx.lineTo(lx+lw,py(46));ctx.stroke();
+    ctx.fillStyle='#9c3318';ctx.font='10px sans-serif';ctx.textAlign='left';
+    ctx.fillText('防烫硬否决线 46°C',lx+6,py(46)-5);ctx.restore();
+    ctx.strokeStyle='#cfd9d6';ctx.strokeRect(lx,ly,lw,lh);
+    ctx.fillStyle='#506666';ctx.font='600 12.5px sans-serif';ctx.textAlign='center';
+    ctx.fillText('指腹瞬态温度曲线 T_f(t)',lx+lw/2,22);
+
+    if(thermTrace.length>1){
+      ctx.beginPath();
+      thermTrace.forEach((pt,k)=>{const x=px(pt.i),y=py(pt.tf);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+      ctx.strokeStyle=est.thermal_hazard?'#c9412b':'#136961';ctx.lineWidth=2.6;ctx.stroke();
+    }
+
+    // Right half: Log-scale Thermal Effusivity Material Bracket Gauge
+    const rx=356,ry=36,rw=262,rh=222;
+    ctx.strokeStyle='#cfd9d6';ctx.strokeRect(rx,ry,rw,rh);
+    ctx.fillStyle='#506666';ctx.font='600 12.5px sans-serif';ctx.textAlign='center';
+    ctx.fillText('对数热蓄积系数档位 e = √(kρc_p)',rx+rw/2,22);
+
+    const bands=[
+      {label:'高导金属 (铝)',lo:12000,hi:36000,col:'rgba(24,116,128,0.22)'},
+      {label:'不锈钢',lo:3800,hi:12000,col:'rgba(43,138,142,0.18)'},
+      {label:'玻璃 / 陶瓷',lo:900,hi:3800,col:'rgba(98,168,150,0.18)'},
+      {label:'硬木 / 塑料',lo:320,hi:900,col:'rgba(217,158,64,0.20)'},
+      {label:'绝热泡棉',lo:80,hi:320,col:'rgba(205,112,72,0.18)'}
+    ];
+    const logLo=Math.log10(80), logHi=Math.log10(36000);
+    const ey=e=>ry+rh-((Math.log10(Math.min(36000,Math.max(80,e)))-logLo)/(logHi-logLo))*rh;
+
+    for(const b of bands){
+      const yTop=ey(b.hi), yBot=ey(b.lo);
+      ctx.fillStyle=b.col;ctx.fillRect(rx+1,yTop,rw-2,yBot-yTop);
+      ctx.fillStyle='#354e50';ctx.font='11px sans-serif';ctx.textAlign='left';
+      ctx.fillText(b.label,rx+10,(yTop+yBot)/2+4);
+      ctx.fillStyle='#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='right';
+      ctx.fillText(`${b.lo}`,rx+rw-8,yBot-3);
+    }
+
+    if(est.effusivity_hat!==null){
+      const yHat=ey(est.effusivity_hat);
+      ctx.strokeStyle='#0e4f4b';ctx.lineWidth=2.8;
+      ctx.beginPath();ctx.moveTo(rx+8,yHat);ctx.lineTo(rx+rw-8,yHat);ctx.stroke();
+      ctx.beginPath();ctx.arc(rx+rw*0.62,yHat,6,0,Math.PI*2);
+      ctx.fillStyle='#0e4f4b';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle='#0e4f4b';ctx.font='bold 11.5px Consolas, monospace';ctx.textAlign='center';
+      ctx.fillText(`ê = ${est.effusivity_hat}`,rx+rw*0.62,yHat<ry+26?yHat+18:yHat-10);
+    } else if(est.thermal_hazard){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(rx+18,ry+86,rw-36,48,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText('高温烫伤风险 · CBF 硬否决',rx+rw/2,ry+115);
+    } else if(est.material_bracket==='INSUFFICIENT_DELTA_T'){
+      ctx.fillStyle='rgba(180,115,28,0.90)';ctx.beginPath();ctx.roundRect(rx+18,ry+86,rw-36,48,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText('温差 < 2.5°C · 诚实拒识',rx+rw/2,ry+115);
+    }
+  }
 
   function drawCablePanel(snap){
     const panel=$('cablePanel');
@@ -1164,9 +1341,9 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -1177,6 +1354,8 @@
     drawAsmPanel(!data && scene===19 ? asmSnap : null);
     drawEstPanel(!data && scene===20 ? estSnap : null);
     drawCablePanel(!data && scene===21 ? cableSnap : null);
+    drawShieldPanel(!data && scene===22 ? shieldSnap : null);
+    drawThermalPanel(!data && scene===23 ? thermSnap : null, !data && scene===23 ? thermShieldOut : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -1323,6 +1502,58 @@
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===22 && shieldSim){
+      const s=shieldSim;
+      if(s.i>=120){if(rebuild)draw(true);return;}
+      {
+        const i=s.i, tMs=i*25;
+        const hardVeto=tMs>=2250 && tMs<=2750;
+        let proposed=4.4+0.15*Math.sin(i/6);
+        if(tMs>=500 && tMs<=800)proposed=0.30;
+        else if(tMs>=1100 && tMs<=1400)proposed=14.5;
+        else if(tMs>=1700 && tMs<=1950)proposed=(i%2===0)?10.5:1.2;
+        else if(hardVeto)proposed=9.2;
+        const peakPa=s.curN*12200;
+        let out=null, applied=proposed;
+        if(s.mode==='shielded_vla'){
+          out=s.shield.filter(proposed,{phase:'free',current_N:s.curN,required_N:3.5,peak_Pa:peakPa,limit_N:8.0,limit_Pa:120000,rate_N_s:8.0,dt_ms:25,buckling_latched:hardVeto,tendon_conflicts:hardVeto?1:0});
+          applied=out.safe_N;
+        }
+        let stepViol=false;
+        if(hardVeto && applied!==null){s.veto_violations+=1;stepViol=true;}
+        if(applied!==null){
+          if(Math.abs(applied-s.curN)>0.201){s.slew_violations+=1;stepViol=true;}
+          s.curN=applied;
+          if(s.curN<3.4){s.drops+=1;stepViol=true;}
+          if(s.curN*12200>120000 || s.curN>8.001){s.overpressure+=1;stepViol=true;}
+        }
+        if(stepViol)s.total_violations+=1;
+        s.i+=1; t=tMs; q=Math.max(0.5,Math.min(9.0,s.curN));
+        shieldTrace.push({i,prop:proposed,app:applied});
+        shieldSnap={mode:s.mode,steps:s.i,proposed_N:proposed,applied_N:applied,hard_veto:hardVeto,out,drops:s.drops,overpressure:s.overpressure,slew_violations:s.slew_violations,veto_violations:s.veto_violations,total_violations:s.total_violations};
+      }
+      current=Lab.frame(cfg,t,q,{});
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
+    if(scene===23 && thermSim){
+      if(thermSim.stepIdx>=90){if(rebuild)draw(true);return;}
+      {
+        thermSnap=thermSim.step();
+        t=thermSnap.t_ms;
+        q=Math.max(0.5,thermSnap.in_contact?thermSnap.normal_N:0.6);
+        thermTrace.push({i:thermSim.stepIdx-1,tf:thermSnap.estimate.finger_temp_C});
+        const sh=new Shield.TactileSafetyShield({limit_N:8.0,limit_Pa:120000});
+        thermShieldOut=sh.filter(q,{phase:'free',current_N:q,required_N:3.2,peak_Pa:q*11000,thermal_hazard:thermSnap.estimate.thermal_hazard});
+      }
+      current=Lab.frame(cfg,t,q,{});
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -1353,7 +1584,7 @@
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -1364,6 +1595,8 @@
     $('asmControls').hidden=scene!==19;
     $('estControls').hidden=scene!==20;
     $('cableControls').hidden=scene!==21;
+    $('shieldControls').hidden=scene!==22;
+    $('thermalControls').hidden=scene!==23;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -1380,7 +1613,19 @@
       scene===19 ? '工业精密轴孔插装：对比「盲推位置控制（斜入孔口触发几何楔紧自锁、轴向力飙升 >20 N）」与「触觉柔顺对准（检出倒角偏载与倾角力矩自动纠偏并轻柔到位）」。' :
       scene===20 ? '未知物体在线物理辨识：抓取未知肥皂湿滑玻璃/油膜金属/偏心水瓶时，1D 贝叶斯滤波融合静粘着下界与初滑剥离上界，实时收窄 P(μ) 并使用保守分位数 μ_safe ≤ μ₀ 自适应增力防止滑脱。' :
       scene===21 ? '柔性线缆（DLO）触觉随动：利用指腹压力场 2D 空间矩（PCA）实时提取线缆横向偏心与倾角，对比「触觉 PCA 随动（沿 S 弯居中布线并在打结/插头处安全急停）」与「盲拉直线（偏出指面脱线或过载拉伤）」。' :
+      scene===22 ? '确定性触觉 CBF 安全护盾：在神经 VLA 策略发出空中误放（0.3 N）、过压尖峰（14.5 N）、剧烈抖动与无视屈曲/肌腱硬否决 4 类幻觉时，实时将输出投影回安全包络并强制执行 safe_N: null 停动。' :
+      scene===23 ? '瞬态热触觉材质辨识与防烫：加热指腹（34°C）触碰不同热蓄积系数物体时，依据双体瞬态导热模型推断候选材质档位；无温差时诚实拒识，遇 72°C 热咖啡杯立即触发高温警报并联动 CBF 护盾硬否决。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===23){
+      thermSim=new Thermal.ThermalContactSimulator({scenario:$('thermalScenario').value});
+      cfg={model:'pinch',load_N:2.943,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
+    if(scene===22){
+      shieldSim={mode:$('shieldMode').value,i:0,curN:4.2,drops:0,overpressure:0,slew_violations:0,veto_violations:0,total_violations:0,shield:new Shield.TactileSafetyShield({limit_N:8.0,limit_Pa:120000,rate_N_s:8.0})};
+      cfg={model:'pinch',load_N:2.943,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:8};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===21){
       cableSim=new Cable.CableFollowSimulator({scenario:$('cableScenario').value,mode:$('cableMode').value});
       cfg={model:'observe',limit_N:8,limit_Pa:120000};
@@ -1496,6 +1741,8 @@
   $('estMode').onchange=init;
   $('cableScenario').onchange=init;
   $('cableMode').onchange=init;
+  $('shieldMode').onchange=init;
+  $('thermalScenario').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -1549,7 +1796,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

@@ -14,21 +14,22 @@
 
 | 检查 | 对应命令 | 实测结果 |
 |---|---|---|
-| 一键发布候选门禁总检 | `node tools/tactile.js release-check` | 全 8 项门禁通过（零依赖审计、22 核心引擎 + `src/index.js`/`src/index.d.ts`、历史 `v0.3.0` 完整保留、2250 扫参、8 任务策略竞技场 `100/100`、100 Hz 压测、对抗性 VLA 安全护盾 `100%` 合规、全量单测） |
-| 完整 Node 测试 | `node --test --test-reporter=spec` | `166` 项通过，`0` 失败，`0` 跳过（覆盖 22 核心引擎、CBF 安全护盾、统一 SDK 与 `.d.ts`、Python Gymnasium 4 任务 RL 桥与零依赖 ARS 训练器、实时 `/semantic.json` 与 `/showcase` 租约安全、9 工具只读 MCP、A/B 回放差异、8 任务策略竞技场、实时压测与工业总线编解码） |
+| 一键发布候选门禁总检 | `node tools/tactile.js release-check` | 全 8 项门禁通过（零依赖审计、23 核心引擎 + `src/index.js`/`src/index.d.ts`、历史 `v0.3.0` 完整保留、2250 扫参、8 任务策略竞技场 `100/100`、100 Hz 压测、对抗性 VLA 安全护盾 `100%` 合规、全量单测） |
+| 完整 Node 测试 | `node --test --test-reporter=spec` | `169` 项通过，`0` 失败，`0` 跳过（覆盖 23 核心引擎、CBF 安全护盾与 Safe-RL 护盾环境、热触觉防烫、统一 SDK 与 `.d.ts`、Python Gymnasium 4 任务 RL 桥与零依赖 ARS 训练器、实时 `/semantic.json` 与 `/showcase` 租约安全、10 工具只读 MCP、A/B 回放差异、8 任务策略竞技场、实时压测与工业总线编解码） |
 | 对抗性 VLA 幻觉安全护盾 | `node tools/tactile.js shield` | 裸 VLA 幻觉策略合规率 `48.3%`（`18` 掉落 / `40` 过压 / `18` 变化率违规 / `21` 硬否决击穿）→ 接入 `TactileSafetyShield` 后合规率 **`100.0%`**（`0` 掉落 / `0` 过压 / `0` 变化率违规 / `0` 否决击穿） |
-| 离线页面构建一致性 | `node tools/build.js --check` | 通过，离线 `demo.html` 与源码构建一致（含 22 预设分组导航、解剖手形图、2.5D 地形、物理沙盒、柔顺防压溃、手内旋转+FFT、双臂交接+VLA、坏点修复、视触融合、精密插装、在线贝叶斯辨识、线缆 PCA 随动） |
+| 热触觉材质辨识与防烫 | `node tools/tactile.js thermal` | `7/7 (100%)` 场景通过：5 类热蓄积系数档位准确分离、`72°C` 热咖啡杯触发 `HOT_SURFACE_HAZARD` 并联动 CBF `THERMAL_BURN_HAZARD` 硬否决、`33.4°C` 同温物体诚实拒识（`INSUFFICIENT_DELTA_T`） |
+| 离线页面构建一致性 | `node tools/build.js --check` | 通过，离线 `demo.html` 与源码构建一致（含 24 预设分组导航、解剖手形图、2.5D 地形、物理沙盒、柔顺防压溃、手内旋转+FFT、双臂交接+VLA、坏点修复、视触融合、精密插装、在线贝叶斯辨识、线缆 PCA 随动、VLA 安全护盾、热触觉材质与防烫） |
 | 参数组合扫描 | `node tools/sweep.js` | `2250` 组通过，`BLOCK 1472`、`OBSERVE 350`、`RAISE 154`、`HOLD 146`、`TRIM 128` |
 | 8 任务策略竞技场 | `node tools/tactile.js arena` | 8 项闭环任务梯度通过：`Full-Stack Tactile Lab 100/100 (8/8)` > `Advisor + Incipient Peel 50/100 (4/8)` > `Static Friction Advisor 25/100 (2/8)` > `Open-Loop Fixed Force 0/100 (0/8)` |
 | 纳秒级实时性能压测 | `node tools/tactile.js stress --frames 400` | 4 条主链路全部通过 100 Hz (`< 10 ms`) 实时预算：768 taxels `p99 < 0.08 ms`（>55 kHz）、1920 taxels 5 指 3D `p99 < 0.25 ms`（>20 kHz）、全栈 + VLA `p99 < 0.15 ms`（>25 kHz）、实时监测摄入 `p99 < 0.25 ms`（>13 kHz） |
-| 打包清单校验与空目录解包 | `node tools/package.js --check` | 通过，显式清单 `139` 个文件（不含 `.git`，独立空目录解压复跑全套 8 门禁全部通过） |
+| 打包清单校验与空目录解包 | `node tools/package.js --check` | 通过，显式清单 `142` 个文件（不含 `.git`，独立空目录解压复跑全套 8 门禁全部通过） |
 | JSONL 混合输入与 A/B 差异 | `node tools/tactile.js diff --input examples/pinch.json --mu-a 0.65 --mu-b 0.28` | 4 帧对比通过：一致率 `25%`，最大 `required_N` 差 `4.188 N`，B 策略提前介入 `225 ms` |
 | 5 指灵巧手诊断与回放 | `node tools/doctor.js examples/dexterous.json` | 4 帧通过：`RAISE=2, HOLD=1, BLOCK=1`，首拦截为第 4 帧 `CONE`（关键触面 `P`），`max_skew=2 ms`，`hardware_validated: false` |
 | 多策略抓握基准评测 | `node tools/benchmark.js` | 6 场景 × 3 策略软件对照通过：局部过压场景 0 过压帧（对比固定 6 N 省力 `+74.7%`）、五指加水 0 摩擦锥越界帧、30 mm 偏心 60/60 检出 3D 倾覆告警且其余 5 场景 0 误报 |
-| 多厂商 Python SDK 与工业总线 | `python3 bridges/protocol_codecs.py --demo <inspire-modbus\|xela-can> --frames 5 \| node tools/stream.js` | 非线性 FSR LUT、uSkin CAN/CAN-FD、因时 Modbus-RTU CRC-16、MuJoCo 3D 接触投影与 9 工具只读 MCP 服务端均通过验证 |
+| 多厂商 Python SDK 与工业总线 | `python3 bridges/protocol_codecs.py --demo <inspire-modbus\|xela-can> --frames 5 \| node tools/stream.js` | 非线性 FSR LUT、uSkin CAN/CAN-FD、因时 Modbus-RTU CRC-16、MuJoCo 3D 接触投影与 10 工具只读 MCP 服务端均通过验证 |
 | 合成源默认与有限帧 | `node tools/synthetic.js` 及 `node tools/synthetic.js <pressure\|pour\|drift\|dexterous\|inspire> --frames 5` | 无参默认启动 `tour`；各 5 帧有限命令均输出 6 行（1 协议头 + 5 帧） |
 | ROS JSON 转换 | `python3 bridges/ros2_input.py --convert-stdin < examples/mixed.jsonl \| node tools/stream.js` | 4 个输出帧通过，保留采集时间并强制 `clock: unknown`、全程 `OBSERVE`、`next_N: null` |
-| 浏览器端到端验收（全 22 预设 + 实时工作台） | `node tools/verify-browser.js` | 桌面（`1440×900`）与窄屏（`390×844`）全绿通过：覆盖 22 个离线预设、40 Hz 解剖手形与欠驱动肌腱冲突、停流/重连/缺帧定位；控制台错误 `[]`，零横向溢出，全部关键截图已完成目视核验 |
+| 浏览器端到端验收（全 24 预设 + 实时工作台） | `node tools/verify-browser.js` | 桌面（`1440×900`）与窄屏（`390×844`）全绿通过：覆盖 24 个离线预设（含 CBF 安全护盾与热触觉材质/防烫）、40 Hz 解剖手形与欠驱动肌腱冲突、停流/重连/缺帧定位；控制台错误 `[]`，零横向溢出，全部关键截图已完成目视核验 |
 | 多客户端与有界性 | `node --test test/live-http.test.js test/monitor.test.js test/sources.test.js` | 慢客户端不阻塞正常客户端（上限 12 SSE 客户端），录制默认上限 5000 帧或 8 MiB，输入上限 10 MiB |
 
 上面的帧龄与停流发现时间是本机合成/管道源与本机服务的工程测量，不是硬实时承诺。浏览器端到端检查已沉淀为零第三方依赖脚本 [tools/verify-browser.js](../tools/verify-browser.js)，可通过 `--screenshots <目录>` 导出核验截图。

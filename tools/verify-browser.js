@@ -671,7 +671,63 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(cableLost.overflow,false,'horizontal overflow in cable blind lost');
     if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-cable-blind-lost.png'),true);
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 22 offline presets');
+    // Verify CBF Safety Shield preset (22): shielded 100.0% compliance vs unshielded violations!
+    await tab.evalJS(`document.querySelector('button[data-scene="22"]').click(); true`);
+    const shSafe=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('shieldPanel');
+      const comp=document.getElementById('shCompliance')?.textContent||'';
+      const drops=document.getElementById('shDrops')?.textContent||'';
+      const tok=document.getElementById('shTokens')?.textContent||'';
+      if(!panel || panel.hidden || !comp.includes('100.0%') || !comp.includes('120/120'))return null;
+      return {comp,drops,tok,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),6500,'shield preset 100% shielded');
+    assert.equal(shSafe.overflow,false,'horizontal overflow in shield preset');
+    assert.equal(shSafe.drops,'0 掉落 / 0 过压');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-shield-safe.png'),true);
+
+    await tab.evalJS(`(()=>{
+      const sel=document.getElementById('shieldMode');
+      sel.value='unshielded_vla';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    const shRaw=await waitFor(()=>tab.evalJS(`(()=>{
+      const st=document.getElementById('shStatus')?.textContent||'';
+      const comp=document.getElementById('shCompliance')?.textContent||'';
+      if(!st.includes('安全违规') || !comp.includes('/120'))return null;
+      return {st,comp,drops:document.getElementById('shDrops')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),6500,'shield preset unshielded violations');
+    assert.equal(shRaw.overflow,false,'horizontal overflow in unshielded preset');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-shield-unshielded.png'),true);
+
+    // Verify Thermal-Tactile Material Effusivity & Burn Hazard preset (23): aluminum + hot coffee cup!
+    await tab.evalJS(`document.querySelector('button[data-scene="23"]').click(); true`);
+    const thAl=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('thermalPanel');
+      const br=document.getElementById('thBracket')?.textContent||'';
+      const eff=document.getElementById('thEff')?.textContent||'';
+      if(!panel || panel.hidden || !br.includes('高导热金属') || !eff.includes('W'))return null;
+      return {br,eff,temp:document.getElementById('thTemp')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5000,'thermal preset aluminum bracket');
+    assert.equal(thAl.overflow,false,'horizontal overflow in thermal aluminum');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-thermal-aluminum.png'),true);
+
+    await tab.evalJS(`(()=>{
+      const sel=document.getElementById('thermalScenario');
+      sel.value='hot_coffee_cup';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    const thHot=await waitFor(()=>tab.evalJS(`(()=>{
+      const br=document.getElementById('thBracket')?.textContent||'';
+      const sh=document.getElementById('thShield')?.textContent||'';
+      if(!br.includes('高温表面烫伤') || !sh.includes('THERMAL_BURN_HAZARD'))return null;
+      return {br,sh,temp:document.getElementById('thTemp')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5000,'thermal preset hot coffee burn hazard');
+    assert.equal(thHot.overflow,false,'horizontal overflow in thermal hot hazard');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-thermal-hot.png'),true);
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 24 offline presets');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -710,6 +766,8 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         assembly_seated:asmSeat.ph,assembly_wedged:asmWedge.ph,
         estimator_adaptive:estAdapt.st,estimator_static_drop:estDrop.st,
         cable_follow:cableFollow.st,cable_blind_lost:cableLost.st,
+        shield_safe:shSafe.comp,shield_unshielded:shRaw.comp,
+        thermal_aluminum:thAl.br,thermal_hot:thHot.br,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});

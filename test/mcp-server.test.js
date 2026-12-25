@@ -19,17 +19,18 @@ test('read-only MCP JSON-RPC 2.0 server handles initialize, tools/list, tools/ca
     { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'tactile_policy_arena', arguments: {} } },
     { jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'tactile_gym_benchmark', arguments: { seed: 42 } } },
     { jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'tactile_shield_audit', arguments: {} } },
-    { jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'tactile_doctor', arguments: { recording_path: 'README.md' } } },
-    { jsonrpc: '2.0', id: 11, method: 'unknown/method', params: {} }
+    { jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'tactile_thermal_eval', arguments: {} } },
+    { jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'tactile_doctor', arguments: { recording_path: 'README.md' } } },
+    { jsonrpc: '2.0', id: 12, method: 'unknown/method', params: {} }
   ];
   const input = requests.map(r => JSON.stringify(r)).join('\n') + '\n';
   const res = spawnSync('python3', [server], { cwd: root, input, encoding: 'utf8' });
   assert.equal(res.status, 0, res.stderr);
   const lines = res.stdout.trim().split('\n').map(l => JSON.parse(l));
-  assert.equal(lines.length, 11, 'notification must produce no response');
+  assert.equal(lines.length, 12, 'notification must produce no response');
 
   assert.equal(lines[0].result.serverInfo.name, 'tactile-grip-lab-readonly');
-  assert.equal(lines[1].result.tools.length, 9);
+  assert.equal(lines[1].result.tools.length, 10);
 
   const info = JSON.parse(lines[2].result.content[0].text);
   assert.equal(lines[2].result.isError, false);
@@ -63,6 +64,11 @@ test('read-only MCP JSON-RPC 2.0 server handles initialize, tools/list, tools/ca
   assert.equal(shield.shielded.drops, 0);
   assert.equal(shield.shielded.veto_violations, 0);
 
-  assert.equal(lines[9].result.isError, true, 'must reject non-recording file extension');
-  assert.equal(lines[10].error.code, -32601);
+  const therm = JSON.parse(lines[9].result.content[0].text);
+  assert.equal(lines[9].result.isError, false);
+  assert.equal(therm.passed, 7);
+  assert.equal(therm.accuracy_pct, 100);
+
+  assert.equal(lines[10].result.isError, true, 'must reject non-recording file extension');
+  assert.equal(lines[11].error.code, -32601);
 });

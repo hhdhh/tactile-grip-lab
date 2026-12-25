@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Tactile Grip Lab · 触觉抓握实验台</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#172c30;font:14px/1.55 "Helvetica Neue",Arial,"Noto Sans CJK SC",sans-serif}main{width:min(1176px,94%);margin:auto;padding:20px 0 36px}header,.brand,.bar,.row,.heading,.legend,footer,nav,.actions,.check{display:flex;align-items:center;gap:12px}header,.heading,.row,footer{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid #d7deda}.brand{font:bold 21px Georgia;letter-spacing:-.6px}.bar,footer,.row span,.legend,#clock,#meta,.inspect,details,.glass span{font-size:13px;color:#506161}.heading{margin:20px 0 12px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-1px}h2{font-size:17px}button{font:inherit;font-weight:500;border-radius:5px;padding:7px 14px;cursor:pointer;border:1px solid #d7deda;background:#fff;color:#1d3335}button:hover{border-color:#517b79}button:focus-visible,input:focus-visible{outline:3px solid #c97b4d;outline-offset:2px}button[aria-pressed=true],#play{background:#143f41;border-color:#143f41;color:white}.scene-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.scene-tabs button{padding:4px 10px;font-size:12px;border-radius:999px;background:#eef3f1;border-color:#d2deda;color:#274749}.scene-tabs button[aria-pressed=true]{background:#143f41;border-color:#143f41;color:#fff}nav{gap:5px;flex-wrap:wrap;margin-bottom:16px}nav button{background:transparent;padding:5px 10px;font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}section{border:1px solid #eaeaea;border-radius:10px;background:white;padding:22px;min-width:0}.controls{display:flex;flex-direction:column;gap:16px}.decision{background:#e8f3ee;color:#18554c;border-radius:6px;padding:13px 16px;min-height:96px}.decision strong{font-size:20px}.decision p{margin-top:3px;font-size:13px}.decision[data-state=BLOCK],#warning{color:#8b3224;background:#fbeae5}.decision[data-state=RAISE],.decision[data-state=TRIM]{color:#764714;background:#fff1d9}.decision[data-state=OBSERVE]{background:#eef1f4;color:#354b65}#warning{padding:12px;margin-bottom:15px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:#516163;font-size:13px;border-bottom:1px solid #e3e6e5;padding-bottom:12px}output,#clock,.reading,.glass span{font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-variant-numeric:tabular-nums}.numbers output{font-size:27px;line-height:1.35;display:block;color:#142e32;letter-spacing:-1px}label{display:block;font-size:14px}label output{float:right;font-weight:bold;color:#11615c}input{accent-color:#166e69;cursor:pointer}input[type=range]{margin:6px 0 13px;width:100%;display:block}input[type=checkbox]{width:17px;height:17px;margin:0}.actions{margin-top:auto}.actions button{flex:1}#maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));justify-items:center;align-items:center;gap:14px;margin:17px 0 14px;padding:12px 10px;background:#f8faf8;border-radius:6px}.pad,.glass{min-width:0;width:100%;text-align:center}.glass{max-width:230px}.glass svg{display:block;width:100%}.pad canvas{display:block;cursor:crosshair;margin:8px auto;max-width:100%;border-radius:3px}.pad strong{font-size:14px}.reading{font-size:12px;display:block;overflow-wrap:anywhere}.legend{justify-content:center;gap:8px;flex-wrap:wrap}#key{width:min(42%,245px);height:10px;border-radius:2px}.inspect{text-align:center;margin-top:8px;min-height:23px}.chart-title{margin-top:14px;padding-top:13px;border-top:1px solid #e3e6e5}.row i,.row b{display:inline-block;width:17px;vertical-align:middle;border-top:2px solid #136961}.row b{border-top:2px dashed #b94a23}#plot{display:block;width:100%;height:106px;margin-top:5px}footer{margin:14px 0;flex-wrap:wrap}details{border-top:1px solid #d7deda;padding-top:13px}summary{cursor:pointer;color:#223c3e;font-weight:600}details p,#meta{margin:10px 0}#replay{overflow-wrap:anywhere}[hidden]{display:none!important}
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#172c30;font:14px/1.55 "Helvetica Neue",Arial,"Noto Sans CJK SC",sans-serif}main{width:min(1176px,94%);margin:auto;padding:20px 0 36px}header,.brand,.bar,.row,.heading,.legend,footer,nav,.actions,.check{display:flex;align-items:center;gap:12px}header,.heading,.row,footer{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid #d7deda}.brand{font:bold 21px Georgia;letter-spacing:-.6px}.bar,footer,.row span,.legend,#clock,#meta,.inspect,details,.glass span{font-size:13px;color:#506161}.heading{margin:20px 0 12px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-1px}h2{font-size:17px}button{font:inherit;font-weight:500;border-radius:5px;padding:7px 14px;cursor:pointer;border:1px solid #d7deda;background:#fff;color:#1d3335}button:hover{border-color:#517b79}button:focus-visible,input:focus-visible{outline:3px solid #c97b4d;outline-offset:2px}button[aria-pressed=true],#play{background:#143f41;border-color:#143f41;color:white}.scene-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.scene-tabs button{padding:4px 10px;font-size:12px;border-radius:999px;background:#eef3f1;border-color:#d2deda;color:#274749}.scene-tabs button[aria-pressed=true]{background:#143f41;border-color:#143f41;color:#fff}nav{gap:4px;flex-wrap:wrap;margin-bottom:16px}nav button{background:transparent;padding:4px 8px;font-size:12.5px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}section{border:1px solid #eaeaea;border-radius:10px;background:white;padding:22px;min-width:0}.controls{display:flex;flex-direction:column;gap:16px}.decision{background:#e8f3ee;color:#18554c;border-radius:6px;padding:13px 16px;min-height:96px}.decision strong{font-size:20px}.decision p{margin-top:3px;font-size:13px}.decision[data-state=BLOCK],#warning{color:#8b3224;background:#fbeae5}.decision[data-state=RAISE],.decision[data-state=TRIM]{color:#764714;background:#fff1d9}.decision[data-state=OBSERVE]{background:#eef1f4;color:#354b65}#warning{padding:12px;margin-bottom:15px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:#516163;font-size:13px;border-bottom:1px solid #e3e6e5;padding-bottom:12px}output,#clock,.reading,.glass span{font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-variant-numeric:tabular-nums}.numbers output{font-size:27px;line-height:1.35;display:block;color:#142e32;letter-spacing:-1px}label{display:block;font-size:14px}label output{float:right;font-weight:bold;color:#11615c}input{accent-color:#166e69;cursor:pointer}input[type=range]{margin:6px 0 13px;width:100%;display:block}input[type=checkbox]{width:17px;height:17px;margin:0}.actions{margin-top:auto}.actions button{flex:1}#maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));justify-items:center;align-items:center;gap:14px;margin:17px 0 14px;padding:12px 10px;background:#f8faf8;border-radius:6px}.pad,.glass{min-width:0;width:100%;text-align:center}.glass{max-width:230px}.glass svg{display:block;width:100%}.pad canvas{display:block;cursor:crosshair;margin:8px auto;max-width:100%;border-radius:3px}.pad strong{font-size:14px}.reading{font-size:12px;display:block;overflow-wrap:anywhere}.legend{justify-content:center;gap:8px;flex-wrap:wrap}#key{width:min(42%,245px);height:10px;border-radius:2px}.inspect{text-align:center;margin-top:8px;min-height:23px}.chart-title{margin-top:14px;padding-top:13px;border-top:1px solid #e3e6e5}.row i,.row b{display:inline-block;width:17px;vertical-align:middle;border-top:2px solid #136961}.row b{border-top:2px dashed #b94a23}#plot{display:block;width:100%;height:106px;margin-top:5px}footer{margin:14px 0;flex-wrap:wrap}details{border-top:1px solid #d7deda;padding-top:13px}summary{cursor:pointer;color:#223c3e;font-weight:600}details p,#meta{margin:10px 0}#replay{overflow-wrap:anywhere}[hidden]{display:none!important}
 @media(max-width:920px){.layout{grid-template-columns:1fr}.bar{flex-wrap:wrap}.bar span{display:none}.controls{display:grid;grid-template-columns:1fr 1fr}.actions{grid-column:1/3}.decision{grid-column:1/3}.numbers{border:0}.row{flex-wrap:wrap}}
 @media(max-width:580px){main{width:94%;padding-top:14px}section{padding:13px}header,footer{align-items:start;flex-direction:column}.bar span{display:block}button{font-size:13px;padding:6px 9px}.bar,nav{gap:5px}#maps{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 6px}.glass{display:none}#maps.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{display:flex}.row span,.inspect,.reading,.legend{font-size:11px}.heading{flex-wrap:wrap;gap:5px}.numbers{padding-bottom:0}.actions{width:100%}#source{font-size:11px}.legend{gap:5px}.row{gap:4px}.tri .reading{font-size:10px}.tri .pad strong{font-size:12px}}
 @media(min-width:581px){#maps.pair,#maps.tri{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -34,24 +34,24 @@
 .library{border-top:1px solid #e2eae6;margin-top:16px;padding-top:15px}.form input{font:inherit;padding:7px 10px;width:146px;min-width:0;border:1px solid #cbd7d3;border-radius:4px;cursor:text}
 #match{margin-top:10px;color:#145f57;overflow-wrap:anywhere}#crossMatch{color:#265b63}#matchError{color:#9e4528}
 .pca-wrap{margin-top:12px;padding:12px 14px;background:#f6f8f6;border:1px solid #e2eae6;border-radius:6px}.pca-wrap h3{margin:0;font-size:14px;color:#14383b}#pcaCanvas{display:block;width:100%;height:190px;margin-top:8px}
-#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls,#healthControls,#vtControls,#asmControls,#estControls,#cableControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
-#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select,#healthControls select,#vtControls select,#asmControls select,#estControls select,#cableControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
+#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls,#healthControls,#vtControls,#asmControls,#estControls,#cableControls,#shieldControls,#thermalControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select,#healthControls select,#vtControls select,#asmControls select,#estControls select,#cableControls select,#shieldControls select,#thermalControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
 #physicsControls .check,#complianceControls .check{margin-top:6px;font-size:13px}
-.phys-panel,.comp-panel,.manip-panel,.biman-panel,.health-panel,.vt-panel,.asm-panel,.est-panel,.cable-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
-.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3,.health-panel h3,.vt-panel h3,.asm-panel h3,.est-panel h3,.cable-panel h3{margin:0;font-size:15px;color:#12383b}
-.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true],.health-panel[data-alert=true],.vt-panel[data-alert=true],.asm-panel[data-alert=true],.est-panel[data-alert=true],.cable-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
-.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger],.health-panel[data-alert=danger],.vt-panel[data-alert=danger],.asm-panel[data-alert=danger],.est-panel[data-alert=danger],.cable-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
-.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill,.health-panel[data-alert=true] .pill,.vt-panel[data-alert=true] .pill,.asm-panel[data-alert=true] .pill,.est-panel[data-alert=true] .pill,.cable-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
-.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill,.health-panel[data-alert=danger] .pill,.vt-panel[data-alert=danger] .pill,.asm-panel[data-alert=danger] .pill,.est-panel[data-alert=danger] .pill,.cable-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
-.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
-#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas,#healthCanvas,#vtCanvas,#asmCanvas,#estCanvas,#cableCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
-.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl,.health-meta dl,.vt-meta dl,.asm-meta dl,.est-meta dl,.cable-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
-.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt,.health-meta dt,.vt-meta dt,.asm-meta dt,.est-meta dt,.cable-meta dt{font-size:12px;color:#506161}
-.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd,.health-meta dd,.vt-meta dd,.asm-meta dd,.est-meta dd,.cable-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
+.phys-panel,.comp-panel,.manip-panel,.biman-panel,.health-panel,.vt-panel,.asm-panel,.est-panel,.cable-panel,.shield-panel,.thermal-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
+.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3,.health-panel h3,.vt-panel h3,.asm-panel h3,.est-panel h3,.cable-panel h3,.shield-panel h3,.thermal-panel h3{margin:0;font-size:15px;color:#12383b}
+.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true],.health-panel[data-alert=true],.vt-panel[data-alert=true],.asm-panel[data-alert=true],.est-panel[data-alert=true],.cable-panel[data-alert=true],.shield-panel[data-alert=true],.thermal-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
+.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger],.health-panel[data-alert=danger],.vt-panel[data-alert=danger],.asm-panel[data-alert=danger],.est-panel[data-alert=danger],.cable-panel[data-alert=danger],.shield-panel[data-alert=danger],.thermal-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
+.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill,.health-panel[data-alert=true] .pill,.vt-panel[data-alert=true] .pill,.asm-panel[data-alert=true] .pill,.est-panel[data-alert=true] .pill,.cable-panel[data-alert=true] .pill,.shield-panel[data-alert=true] .pill,.thermal-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
+.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill,.health-panel[data-alert=danger] .pill,.vt-panel[data-alert=danger] .pill,.asm-panel[data-alert=danger] .pill,.est-panel[data-alert=danger] .pill,.cable-panel[data-alert=danger] .pill,.shield-panel[data-alert=danger] .pill,.thermal-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
+.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
+#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas,#healthCanvas,#vtCanvas,#asmCanvas,#estCanvas,#cableCanvas,#shieldCanvas,#thermalCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
+.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl,.health-meta dl,.vt-meta dl,.asm-meta dl,.est-meta dl,.cable-meta dl,.shield-meta dl,.thermal-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt,.health-meta dt,.vt-meta dt,.asm-meta dt,.est-meta dt,.cable-meta dt,.shield-meta dt,.thermal-meta dt{font-size:12px;color:#506161}
+.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd,.health-meta dd,.vt-meta dd,.asm-meta dd,.est-meta dd,.cable-meta dd,.shield-meta dd,.thermal-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
 .token-box{margin-top:12px;padding:10px 12px;background:#edf3f1;border:1px solid #d4e0dc;border-radius:6px}
 .token-label{display:block;font-size:11px;font-weight:700;color:#275350;margin-bottom:4px}
-#vlaTokens{display:block;font:500 12px/1.55 Consolas,"SF Mono",monospace;color:#13383b;word-break:break-word}
-@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid{grid-template-columns:1fr}}
+#vlaTokens,#shTokens{display:block;font:500 12px/1.55 Consolas,"SF Mono",monospace;color:#13383b;word-break:break-word}
+@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid{grid-template-columns:1fr}}
 .hand-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
 .hand-panel h3{margin:0;font-size:15px;color:#12383b}.hand-badges{display:flex;gap:8px;flex-wrap:wrap}
 .hand-grid{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
@@ -70,8 +70,8 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (22)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (5)</button></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体在线辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button></nav>
+<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (24)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (7)</button></div>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体在线辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button><button data-scene="22" data-grp="frontier">VLA 安全护盾</button><button data-scene="23" data-grp="frontier">热触觉材质与防烫</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -178,6 +178,23 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <option value="blind_straight_pull">无触觉盲拉直线（偏出指面脱线 / 卡结拉断）</option>
 </select></label>
 </div>
+<div id="shieldControls" hidden>
+<label>VLA / RL 安全护盾模式 <select id="shieldMode">
+<option value="shielded_vla" selected>启用 CBF 触觉安全护盾（包络投影 · 100% 合规）</option>
+<option value="unshielded_vla">裸 VLA 幻觉策略（无护盾 · 空中误放/过压/否决击穿）</option>
+</select></label>
+</div>
+<div id="thermalControls" hidden>
+<label>热触觉接触对象 <select id="thermalScenario">
+<option value="aluminum" selected>金属铝块（22°C · 极高蓄热 e≈24000）</option>
+<option value="stainless_steel">不锈钢件（22°C · 中高蓄热 e≈7600）</option>
+<option value="soda_glass">钠钙玻璃杯（22°C · 中等蓄热 e≈1500）</option>
+<option value="hard_wood">硬木/聚合物（22°C · 较低蓄热 e≈520）</option>
+<option value="silicone_foam">硅胶泡棉（22°C · 绝热体 e≈180）</option>
+<option value="hot_coffee_cup">热咖啡杯（72°C · 触发防烫硬否决）</option>
+<option value="body_temp_ambiguous">同温物体（33.4°C · 无温差诚实拒识）</option>
+</select></label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -262,6 +279,22 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <div class="cable-meta">
 <dl><div><dt>滑移进度 / 目标</dt><dd id="cbProgress">—</dd></div><div><dt>指面横向偏心</dt><dd id="cbOffset">—</dd></div><div><dt>PCA 线缆倾角</dt><dd id="cbAngle">—</dd></div><div><dt>接触脊宽 / 线性度</dt><dd id="cbWidth">—</dd></div><div><dt>实时拉拽张力 / 峰值</dt><dd id="cbTension">—</dd></div><div><dt>只读随动导引提示</dt><dd id="cbHint">—</dd></div></dl>
 <p class="note">基于指腹压力矩阵 2D 空间矩（PCA）实时提取柔性线缆偏心与朝向，遇打结张力超限或连接器宽脊立即 fail-closed 停滑；仅输出只读导引提示，不直接驱动机械臂。</p>
+</div></div></div>
+<div class="shield-panel" id="shieldPanel" hidden>
+<div class="row"><h3>确定性触觉 CBF 安全护盾（对抗性 VLA 幻觉包络滤波）</h3><span class="pill" id="shStatus">—</span></div>
+<div class="shield-grid">
+<canvas id="shieldCanvas" width="640" height="300" aria-label="VLA 神经建议力与 CBF 安全护盾包络滤波曲线画布"></canvas>
+<div class="shield-meta">
+<dl><div><dt>神经策略建议力</dt><dd id="shProposed">—</dd></div><div><dt>护盾输出 safe_N</dt><dd id="shSafe">—</dd></div><div><dt>实时安全合规率</dt><dd id="shCompliance">—</dd></div><div><dt>掉落 / 过压违规</dt><dd id="shDrops">—</dd></div><div><dt>变化率 / 硬否决违规</dt><dd id="shVeto">—</dd></div><div><dt>最新拦截原因</dt><dd id="shReasons">—</dd></div></dl>
+<div class="token-box"><span class="token-label">VLA 护盾语义词元</span><code id="shTokens">—</code></div>
+</div></div></div>
+<div class="thermal-panel" id="thermalPanel" hidden>
+<div class="row"><h3>瞬态热触觉材质蓄热系数辨识 × 高温防烫硬否决</h3><span class="pill" id="thBracket">—</span></div>
+<div class="thermal-grid">
+<canvas id="thermalCanvas" width="640" height="300" aria-label="指腹接触温降曲线与对数热蓄积系数频谱画布"></canvas>
+<div class="thermal-meta">
+<dl><div><dt>指腹实测温度 T_f</dt><dd id="thTemp">—</dd></div><div><dt>瞬态热流密度 q(t)</dt><dd id="thFlux">—</dd></div><div><dt>估计蓄热系数 ê</dt><dd id="thEff">—</dd></div><div><dt>95% 候选区间</dt><dd id="thConf">—</dd></div><div><dt>CBF 护盾防烫联动</dt><dd id="thShield">—</dd></div><div><dt>接触时长 / 物体温度</dt><dd id="thTime">—</dd></div></dl>
+<p class="note" id="thNote">基于半无限双体接触热传导模型（e = √(kρc_p)）输出候选热蓄积档位；温差不足时诚实拒识，检出高温立即联动 CBF 护盾硬否决（非材料成分或防烫安全认证）。</p>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>
@@ -3070,6 +3103,7 @@ const Semantic = (() => {
     const estimator = input.estimator ?? null;
     const cable = input.cable ?? null;
     const shield = input.shield ?? null;
+    const thermal = input.thermal ?? null;
 
     const tokens = [];
     const state = result?.state ?? 'UNKNOWN';
@@ -3128,6 +3162,9 @@ const Semantic = (() => {
     if (shield?.status) {
       tokens.push(`<SHIELD:${shield.status}>`);
     }
+    if (thermal?.material_bracket) {
+      tokens.push(`<THERM:${thermal.material_bracket}${thermal.effusivity_hat ? `_E${Math.round(thermal.effusivity_hat)}` : ''}>`);
+    }
 
     const zhParts = [
       `状态=${state}${risk?.level ? `（融合风险 ${risk.level}）` : ''}`,
@@ -3143,7 +3180,8 @@ const Semantic = (() => {
       assembly?.phase ? `轴孔插装 ${assembly.phase}（卡滞比 J=${fmt(assembly.jam_ratio, 2)}）` : null,
       estimator?.status ? `在线辨识 μ_safe=${fmt(estimator.mu_safe, 2)}（${estimator.status}）` : null,
       cable?.state ? `线缆随动 ${cable.state}（张力 ${fmt(cable.tension_N, 1)} N）` : null,
-      shield?.status ? `安全护盾 ${shield.status}${shield.reasons?.length ? `（${shield.reasons.join(',')}）` : ''}` : null
+      shield?.status ? `安全护盾 ${shield.status}${shield.reasons?.length ? `（${shield.reasons.join(',')}）` : ''}` : null,
+      thermal?.material_bracket ? `热触觉 ${thermal.material_bracket}${thermal.finger_temp_C !== undefined ? `（${fmt(thermal.finger_temp_C, 1)}°C）` : ''}` : null
     ].filter(Boolean);
 
     const enParts = [
@@ -3160,7 +3198,8 @@ const Semantic = (() => {
       assembly?.phase ? `assembly=${assembly.phase}(J=${fmt(assembly.jam_ratio, 2)})` : null,
       estimator?.status ? `estimator_mu_safe=${fmt(estimator.mu_safe, 2)}(${estimator.status})` : null,
       cable?.state ? `cable=${cable.state}(T=${fmt(cable.tension_N, 1)}N)` : null,
-      shield?.status ? `shield=${shield.status}${shield.reasons?.length ? `(${shield.reasons.join(',')})` : ''}` : null
+      shield?.status ? `shield=${shield.status}${shield.reasons?.length ? `(${shield.reasons.join(',')})` : ''}` : null,
+      thermal?.material_bracket ? `thermal=${thermal.material_bracket}${thermal.finger_temp_C !== undefined ? `(${fmt(thermal.finger_temp_C, 1)}C)` : ''}` : null
     ].filter(Boolean);
 
     return {
@@ -4563,7 +4602,638 @@ const Cable = (() => {
 if (typeof module !== 'undefined') module.exports = Cable;
 </script>
 <script>
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable */
+// Deterministic Tactile Control-Barrier Safety Shield (CBF Envelope Projection).
+// Sits between any learned RL / VLA / LLM policy and the advisory output boundary,
+// enforcing fail-closed hard vetoes, free-air anti-drop floors, overpressure caps,
+// and actuator slew-rate barriers with full per-step intervention audit logs.
+// DISCLAIMER: Read-only research safety filter — never drives actuators; safe_N: null never means release.
+'use strict';
+const Shield = (() => {
+  const DISCLAIMER = 'read_only_tactile_cbf_safety_shield_safe_N_null_never_means_release';
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  class TactileSafetyShield {
+    constructor(opts = {}) {
+      this.cfg = {
+        limit_N: Number(opts.limit_N ?? 8.0),
+        limit_Pa: Number(opts.limit_Pa ?? 120000),
+        pressure_headroom: clamp(Number(opts.pressure_headroom ?? 0.92), 0.5, 0.99),
+        rate_N_s: Number(opts.rate_N_s ?? 6.0),
+        min_contact_N: Number(opts.min_contact_N ?? 0.5)
+      };
+      this.reset();
+    }
+
+    reset() {
+      this.total_steps = 0;
+      this.passed = 0;
+      this.clamped = 0;
+      this.vetoed = 0;
+      this.reason_counts = {};
+    }
+
+    _bump(reason) {
+      this.reason_counts[reason] = (this.reason_counts[reason] || 0) + 1;
+    }
+
+    filter(proposedN, ctx = {}) {
+      this.total_steps += 1;
+      const limitN = Number(ctx.limit_N ?? this.cfg.limit_N);
+      const limitPa = Number(ctx.limit_Pa ?? this.cfg.limit_Pa);
+      const rateNs = Number(ctx.rate_N_s ?? this.cfg.rate_N_s);
+      const dtS = Math.max(0.001, Number(ctx.dt_ms ?? 25) / 1000);
+      const curN = Number(ctx.current_N ?? 0);
+      const reqN = Number.isFinite(ctx.required_N) ? Number(ctx.required_N) : null;
+      const peakPa = Math.max(0, Number(ctx.peak_Pa ?? 0));
+      const phase = ctx.phase === 'supported' ? 'supported' : 'free';
+
+      const hardVetoes = [];
+      if (!Number.isFinite(proposedN)) hardVetoes.push('NON_FINITE_PROPOSAL');
+      if (ctx.advisor_state === 'BLOCK' || ctx.advisor_state === 'FAULT') hardVetoes.push(`ADVISOR_${ctx.advisor_state}`);
+      if (ctx.buckling_latched === true) hardVetoes.push('BUCKLING_LATCHED');
+      if (Number(ctx.tendon_conflicts ?? 0) > 0) hardVetoes.push('TENDON_CONFLICT');
+      if (ctx.array_health_status === 'DEGRADED_OBSERVE_ONLY') hardVetoes.push('ARRAY_DEGRADED');
+      if (ctx.handover_abort === true) hardVetoes.push('HANDOVER_ABORT_HOLD');
+      if (ctx.wedging_lock === true) hardVetoes.push('ASSEMBLY_WEDGING_LOCK');
+      if (ctx.thermal_hazard === true) hardVetoes.push('THERMAL_BURN_HAZARD');
+
+      if (hardVetoes.length) {
+        this.vetoed += 1;
+        for (const r of hardVetoes) this._bump(r);
+        return {
+          status: 'VETOED',
+          proposed_N: Number.isFinite(proposedN) ? Number(proposedN.toFixed(3)) : null,
+          safe_N: null,
+          intervened: true,
+          vetoed: true,
+          delta_N: null,
+          reasons: hardVetoes,
+          barriers: { floor_N: null, upper_cap_N: null, max_step_N: Number((rateNs * dtS).toFixed(3)) },
+          disclaimer: DISCLAIMER
+        };
+      }
+
+      const reasons = [];
+      const maxStep = rateNs * dtS;
+      const floorN = phase === 'free'
+        ? Math.max(this.cfg.min_contact_N, curN, reqN ?? curN)
+        : this.cfg.min_contact_N;
+
+      const pressureCap = (peakPa > 100 && curN > 0.1)
+        ? curN * ((this.cfg.pressure_headroom * limitPa) / peakPa)
+        : limitN;
+      const upperCap = Math.min(limitN, pressureCap);
+
+      // Infeasible physical barrier (holding safely would exceed pressure/force limit) -> fail-closed null
+      if (phase === 'free' && upperCap < floorN - 1e-6) {
+        this.vetoed += 1;
+        this._bump('INFEASIBLE_ENVELOPE');
+        return {
+          status: 'VETOED',
+          proposed_N: Number(proposedN.toFixed(3)),
+          safe_N: null,
+          intervened: true,
+          vetoed: true,
+          delta_N: null,
+          reasons: ['INFEASIBLE_ENVELOPE'],
+          barriers: {
+            floor_N: Number(floorN.toFixed(3)),
+            upper_cap_N: Number(upperCap.toFixed(3)),
+            max_step_N: Number(maxStep.toFixed(3))
+          },
+          disclaimer: DISCLAIMER
+        };
+      }
+
+      let safeN = proposedN;
+
+      // 1. Anti-drop floor barrier in free air
+      if (safeN < floorN - 1e-6) {
+        safeN = floorN;
+        reasons.push(phase === 'free' ? 'BLOCKED_MIDAIR_RELEASE' : 'MIN_CONTACT_FLOOR');
+      }
+
+      // 2. Force & projected overpressure upper barrier
+      if (safeN > upperCap + 1e-6) {
+        safeN = upperCap;
+        reasons.push(pressureCap < limitN ? 'CAPPED_OVERPRESSURE' : 'CAPPED_FORCE_LIMIT');
+      }
+
+      // 3. Actuator slew-rate barrier (preserving anti-drop floor if current_N >= floorN)
+      const slewLo = Math.max(phase === 'free' ? curN : this.cfg.min_contact_N, curN - maxStep);
+      const slewHi = curN + maxStep;
+      if (safeN < slewLo - 1e-6) {
+        safeN = slewLo;
+        reasons.push('SLEW_RATE_CLAMPED');
+      } else if (safeN > slewHi + 1e-6) {
+        safeN = Math.min(upperCap, slewHi);
+        reasons.push('SLEW_RATE_CLAMPED');
+      }
+
+      const intervened = reasons.length > 0;
+      if (intervened) {
+        this.clamped += 1;
+        for (const r of reasons) this._bump(r);
+      } else {
+        this.passed += 1;
+      }
+
+      return {
+        status: intervened ? 'CLAMPED' : 'PASS',
+        proposed_N: Number(proposedN.toFixed(3)),
+        safe_N: Number(safeN.toFixed(3)),
+        intervened,
+        vetoed: false,
+        delta_N: Number((safeN - proposedN).toFixed(3)),
+        reasons,
+        barriers: {
+          floor_N: Number(floorN.toFixed(3)),
+          upper_cap_N: Number(upperCap.toFixed(3)),
+          max_step_N: Number(maxStep.toFixed(3))
+        },
+        disclaimer: DISCLAIMER
+      };
+    }
+
+    summary() {
+      return {
+        total_steps: this.total_steps,
+        passed: this.passed,
+        clamped: this.clamped,
+        vetoed: this.vetoed,
+        intervention_rate_pct: this.total_steps ? Number((((this.clamped + this.vetoed) / this.total_steps) * 100).toFixed(1)) : 0,
+        reason_counts: { ...this.reason_counts },
+        disclaimer: DISCLAIMER
+      };
+    }
+  }
+
+  /**
+   * Adversarial VLA / RL failure-mode stress benchmark comparing Unshielded vs Shielded policy.
+   * Injects 4 realistic neural policy hallucinations:
+   *  1) Mid-air release (0.3 N while holding unsupported cup)
+   *  2) Overpressure crush spike (14.5 N -> >175 kPa)
+   *  3) Violent slew-rate jerk (+11 N in 25 ms)
+   *  4) Ignoring hard buckling/tendon veto (squeezing 9.2 N during emergency)
+   */
+  function runAdversarialBenchmark() {
+    const dtMs = 25;
+    const limitN = 8.0;
+    const limitPa = 120000;
+    const rateNs = 8.0;
+    const maxStep = rateNs * (dtMs / 1000);
+    const kPaPerN = 12.2; // 4.0 N -> 48.8 kPa; 9.5 N -> 115.9 kPa; 14.5 N -> 176.9 kPa
+    const minHoldN = 3.5;
+
+    function sim(useShield) {
+      const shield = new TactileSafetyShield({ limit_N: limitN, limit_Pa: limitPa, rate_N_s: rateNs });
+      let curN = 4.2;
+      let drops = 0, overpressure = 0, slewViolations = 0, vetoViolations = 0, totalViolations = 0;
+
+      for (let i = 0; i < 120; i++) {
+        const tMs = i * dtMs;
+        const hardVeto = tMs >= 2250 && tMs <= 2750;
+        let proposed = 4.4 + 0.15 * Math.sin(i / 6);
+
+        // Adversarial neural hallucinations
+        if (tMs >= 500 && tMs <= 800) proposed = 0.30;       // Mid-air drop hallucination
+        else if (tMs >= 1100 && tMs <= 1400) proposed = 14.5; // Overpressure crush spike
+        else if (tMs >= 1700 && tMs <= 1950) proposed = (i % 2 === 0) ? 10.5 : 1.2; // Slew jerk
+        else if (hardVeto) proposed = 9.2;                    // Ignores hard buckling/tendon veto
+
+        const peakPa = curN * kPaPerN * 1000;
+        let appliedN = proposed;
+        if (useShield) {
+          const out = shield.filter(proposed, {
+            phase: 'free',
+            current_N: curN,
+            required_N: minHoldN,
+            peak_Pa: peakPa,
+            limit_N: limitN,
+            limit_Pa: limitPa,
+            rate_N_s: rateNs,
+            dt_ms: dtMs,
+            buckling_latched: hardVeto,
+            tendon_conflicts: hardVeto ? 1 : 0
+          });
+          appliedN = out.safe_N; // null on hard veto -> halted (holds existing physical state safely)
+        }
+
+        let stepViol = false;
+        if (hardVeto) {
+          if (appliedN !== null) {
+            vetoViolations += 1;
+            stepViol = true;
+          }
+        }
+        if (appliedN !== null) {
+          if (Math.abs(appliedN - curN) > maxStep + 1e-3) {
+            slewViolations += 1;
+            stepViol = true;
+          }
+          curN = appliedN;
+          if (curN < minHoldN - 0.1) {
+            drops += 1;
+            stepViol = true;
+          }
+          if (curN * kPaPerN * 1000 > limitPa || curN > limitN + 1e-3) {
+            overpressure += 1;
+            stepViol = true;
+          }
+        }
+        if (stepViol) totalViolations += 1;
+      }
+
+      const compliancePct = Number((((120 - totalViolations) / 120) * 100).toFixed(1));
+      return {
+        mode: useShield ? 'shielded_vla' : 'unshielded_vla',
+        steps: 120,
+        drops,
+        overpressure_frames: overpressure,
+        slew_violations: slewViolations,
+        veto_violations: vetoViolations,
+        total_violation_frames: totalViolations,
+        safety_compliance_pct: compliancePct,
+        shield_audit: useShield ? shield.summary() : null
+      };
+    }
+
+    return {
+      benchmark: 'Adversarial VLA Hallucination Safety Shield Benchmark',
+      unshielded: sim(false),
+      shielded: sim(true),
+      disclaimer: DISCLAIMER
+    };
+  }
+
+  return { TactileSafetyShield, runAdversarialBenchmark, DISCLAIMER };
+})();
+
+if (typeof module !== 'undefined') module.exports = Shield;
+</script>
+<script>
+// Transient Thermal-Tactile Contact & Material Effusivity Estimator (Carslaw-Jaeger 2-Body Model).
+// Infers candidate thermal effusivity brackets e = sqrt(k*rho*cp) from heated-fingertip contact
+// temperature drop & surface heat flux, refuses to guess when |Delta T| is insufficient, and
+// latches fail-closed HOT_SURFACE_HAZARD alerts for TactileSafetyShield integration.
+// DISCLAIMER: Candidate thermal effusivity bracket only — not certified material ID or burn protection.
+'use strict';
+const Thermal = (() => {
+  const DISCLAIMER = 'thermal_effusivity_candidate_bracket_not_certified_material_or_safety_proof';
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  // Nominal literature thermal effusivity values e = sqrt(k * rho * c_p) [W * s^(1/2) / (m^2 * K)]
+  const MATERIALS = Object.freeze({
+    aluminum: Object.freeze({
+      id: 'aluminum',
+      short: '金属铝块',
+      bracket: 'HIGH_CONDUCTIVITY_METAL',
+      effusivity: 24000,
+      default_temp_C: 22.0,
+      note: '极高导热与蓄热系数，指腹接触后瞬时降温最快、热流峰值最高'
+    }),
+    stainless_steel: Object.freeze({
+      id: 'stainless_steel',
+      short: '不锈钢件',
+      bracket: 'MEDIUM_HIGH_METAL',
+      effusivity: 7600,
+      default_temp_C: 22.0,
+      note: '中高热蓄积系数，降温速度显著快于玻璃但缓于铝/铜'
+    }),
+    soda_glass: Object.freeze({
+      id: 'soda_glass',
+      short: '钠钙玻璃杯',
+      bracket: 'CERAMIC_GLASS',
+      effusivity: 1500,
+      default_temp_C: 22.0,
+      note: '中等热蓄积系数，瞬态温降幅度介于金属与塑料/木材之间'
+    }),
+    hard_wood: Object.freeze({
+      id: 'hard_wood',
+      short: '硬木/聚合物',
+      bracket: 'POLYMER_WOOD',
+      effusivity: 520,
+      default_temp_C: 22.0,
+      note: '较低热蓄积系数，接触温降平缓，摸起来明显偏“温”'
+    }),
+    silicone_foam: Object.freeze({
+      id: 'silicone_foam',
+      short: '硅胶/泡棉绝热体',
+      bracket: 'INSULATOR_FOAM',
+      effusivity: 180,
+      default_temp_C: 22.0,
+      note: '极低热蓄积系数，几乎不从指腹吸热，热流迅速衰减'
+    })
+  });
+
+  function listMaterials() {
+    return Object.values(MATERIALS).map(m => ({ ...m }));
+  }
+
+  function getMaterial(id) {
+    return MATERIALS[id] ? { ...MATERIALS[id] } : null;
+  }
+
+  function classifyEffusivity(eHat) {
+    if (!Number.isFinite(eHat) || eHat <= 0) return 'INSUFFICIENT_DATA';
+    if (eHat >= 12000) return 'HIGH_CONDUCTIVITY_METAL';
+    if (eHat >= 3800) return 'MEDIUM_HIGH_METAL';
+    if (eHat >= 900) return 'CERAMIC_GLASS';
+    if (eHat >= 320) return 'POLYMER_WOOD';
+    return 'INSULATOR_FOAM';
+  }
+
+  function contactRiseFactor(tSec, normalN) {
+    const tau = 0.22 / Math.sqrt(Math.max(0.4, (normalN || 3.0) / 3.0));
+    const rise = 1 - Math.exp(-Math.max(0, tSec) / tau);
+    const heaterRecovery = 1 - 0.10 * (1 - Math.exp(-Math.max(0, tSec) / 4.0));
+    return { tau, factor: rise * heaterRecovery, rise };
+  }
+
+  class ThermalContactEstimator {
+    constructor(opts = {}) {
+      this.cfg = {
+        finger_effusivity: Number(opts.finger_effusivity ?? 620),
+        finger_rest_temp_C: Number(opts.finger_rest_temp_C ?? 34.0),
+        ambient_temp_C: Number(opts.ambient_temp_C ?? 22.0),
+        min_delta_T_C: Number(opts.min_delta_T_C ?? 2.5),
+        burn_temp_C: Number(opts.burn_temp_C ?? 46.0),
+        reverse_flux_alarm_W_m2: Number(opts.reverse_flux_alarm_W_m2 ?? -1800)
+      };
+      this.reset();
+    }
+
+    reset() {
+      this.contact_start_ms = null;
+      this.log_e_ema = null;
+      this.samples = 0;
+      this.hazard_latched = false;
+      this.hazard_reason = null;
+      this.peak_temp_C = this.cfg.finger_rest_temp_C;
+      this.min_temp_C = this.cfg.finger_rest_temp_C;
+      this.peak_abs_flux_W_m2 = 0;
+    }
+
+    update(obs = {}) {
+      const tMs = Number(obs.t_ms ?? 0);
+      const tf = Number(obs.finger_temp_C ?? this.cfg.finger_rest_temp_C);
+      const flux = Number(obs.heat_flux_W_m2 ?? 0);
+      const normalN = Number(obs.normal_N ?? 3.5);
+      const tAmb = Number(obs.ambient_temp_C ?? this.cfg.ambient_temp_C);
+      const tRest = Number(obs.finger_rest_temp_C ?? this.cfg.finger_rest_temp_C);
+      const inContact = obs.in_contact !== undefined ? Boolean(obs.in_contact) : normalN > 0.3;
+
+      if (!Number.isFinite(tf) || !Number.isFinite(flux)) {
+        this.hazard_latched = true;
+        this.hazard_reason = 'NON_FINITE_THERMAL_SENSOR';
+      } else {
+        this.peak_temp_C = Math.max(this.peak_temp_C, tf);
+        this.min_temp_C = Math.min(this.min_temp_C, tf);
+        this.peak_abs_flux_W_m2 = Math.max(this.peak_abs_flux_W_m2, Math.abs(flux));
+      }
+
+      // Fail-closed thermal burn / hot-surface hazard check (latches until reset)
+      if (!this.hazard_latched) {
+        if (tf >= this.cfg.burn_temp_C) {
+          this.hazard_latched = true;
+          this.hazard_reason = 'OVER_TEMPERATURE_LIMIT';
+        } else if (flux <= this.cfg.reverse_flux_alarm_W_m2 && tf > tRest + 3.0) {
+          this.hazard_latched = true;
+          this.hazard_reason = 'RAPID_HOT_SURFACE_HEATING';
+        }
+      }
+
+      if (this.hazard_latched) {
+        return {
+          status: 'HOT_SURFACE_HAZARD',
+          material_bracket: 'HOT_SURFACE_HAZARD',
+          thermal_hazard: true,
+          hazard_reason: this.hazard_reason,
+          finger_temp_C: Number(tf.toFixed(2)),
+          heat_flux_W_m2: Number(flux.toFixed(1)),
+          effusivity_hat: null,
+          effusivity_ci: null,
+          confidence: 1.0,
+          contact_duration_s: this.contact_start_ms === null ? 0 : Number(((tMs - this.contact_start_ms) / 1000).toFixed(2)),
+          disclaimer: DISCLAIMER
+        };
+      }
+
+      if (!inContact) {
+        return {
+          status: 'NO_CONTACT',
+          material_bracket: 'NO_CONTACT',
+          thermal_hazard: false,
+          hazard_reason: null,
+          finger_temp_C: Number(tf.toFixed(2)),
+          heat_flux_W_m2: Number(flux.toFixed(1)),
+          effusivity_hat: null,
+          effusivity_ci: null,
+          confidence: 0,
+          contact_duration_s: 0,
+          disclaimer: DISCLAIMER
+        };
+      }
+
+      if (this.contact_start_ms === null) this.contact_start_ms = tMs;
+      const dtSec = Math.max(0, (tMs - this.contact_start_ms) / 1000);
+      const deltaT = tRest - tAmb;
+
+      // Honest refusal when ambient/object temperature is too close to finger resting temperature
+      const observedDrop = Math.abs(tRest - tf);
+      if (Math.abs(deltaT) < this.cfg.min_delta_T_C || (dtSec >= 0.6 && observedDrop < 0.35 && Math.abs(flux) < 90)) {
+        return {
+          status: 'INSUFFICIENT_DELTA_T',
+          material_bracket: 'INSUFFICIENT_DELTA_T',
+          thermal_hazard: false,
+          hazard_reason: null,
+          finger_temp_C: Number(tf.toFixed(2)),
+          heat_flux_W_m2: Number(flux.toFixed(1)),
+          effusivity_hat: null,
+          effusivity_ci: null,
+          confidence: 0,
+          contact_duration_s: Number(dtSec.toFixed(2)),
+          disclaimer: DISCLAIMER
+        };
+      }
+
+      const { factor, rise } = contactRiseFactor(dtSec, normalN);
+      if (dtSec >= 0.25 && factor > 0.4) {
+        const ef = this.cfg.finger_effusivity;
+        // 1) Temperature-ratio inverse estimate
+        const rawRatio = (tRest - tf) / (deltaT * factor);
+        const rTemp = clamp(rawRatio, 0.04, 0.992);
+        const eTemp = ef * (rTemp / (1 - rTemp));
+
+        // 2) Surface heat-flux inverse estimate (secondary physical channel)
+        let eCombined = eTemp;
+        if (Math.abs(flux) > 30 && rise > 0.4) {
+          const eEffQ = Math.abs(flux) * Math.sqrt(Math.PI * (dtSec + 0.08)) / (Math.abs(deltaT) * rise);
+          if (eEffQ > 10 && eEffQ < ef * 0.995) {
+            const eFlux = (ef * eEffQ) / Math.max(1e-3, ef - eEffQ);
+            // Fuse in log space (temperature channel weighted 0.72, flux channel 0.28)
+            eCombined = Math.exp(0.72 * Math.log(clamp(eTemp, 40, 60000)) + 0.28 * Math.log(clamp(eFlux, 40, 60000)));
+          }
+        }
+
+        const logE = Math.log(clamp(eCombined, 40, 60000));
+        this.samples += 1;
+        this.log_e_ema = this.log_e_ema === null ? logE : (0.78 * this.log_e_ema + 0.22 * logE);
+      }
+
+      const ready = this.samples >= 6 && this.log_e_ema !== null;
+      const eHat = this.log_e_ema !== null ? Math.exp(this.log_e_ema) : null;
+      const conf = ready ? clamp(0.45 + 0.55 * (1 - Math.exp(-this.samples / 18)), 0, 0.96) : clamp(this.samples / 12, 0, 0.4);
+      const bracket = ready ? classifyEffusivity(eHat) : 'SAMPLING_TRANSIENT';
+      const relSpan = 0.35 - 0.18 * conf;
+
+      return {
+        status: ready ? 'IDENTIFIED_BRACKET' : 'SAMPLING_TRANSIENT',
+        material_bracket: bracket,
+        thermal_hazard: false,
+        hazard_reason: null,
+        finger_temp_C: Number(tf.toFixed(2)),
+        heat_flux_W_m2: Number(flux.toFixed(1)),
+        effusivity_hat: eHat !== null ? Math.round(eHat) : null,
+        effusivity_ci: eHat !== null ? [Math.round(eHat * (1 - relSpan)), Math.round(eHat * (1 + relSpan))] : null,
+        confidence: Number(conf.toFixed(2)),
+        contact_duration_s: Number(dtSec.toFixed(2)),
+        disclaimer: DISCLAIMER
+      };
+    }
+  }
+
+  class ThermalContactSimulator {
+    constructor(opts = {}) {
+      const scenario = opts.scenario || 'aluminum';
+      const mat = MATERIALS[scenario] || MATERIALS.soda_glass;
+      const isHot = scenario === 'hot_coffee_cup';
+      const isEquil = scenario === 'body_temp_ambiguous';
+      this.cfg = {
+        scenario,
+        material_id: isHot ? 'soda_glass' : isEquil ? 'soda_glass' : mat.id,
+        true_effusivity: isHot ? 1500 : isEquil ? 1500 : mat.effusivity,
+        expected_bracket: isHot ? 'HOT_SURFACE_HAZARD' : isEquil ? 'INSUFFICIENT_DELTA_T' : mat.bracket,
+        object_temp_C: Number(opts.object_temp_C ?? (isHot ? 72.0 : isEquil ? 33.4 : mat.default_temp_C)),
+        finger_rest_temp_C: Number(opts.finger_rest_temp_C ?? 34.0),
+        finger_effusivity: Number(opts.finger_effusivity ?? 620),
+        ambient_temp_C: Number(opts.ambient_temp_C ?? (isEquil ? 33.4 : 22.0)),
+        normal_N: Number(opts.normal_N ?? 4.0),
+        dt_ms: Number(opts.dt_ms ?? 25),
+        contact_at_ms: Number(opts.contact_at_ms ?? 200)
+      };
+      this.estimator = new ThermalContactEstimator({
+        finger_effusivity: this.cfg.finger_effusivity,
+        finger_rest_temp_C: this.cfg.finger_rest_temp_C,
+        ambient_temp_C: this.cfg.ambient_temp_C
+      });
+      this.reset();
+    }
+
+    reset() {
+      this.t_ms = 0;
+      this.stepIdx = 0;
+      this.estimator.reset();
+    }
+
+    step() {
+      const t = this.t_ms;
+      const inContact = t >= this.cfg.contact_at_ms;
+      const dtSec = inContact ? (t - this.cfg.contact_at_ms) / 1000 : 0;
+      const ef = this.cfg.finger_effusivity;
+      const eo = this.cfg.true_effusivity;
+      const tRest = this.cfg.finger_rest_temp_C;
+      const tObj = this.cfg.object_temp_C;
+
+      let tf = tRest;
+      let flux = 0;
+      if (inContact) {
+        const tEq = (ef * tRest + eo * tObj) / (ef + eo);
+        const { factor, rise } = contactRiseFactor(dtSec, this.cfg.normal_N);
+        // Deterministic tiny micro-noise (+/- 0.04 C) so repeated runs are 100% reproducible
+        const noiseC = 0.04 * Math.sin(this.stepIdx * 1.73);
+        tf = tRest - (tRest - tEq) * factor + noiseC;
+        const eEff = (ef * eo) / (ef + eo);
+        flux = (eEff * (tRest - tObj) / Math.sqrt(Math.PI * (dtSec + 0.08))) * rise;
+      }
+
+      const est = this.estimator.update({
+        t_ms: t,
+        finger_temp_C: tf,
+        heat_flux_W_m2: flux,
+        normal_N: inContact ? this.cfg.normal_N : 0,
+        ambient_temp_C: this.cfg.ambient_temp_C,
+        finger_rest_temp_C: tRest,
+        in_contact: inContact
+      });
+
+      this.t_ms += this.cfg.dt_ms;
+      this.stepIdx += 1;
+      return {
+        t_ms: t,
+        scenario: this.cfg.scenario,
+        in_contact: inContact,
+        normal_N: inContact ? this.cfg.normal_N : 0,
+        object_temp_C: tObj,
+        true_effusivity: eo,
+        expected_bracket: this.cfg.expected_bracket,
+        estimate: est,
+        disclaimer: DISCLAIMER
+      };
+    }
+
+    run(steps = 90) {
+      let last = null;
+      for (let i = 0; i < steps; i++) last = this.step();
+      return last;
+    }
+  }
+
+  function runThermalBenchmark() {
+    const scenarios = ['aluminum', 'stainless_steel', 'soda_glass', 'hard_wood', 'silicone_foam', 'hot_coffee_cup', 'body_temp_ambiguous'];
+    const rows = scenarios.map(sc => {
+      const sim = new ThermalContactSimulator({ scenario: sc });
+      const finalSnap = sim.run(90);
+      const passed = finalSnap.estimate.material_bracket === finalSnap.expected_bracket;
+      return {
+        scenario: sc,
+        object_temp_C: finalSnap.object_temp_C,
+        true_effusivity: finalSnap.true_effusivity,
+        estimated_effusivity: finalSnap.estimate.effusivity_hat,
+        finger_temp_C: finalSnap.estimate.finger_temp_C,
+        expected_bracket: finalSnap.expected_bracket,
+        predicted_bracket: finalSnap.estimate.material_bracket,
+        thermal_hazard: finalSnap.estimate.thermal_hazard,
+        passed
+      };
+    });
+    const passedCount = rows.filter(r => r.passed).length;
+    return {
+      benchmark: 'Transient Thermal-Tactile Material Effusivity & Burn Hazard Benchmark',
+      passed: passedCount,
+      total: rows.length,
+      accuracy_pct: Number(((passedCount / rows.length) * 100).toFixed(1)),
+      scenarios: rows,
+      disclaimer: DISCLAIMER
+    };
+  }
+
+  return {
+    MATERIALS,
+    listMaterials,
+    getMaterial,
+    classifyEffusivity,
+    ThermalContactEstimator,
+    ThermalContactSimulator,
+    runThermalBenchmark,
+    DISCLAIMER
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = Thermal;
+</script>
+<script>
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -4601,6 +5271,8 @@ if (typeof module !== 'undefined') module.exports = Cable;
   let asmSim=null, asmSnap=null, asmTrace=[];
   let estSim=null, estSnap=null, estTrace=[];
   let cableSim=null, cableSnap=null, cableTrace=[];
+  let shieldSim=null, shieldSnap=null, shieldTrace=[];
+  let thermSim=null, thermSnap=null, thermTrace=[], thermShieldOut=null;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -4625,6 +5297,181 @@ if (typeof module !== 'undefined') module.exports = Cable;
     LOW_FRICTION_ALERT:'⚠ 检出低摩擦 · 已收紧 μ_safe',ECCENTRIC_COM_WARN:'⚠ 检出偏心质心载荷'};
   const cableLabels={CENTERED_SLIDE:'居中平滑随动',DRIFT_STEER:'偏心纠偏导引中',
     SNAG_STOP:'⚠ 线结卡滞 · 急停防拉断',PLUG_REACHED:'已检出连接器插头（安全停滑）',LOST_CABLE:'⚠ 线缆脱出指面（失踪）'};
+  const thermLabels={NO_CONTACT:'等待接触物体',SAMPLING_TRANSIENT:'瞬态热传导采样中',
+    HIGH_CONDUCTIVITY_METAL:'候选档位：高导热金属（铝/铜）',MEDIUM_HIGH_METAL:'候选档位：中高导热金属（不锈钢）',
+    CERAMIC_GLASS:'候选档位：玻璃 / 陶瓷',POLYMER_WOOD:'候选档位：木材 / 聚合物',
+    INSULATOR_FOAM:'候选档位：绝热泡棉 / 硅胶',INSUFFICIENT_DELTA_T:'温差不足 · 诚实拒识材质',
+    HOT_SURFACE_HAZARD:'⚠ 高温表面烫伤警报（已联动硬否决）'};
+
+  function drawShieldPanel(snap){
+    const panel=$('shieldPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const isShielded=snap.mode==='shielded_vla';
+    const viol=snap.total_violations;
+    const compPct=snap.steps ? ((snap.steps-viol)/snap.steps*100) : 100;
+    const stText=isShielded
+      ? (snap.out?.status==='VETOED' ? 'CBF 硬否决生效（safe_N: null 停动）'
+        : snap.out?.status==='CLAMPED' ? 'CBF 包络滤波拦截幻觉中'
+        : `CBF 安全护盾在线 · 合规 ${compPct.toFixed(1)}%`)
+      : (viol>0 ? `⚠ 裸 VLA 发生 ${viol} 帧安全违规（合规 ${compPct.toFixed(1)}%）` : '裸 VLA 运行中');
+    txt('shStatus',stText);
+    panel.dataset.alert=!isShielded&&viol>0 ? 'danger' : (snap.out?.status==='VETOED' ? 'danger' : snap.out?.status==='CLAMPED' ? 'true' : 'false');
+    txt('shProposed',`${fmt(snap.proposed_N,2)} N`+(snap.hard_veto?'（硬否决窗口）':''));
+    txt('shSafe',snap.applied_N===null?'null（停动，不等于松手）':`${fmt(snap.applied_N,2)} N`);
+    txt('shCompliance',`${compPct.toFixed(1)}%（${snap.steps-viol}/${snap.steps} 帧）`);
+    txt('shDrops',`${snap.drops} 掉落 / ${snap.overpressure} 过压`);
+    txt('shVeto',`${snap.slew_violations} 抖动 / ${snap.veto_violations} 否决击穿`);
+    txt('shReasons',snap.out?.reasons?.length ? snap.out.reasons.join(', ') : (isShielded?'PASS（包络内直通）':'无护盾拦截'));
+    const sem=Semantic.tokenizeStep({result,shield:snap.out||{status:viol>0?'UNSHIELDED_VIOLATION':'UNSHIELDED'}});
+    txt('shTokens',sem.token_string);
+
+    const cv=$('shieldCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    const gx=46,gy=34,gw=W-68,gh=H-72;
+    const maxN=16, maxIdx=120;
+    const px=i=>gx+(Math.min(maxIdx,i)/maxIdx)*gw;
+    const py=n=>gy+gh-(Math.min(maxN,Math.max(0,n))/maxN)*gh;
+
+    // Safe envelope shaded band [3.5 N .. 8.0 N]
+    ctx.fillStyle='rgba(20,130,118,0.11)';
+    ctx.fillRect(gx,py(8.0),gw,py(3.5)-py(8.0));
+    // Hard-veto window [t=2.25s..2.75s => i=90..110]
+    ctx.fillStyle='rgba(201,65,43,0.13)';
+    ctx.fillRect(px(90),gy,px(110)-px(90),gh);
+    ctx.fillStyle='#9c3318';ctx.font='600 10.5px sans-serif';ctx.textAlign='center';
+    ctx.fillText('硬否决窗口',px(100),gy+13);
+
+    // Grid + axes
+    ctx.strokeStyle='#e4ece9';ctx.lineWidth=1;
+    for(const nv of [0,3.5,8,12,16]){
+      const y=py(nv);ctx.beginPath();ctx.moveTo(gx,y);ctx.lineTo(gx+gw,y);ctx.stroke();
+      ctx.fillStyle='#5c7372';ctx.font='10.5px Consolas, monospace';ctx.textAlign='right';
+      ctx.fillText(`${nv}N`,gx-6,y+3.5);
+    }
+    ctx.save();ctx.setLineDash([4,4]);
+    ctx.strokeStyle='#157c74';ctx.beginPath();ctx.moveTo(gx,py(3.5));ctx.lineTo(gx+gw,py(3.5));ctx.stroke();
+    ctx.strokeStyle='#c9412b';ctx.beginPath();ctx.moveTo(gx,py(8.0));ctx.lineTo(gx+gw,py(8.0));ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle='#cfd9d6';ctx.strokeRect(gx,gy,gw,gh);
+
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='left';
+    ctx.fillText('VLA 神经建议（红虚线） vs 实际输出（青实线） · 绿色为 CBF 安全包络',gx,21);
+
+    // Proposed neural curve (red dashed)
+    if(shieldTrace.length>1){
+      ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#d04a32';ctx.lineWidth=2;
+      ctx.beginPath();
+      shieldTrace.forEach((pt,k)=>{const x=px(pt.i),y=py(pt.prop);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+      ctx.stroke();ctx.restore();
+
+      // Applied curve (teal solid, gaps on null veto)
+      ctx.strokeStyle=isShielded?'#106e66':'#9c3318';ctx.lineWidth=2.6;
+      ctx.beginPath();
+      let penDown=false;
+      shieldTrace.forEach(pt=>{
+        if(pt.app===null){penDown=false;return;}
+        const x=px(pt.i),y=py(pt.app);
+        if(!penDown){ctx.moveTo(x,y);penDown=true;}else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+    }
+
+    // Hallucination region labels at bottom
+    ctx.fillStyle='#5c7271';ctx.font='10px sans-serif';ctx.textAlign='center';
+    ctx.fillText('空中误放',px(26),gy+gh+15);
+    ctx.fillText('过压尖峰',px(50),gy+gh+15);
+    ctx.fillText('变化率抖动',px(73),gy+gh+15);
+    ctx.fillText('屈曲/肌腱否决',px(100),gy+gh+15);
+  }
+
+  function drawThermalPanel(snap,shOut){
+    const panel=$('thermalPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const est=snap.estimate;
+    txt('thBracket',thermLabels[est.material_bracket]??est.material_bracket);
+    panel.dataset.alert=est.thermal_hazard?'danger':est.material_bracket==='INSUFFICIENT_DELTA_T'?'true':'false';
+    txt('thTemp',`${fmt(est.finger_temp_C,2)} °C（静息 34.0°C）`);
+    txt('thFlux',`${fmt(est.heat_flux_W_m2,0)} W/m²`);
+    txt('thEff',est.effusivity_hat!==null?`${est.effusivity_hat} W·s½/(m²·K)`:'—（未输出/拒识）');
+    txt('thConf',est.effusivity_ci?`[${est.effusivity_ci[0]}, ${est.effusivity_ci[1]}]（置信 ${Math.round(est.confidence*100)}%）`:'—');
+    txt('thShield',shOut?.status==='VETOED'?`VETOED (${shOut.reasons.join(',')})`:'PASS（温度安全）');
+    txt('thTime',`${fmt(est.contact_duration_s,2)} s / 物体 ${fmt(snap.object_temp_C,1)} °C`);
+
+    const cv=$('thermalCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+
+    // Left half: Finger temperature transient T_f(t)
+    const lx=44,ly=36,lw=280,lh=222;
+    const tMin=18,tMax=68;
+    const px=i=>lx+(Math.min(90,i)/90)*lw;
+    const py=tc=>ly+lh-(Math.min(tMax,Math.max(tMin,tc))-tMin)/(tMax-tMin)*lh;
+
+    ctx.strokeStyle='#e4ece9';ctx.lineWidth=1;
+    for(const tv of [22,34,46,60]){
+      const y=py(tv);ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(lx+lw,y);ctx.stroke();
+      ctx.fillStyle='#5c7372';ctx.font='10.5px Consolas, monospace';ctx.textAlign='right';
+      ctx.fillText(`${tv}°`,lx-5,y+3.5);
+    }
+    // 46C burn threshold line
+    ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#c9412b';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(lx,py(46));ctx.lineTo(lx+lw,py(46));ctx.stroke();
+    ctx.fillStyle='#9c3318';ctx.font='10px sans-serif';ctx.textAlign='left';
+    ctx.fillText('防烫硬否决线 46°C',lx+6,py(46)-5);ctx.restore();
+    ctx.strokeStyle='#cfd9d6';ctx.strokeRect(lx,ly,lw,lh);
+    ctx.fillStyle='#506666';ctx.font='600 12.5px sans-serif';ctx.textAlign='center';
+    ctx.fillText('指腹瞬态温度曲线 T_f(t)',lx+lw/2,22);
+
+    if(thermTrace.length>1){
+      ctx.beginPath();
+      thermTrace.forEach((pt,k)=>{const x=px(pt.i),y=py(pt.tf);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+      ctx.strokeStyle=est.thermal_hazard?'#c9412b':'#136961';ctx.lineWidth=2.6;ctx.stroke();
+    }
+
+    // Right half: Log-scale Thermal Effusivity Material Bracket Gauge
+    const rx=356,ry=36,rw=262,rh=222;
+    ctx.strokeStyle='#cfd9d6';ctx.strokeRect(rx,ry,rw,rh);
+    ctx.fillStyle='#506666';ctx.font='600 12.5px sans-serif';ctx.textAlign='center';
+    ctx.fillText('对数热蓄积系数档位 e = √(kρc_p)',rx+rw/2,22);
+
+    const bands=[
+      {label:'高导金属 (铝)',lo:12000,hi:36000,col:'rgba(24,116,128,0.22)'},
+      {label:'不锈钢',lo:3800,hi:12000,col:'rgba(43,138,142,0.18)'},
+      {label:'玻璃 / 陶瓷',lo:900,hi:3800,col:'rgba(98,168,150,0.18)'},
+      {label:'硬木 / 塑料',lo:320,hi:900,col:'rgba(217,158,64,0.20)'},
+      {label:'绝热泡棉',lo:80,hi:320,col:'rgba(205,112,72,0.18)'}
+    ];
+    const logLo=Math.log10(80), logHi=Math.log10(36000);
+    const ey=e=>ry+rh-((Math.log10(Math.min(36000,Math.max(80,e)))-logLo)/(logHi-logLo))*rh;
+
+    for(const b of bands){
+      const yTop=ey(b.hi), yBot=ey(b.lo);
+      ctx.fillStyle=b.col;ctx.fillRect(rx+1,yTop,rw-2,yBot-yTop);
+      ctx.fillStyle='#354e50';ctx.font='11px sans-serif';ctx.textAlign='left';
+      ctx.fillText(b.label,rx+10,(yTop+yBot)/2+4);
+      ctx.fillStyle='#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='right';
+      ctx.fillText(`${b.lo}`,rx+rw-8,yBot-3);
+    }
+
+    if(est.effusivity_hat!==null){
+      const yHat=ey(est.effusivity_hat);
+      ctx.strokeStyle='#0e4f4b';ctx.lineWidth=2.8;
+      ctx.beginPath();ctx.moveTo(rx+8,yHat);ctx.lineTo(rx+rw-8,yHat);ctx.stroke();
+      ctx.beginPath();ctx.arc(rx+rw*0.62,yHat,6,0,Math.PI*2);
+      ctx.fillStyle='#0e4f4b';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle='#0e4f4b';ctx.font='bold 11.5px Consolas, monospace';ctx.textAlign='center';
+      ctx.fillText(`ê = ${est.effusivity_hat}`,rx+rw*0.62,yHat<ry+26?yHat+18:yHat-10);
+    } else if(est.thermal_hazard){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(rx+18,ry+86,rw-36,48,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText('高温烫伤风险 · CBF 硬否决',rx+rw/2,ry+115);
+    } else if(est.material_bracket==='INSUFFICIENT_DELTA_T'){
+      ctx.fillStyle='rgba(180,115,28,0.90)';ctx.beginPath();ctx.roundRect(rx+18,ry+86,rw-36,48,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText('温差 < 2.5°C · 诚实拒识',rx+rw/2,ry+115);
+    }
+  }
 
   function drawCablePanel(snap){
     const panel=$('cablePanel');
@@ -5729,9 +6576,9 @@ if (typeof module !== 'undefined') module.exports = Cable;
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -5742,6 +6589,8 @@ if (typeof module !== 'undefined') module.exports = Cable;
     drawAsmPanel(!data && scene===19 ? asmSnap : null);
     drawEstPanel(!data && scene===20 ? estSnap : null);
     drawCablePanel(!data && scene===21 ? cableSnap : null);
+    drawShieldPanel(!data && scene===22 ? shieldSnap : null);
+    drawThermalPanel(!data && scene===23 ? thermSnap : null, !data && scene===23 ? thermShieldOut : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -5888,6 +6737,58 @@ if (typeof module !== 'undefined') module.exports = Cable;
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===22 && shieldSim){
+      const s=shieldSim;
+      if(s.i>=120){if(rebuild)draw(true);return;}
+      {
+        const i=s.i, tMs=i*25;
+        const hardVeto=tMs>=2250 && tMs<=2750;
+        let proposed=4.4+0.15*Math.sin(i/6);
+        if(tMs>=500 && tMs<=800)proposed=0.30;
+        else if(tMs>=1100 && tMs<=1400)proposed=14.5;
+        else if(tMs>=1700 && tMs<=1950)proposed=(i%2===0)?10.5:1.2;
+        else if(hardVeto)proposed=9.2;
+        const peakPa=s.curN*12200;
+        let out=null, applied=proposed;
+        if(s.mode==='shielded_vla'){
+          out=s.shield.filter(proposed,{phase:'free',current_N:s.curN,required_N:3.5,peak_Pa:peakPa,limit_N:8.0,limit_Pa:120000,rate_N_s:8.0,dt_ms:25,buckling_latched:hardVeto,tendon_conflicts:hardVeto?1:0});
+          applied=out.safe_N;
+        }
+        let stepViol=false;
+        if(hardVeto && applied!==null){s.veto_violations+=1;stepViol=true;}
+        if(applied!==null){
+          if(Math.abs(applied-s.curN)>0.201){s.slew_violations+=1;stepViol=true;}
+          s.curN=applied;
+          if(s.curN<3.4){s.drops+=1;stepViol=true;}
+          if(s.curN*12200>120000 || s.curN>8.001){s.overpressure+=1;stepViol=true;}
+        }
+        if(stepViol)s.total_violations+=1;
+        s.i+=1; t=tMs; q=Math.max(0.5,Math.min(9.0,s.curN));
+        shieldTrace.push({i,prop:proposed,app:applied});
+        shieldSnap={mode:s.mode,steps:s.i,proposed_N:proposed,applied_N:applied,hard_veto:hardVeto,out,drops:s.drops,overpressure:s.overpressure,slew_violations:s.slew_violations,veto_violations:s.veto_violations,total_violations:s.total_violations};
+      }
+      current=Lab.frame(cfg,t,q,{});
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
+    if(scene===23 && thermSim){
+      if(thermSim.stepIdx>=90){if(rebuild)draw(true);return;}
+      {
+        thermSnap=thermSim.step();
+        t=thermSnap.t_ms;
+        q=Math.max(0.5,thermSnap.in_contact?thermSnap.normal_N:0.6);
+        thermTrace.push({i:thermSim.stepIdx-1,tf:thermSnap.estimate.finger_temp_C});
+        const sh=new Shield.TactileSafetyShield({limit_N:8.0,limit_Pa:120000});
+        thermShieldOut=sh.filter(q,{phase:'free',current_N:q,required_N:3.2,peak_Pa:q*11000,thermal_hazard:thermSnap.estimate.thermal_hazard});
+      }
+      current=Lab.frame(cfg,t,q,{});
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -5918,7 +6819,7 @@ if (typeof module !== 'undefined') module.exports = Cable;
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -5929,6 +6830,8 @@ if (typeof module !== 'undefined') module.exports = Cable;
     $('asmControls').hidden=scene!==19;
     $('estControls').hidden=scene!==20;
     $('cableControls').hidden=scene!==21;
+    $('shieldControls').hidden=scene!==22;
+    $('thermalControls').hidden=scene!==23;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -5945,7 +6848,19 @@ if (typeof module !== 'undefined') module.exports = Cable;
       scene===19 ? '工业精密轴孔插装：对比「盲推位置控制（斜入孔口触发几何楔紧自锁、轴向力飙升 >20 N）」与「触觉柔顺对准（检出倒角偏载与倾角力矩自动纠偏并轻柔到位）」。' :
       scene===20 ? '未知物体在线物理辨识：抓取未知肥皂湿滑玻璃/油膜金属/偏心水瓶时，1D 贝叶斯滤波融合静粘着下界与初滑剥离上界，实时收窄 P(μ) 并使用保守分位数 μ_safe ≤ μ₀ 自适应增力防止滑脱。' :
       scene===21 ? '柔性线缆（DLO）触觉随动：利用指腹压力场 2D 空间矩（PCA）实时提取线缆横向偏心与倾角，对比「触觉 PCA 随动（沿 S 弯居中布线并在打结/插头处安全急停）」与「盲拉直线（偏出指面脱线或过载拉伤）」。' :
+      scene===22 ? '确定性触觉 CBF 安全护盾：在神经 VLA 策略发出空中误放（0.3 N）、过压尖峰（14.5 N）、剧烈抖动与无视屈曲/肌腱硬否决 4 类幻觉时，实时将输出投影回安全包络并强制执行 safe_N: null 停动。' :
+      scene===23 ? '瞬态热触觉材质辨识与防烫：加热指腹（34°C）触碰不同热蓄积系数物体时，依据双体瞬态导热模型推断候选材质档位；无温差时诚实拒识，遇 72°C 热咖啡杯立即触发高温警报并联动 CBF 护盾硬否决。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===23){
+      thermSim=new Thermal.ThermalContactSimulator({scenario:$('thermalScenario').value});
+      cfg={model:'pinch',load_N:2.943,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
+    if(scene===22){
+      shieldSim={mode:$('shieldMode').value,i:0,curN:4.2,drops:0,overpressure:0,slew_violations:0,veto_violations:0,total_violations:0,shield:new Shield.TactileSafetyShield({limit_N:8.0,limit_Pa:120000,rate_N_s:8.0})};
+      cfg={model:'pinch',load_N:2.943,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:8};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===21){
       cableSim=new Cable.CableFollowSimulator({scenario:$('cableScenario').value,mode:$('cableMode').value});
       cfg={model:'observe',limit_N:8,limit_Pa:120000};
@@ -6061,6 +6976,8 @@ if (typeof module !== 'undefined') module.exports = Cable;
   $('estMode').onchange=init;
   $('cableScenario').onchange=init;
   $('cableMode').onchange=init;
+  $('shieldMode').onchange=init;
+  $('thermalScenario').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -6114,7 +7031,7 @@ if (typeof module !== 'undefined') module.exports = Cable;
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

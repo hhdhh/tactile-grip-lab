@@ -8,8 +8,8 @@
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (22)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (5)</button></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体在线辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button></nav>
+<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (24)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (7)</button></div>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体在线辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button><button data-scene="22" data-grp="frontier">VLA 安全护盾</button><button data-scene="23" data-grp="frontier">热触觉材质与防烫</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -116,6 +116,23 @@
 <option value="blind_straight_pull">无触觉盲拉直线（偏出指面脱线 / 卡结拉断）</option>
 </select></label>
 </div>
+<div id="shieldControls" hidden>
+<label>VLA / RL 安全护盾模式 <select id="shieldMode">
+<option value="shielded_vla" selected>启用 CBF 触觉安全护盾（包络投影 · 100% 合规）</option>
+<option value="unshielded_vla">裸 VLA 幻觉策略（无护盾 · 空中误放/过压/否决击穿）</option>
+</select></label>
+</div>
+<div id="thermalControls" hidden>
+<label>热触觉接触对象 <select id="thermalScenario">
+<option value="aluminum" selected>金属铝块（22°C · 极高蓄热 e≈24000）</option>
+<option value="stainless_steel">不锈钢件（22°C · 中高蓄热 e≈7600）</option>
+<option value="soda_glass">钠钙玻璃杯（22°C · 中等蓄热 e≈1500）</option>
+<option value="hard_wood">硬木/聚合物（22°C · 较低蓄热 e≈520）</option>
+<option value="silicone_foam">硅胶泡棉（22°C · 绝热体 e≈180）</option>
+<option value="hot_coffee_cup">热咖啡杯（72°C · 触发防烫硬否决）</option>
+<option value="body_temp_ambiguous">同温物体（33.4°C · 无温差诚实拒识）</option>
+</select></label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -200,6 +217,22 @@
 <div class="cable-meta">
 <dl><div><dt>滑移进度 / 目标</dt><dd id="cbProgress">—</dd></div><div><dt>指面横向偏心</dt><dd id="cbOffset">—</dd></div><div><dt>PCA 线缆倾角</dt><dd id="cbAngle">—</dd></div><div><dt>接触脊宽 / 线性度</dt><dd id="cbWidth">—</dd></div><div><dt>实时拉拽张力 / 峰值</dt><dd id="cbTension">—</dd></div><div><dt>只读随动导引提示</dt><dd id="cbHint">—</dd></div></dl>
 <p class="note">基于指腹压力矩阵 2D 空间矩（PCA）实时提取柔性线缆偏心与朝向，遇打结张力超限或连接器宽脊立即 fail-closed 停滑；仅输出只读导引提示，不直接驱动机械臂。</p>
+</div></div></div>
+<div class="shield-panel" id="shieldPanel" hidden>
+<div class="row"><h3>确定性触觉 CBF 安全护盾（对抗性 VLA 幻觉包络滤波）</h3><span class="pill" id="shStatus">—</span></div>
+<div class="shield-grid">
+<canvas id="shieldCanvas" width="640" height="300" aria-label="VLA 神经建议力与 CBF 安全护盾包络滤波曲线画布"></canvas>
+<div class="shield-meta">
+<dl><div><dt>神经策略建议力</dt><dd id="shProposed">—</dd></div><div><dt>护盾输出 safe_N</dt><dd id="shSafe">—</dd></div><div><dt>实时安全合规率</dt><dd id="shCompliance">—</dd></div><div><dt>掉落 / 过压违规</dt><dd id="shDrops">—</dd></div><div><dt>变化率 / 硬否决违规</dt><dd id="shVeto">—</dd></div><div><dt>最新拦截原因</dt><dd id="shReasons">—</dd></div></dl>
+<div class="token-box"><span class="token-label">VLA 护盾语义词元</span><code id="shTokens">—</code></div>
+</div></div></div>
+<div class="thermal-panel" id="thermalPanel" hidden>
+<div class="row"><h3>瞬态热触觉材质蓄热系数辨识 × 高温防烫硬否决</h3><span class="pill" id="thBracket">—</span></div>
+<div class="thermal-grid">
+<canvas id="thermalCanvas" width="640" height="300" aria-label="指腹接触温降曲线与对数热蓄积系数频谱画布"></canvas>
+<div class="thermal-meta">
+<dl><div><dt>指腹实测温度 T_f</dt><dd id="thTemp">—</dd></div><div><dt>瞬态热流密度 q(t)</dt><dd id="thFlux">—</dd></div><div><dt>估计蓄热系数 ê</dt><dd id="thEff">—</dd></div><div><dt>95% 候选区间</dt><dd id="thConf">—</dd></div><div><dt>CBF 护盾防烫联动</dt><dd id="thShield">—</dd></div><div><dt>接触时长 / 物体温度</dt><dd id="thTime">—</dd></div></dl>
+<p class="note" id="thNote">基于半无限双体接触热传导模型（e = √(kρc_p)）输出候选热蓄积档位；温差不足时诚实拒识，检出高温立即联动 CBF 护盾硬否决（非材料成分或防烫安全认证）。</p>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>

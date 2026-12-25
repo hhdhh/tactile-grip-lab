@@ -91,6 +91,11 @@ TOOLS = [
         'description': 'Run the deterministic CBF Tactile Safety Shield adversarial VLA hallucination benchmark (unshielded vs shielded) and return JSON compliance metrics.',
         'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
     },
+    {
+        'name': 'tactile_thermal_eval',
+        'description': 'Run the 7-scenario transient thermal-tactile material effusivity & hot-surface burn hazard benchmark and return JSON results.',
+        'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
+    },
 ]
 
 
@@ -157,6 +162,8 @@ def call_tool(name, arguments):
         return proc.stdout.strip()
     if name == 'tactile_shield_audit':
         return _run_node(['tools/shield-bench.js', '--json'])
+    if name == 'tactile_thermal_eval':
+        return _run_node(['tools/thermal-bench.js', '--json'])
     raise ValueError(f'unknown tool: {name}')
 
 

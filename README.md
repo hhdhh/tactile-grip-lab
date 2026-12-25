@@ -26,7 +26,7 @@ node tools/live.js --scenario tour
 
 打开 `http://127.0.0.1:8765/`。页面会显示实时压力热图、逐触面特征、建议租约和风险事件。合成源只用于软件验证，按 `Ctrl-C` 停止服务。也可以使用 `pour`、`pressure`、`drift`、`fault`、`dexterous`（五指灵巧手）或 `inspire`（因时 RH56 风格 7 触区灵巧手）场景。
 
-要接入自己的 JSONL 管道，可执行 `node tools/live.js --stdin`，再把带有协议头和触觉帧的 JSON Lines 写入标准输入。文件回放使用 `node tools/live.js --file examples/mixed.jsonl`。服务同时提供 `/offline`（离线 22 预设实验台）、`/showcase`（零脚本 SVG 全景架构展示页）与 `/semantic.json`（仅在 `LIVE` 期间返回接地 VLA 语义词元的只读 `GET` 接口，断流或过期即返回 `404`）。
+要接入自己的 JSONL 管道，可执行 `node tools/live.js --stdin`，再把带有协议头和触觉帧的 JSON Lines 写入标准输入。文件回放使用 `node tools/live.js --file examples/mixed.jsonl`。服务同时提供 `/offline`（离线 24 预设实验台）、`/showcase`（零脚本 SVG 全景架构展示页）与 `/semantic.json`（仅在 `LIVE` 期间返回接地 VLA 语义词元的只读 `GET` 接口，断流或过期即返回 `404`）。
 
 浏览器只在收到新鲜的单调时钟帧、服务状态为 `LIVE` 且模型输出 `HOLD`、`TRIM` 或 `RAISE` 时显示建议。心跳不能续租，超过 100 ms 没有新采样会进入 `STALE`，服务断开会进入 `DISCONNECTED`，建议变为 `—`，最后一帧只作为历史数据保留。漂移风险会锁存，需结束本次会话后重新核验。
 
@@ -102,6 +102,7 @@ node tools/tactile.js audit
 node tools/tactile.js release-check
 node tools/tactile.js arena
 node tools/tactile.js shield
+node tools/tactile.js thermal
 node tools/tactile.js diff --input examples/pinch.json --mu-a 0.65 --mu-b 0.28
 node tools/tactile.js stress
 node tools/tactile.js showcase --out /tmp/tactile-showcase.html --force
@@ -120,7 +121,7 @@ node tools/package.js --out ../tactile-grip-lab-dev.zip
 
 如果使用 Python，可运行 `python3 examples/emit.py | node tools/stream.js`，把示例中的 `samples()` 换成自己的已标定数据源。流接口逐行处理，不打开串口或网络端口。
 
-`node tools/package.js --check` 校验 139 个打包清单文件，`node tools/package.js --out <新路径.zip>` 创建不含 `.git` 的本地 ZIP（切勿覆盖已发布版本的旧包）。打包脚本只负责本地归档，不会发布任何内容。
+`node tools/package.js --check` 校验 142 个打包清单文件，`node tools/package.js --out <新路径.zip>` 创建不含 `.git` 的本地 ZIP（切勿覆盖已发布版本的旧包）。打包脚本只负责本地归档，不会发布任何内容。
 
 回放逐帧输出 JSON Lines。`pinch.json` 样本依次为 `RAISE → RAISE → HOLD → BLOCK`。图像命令导出第 0 帧左指的 **16 位灰度 PNG**，每个码值代表 10 Pa，不是网页截图；为保护已有文件，输出路径必须不存在。
 
