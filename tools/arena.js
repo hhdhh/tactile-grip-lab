@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Multi-Domain Closed-Loop Tactile Policy Arena.
-// Evaluates built-in and custom policies across 7 coupled physical/structural/assembly tasks:
+// Evaluates built-in and custom policies across 8 coupled physical/structural/DLO tasks:
 //   1. Wet Friction Drop       2. Pouring & Liquid Slosh     3. Paper-Cup Buckling Guard
 //   4. Controlled Gravity Pivot 5. Bimanual Handover Abort   6. Precision Peg-in-Hole Assembly
-//   7. Unknown Soapy-Glass Online Bayesian mu Identification
+//   7. Unknown Soapy-Glass Online Bayesian mu Identification  8. DLO Cable Routing & Snag Guard
 // DISCLAIMER: Software simulation leaderboard only — not hardware validation.
 'use strict';
 const path = require('node:path');
@@ -13,6 +13,7 @@ const Manipulation = require('../src/manipulation');
 const Bimanual = require('../src/bimanual');
 const Assembly = require('../src/assembly');
 const Estimator = require('../src/estimator');
+const Cable = require('../src/cable');
 
 const DISCLAIMER = 'simulation_arena_leaderboard_not_hardware_certified';
 
@@ -25,7 +26,8 @@ const BUILTIN_POLICIES = [
     pivotMode: 'locked_high',
     useBimanualAbort: false,
     assemblyMode: 'blind_position_push',
-    estimatorMode: 'static_nominal'
+    estimatorMode: 'static_nominal',
+    cableMode: 'blind_straight_pull'
   },
   {
     id: 'static_advisor',
@@ -35,7 +37,8 @@ const BUILTIN_POLICIES = [
     pivotMode: 'locked_high',
     useBimanualAbort: true,
     assemblyMode: 'blind_position_push',
-    estimatorMode: 'static_nominal'
+    estimatorMode: 'static_nominal',
+    cableMode: 'blind_straight_pull'
   },
   {
     id: 'advisor_plus_incipient',
@@ -45,7 +48,8 @@ const BUILTIN_POLICIES = [
     pivotMode: 'corridor_auto',
     useBimanualAbort: true,
     assemblyMode: 'blind_position_push',
-    estimatorMode: 'static_nominal'
+    estimatorMode: 'static_nominal',
+    cableMode: 'blind_straight_pull'
   },
   {
     id: 'full_stack_adaptive',
@@ -55,7 +59,8 @@ const BUILTIN_POLICIES = [
     pivotMode: 'corridor_auto',
     useBimanualAbort: true,
     assemblyMode: 'tactile_compliant_search',
-    estimatorMode: 'bayesian_adaptive'
+    estimatorMode: 'bayesian_adaptive',
+    cableMode: 'tactile_pd_follow'
   }
 ];
 
@@ -109,6 +114,10 @@ function evalPolicy(pol) {
   const eRes = eSim.run(80);
   const estPass = !eRes.dropped && eRes.max_slip_mm < 3.0;
 
+  const cSim = new Cable.CableFollowSimulator({ scenario: 's_curve_routing', mode: pol.cableMode || 'blind_straight_pull' });
+  const cRes = cSim.run(145);
+  const cablePass = cRes.completed && !cRes.lost && cRes.max_abs_offset_mm < 4.5;
+
   const tasks = {
     wet_friction_drop: { pass: !wet.dropped, max_slip_mm: wet.max_slip_mm, lead_time_ms: wet.lead_time_ms },
     pouring_slosh: { pass: !pour.dropped, max_slip_mm: pour.max_slip_mm },
@@ -116,7 +125,8 @@ function evalPolicy(pol) {
     gravity_pivot_20deg: { pass: pivotPass, final_deg: pLast.theta_deg, state: pLast.state, slide_mm: pLast.slide_mm },
     bimanual_slip_abort: { pass: bimanPass, phase: pol.useBimanualAbort ? bLast.phase : 'UNSAFE_OPEN_RELEASE' },
     peg_in_hole_assembly: { pass: asmPass, seated: aRes.seated, wedged: aRes.wedged, max_axial_N: aRes.max_axial_N },
-    unknown_soapy_mu_id: { pass: estPass, dropped: eRes.dropped, max_slip_mm: eRes.max_slip_mm, final_mu_safe: eRes.final_mu_safe }
+    unknown_soapy_mu_id: { pass: estPass, dropped: eRes.dropped, max_slip_mm: eRes.max_slip_mm, final_mu_safe: eRes.final_mu_safe },
+    cable_routing_snag: { pass: cablePass, completed: cRes.completed, lost: cRes.lost, max_abs_offset_mm: cRes.max_abs_offset_mm }
   };
 
   const passed = Object.values(tasks).filter(t => t.pass).length;
@@ -138,7 +148,8 @@ function runArena(extraPolicies = []) {
       'gravity_pivot_20deg',
       'bimanual_slip_abort',
       'peg_in_hole_assembly',
-      'unknown_soapy_mu_id'
+      'unknown_soapy_mu_id',
+      'cable_routing_snag'
     ],
     leaderboard: results,
     disclaimer: DISCLAIMER
@@ -147,15 +158,15 @@ function runArena(extraPolicies = []) {
 
 function formatMarkdown(res) {
   const lines = [
-    '# Tactile Policy Arena · 7 任务多域闭环评测排行榜（研究仿真）',
+    '# Tactile Policy Arena · 8 任务多域闭环评测排行榜（研究仿真）',
     '',
-    '| Policy | Score | Wet Drop | Pour+Slosh | Cup Buckle | Gravity Pivot | Handover | Peg-in-Hole | Soapy μ-ID |',
-    '|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|'
+    '| Policy | Score | Wet Drop | Pour+Slosh | Cup Buckle | Gravity Pivot | Handover | Peg-in-Hole | Soapy μ-ID | Cable DLO |',
+    '|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|'
   ];
   const mark = ok => ok ? 'PASS' : 'FAIL';
   for (const r of res.leaderboard) {
     const t = r.tasks;
-    lines.push(`| ${r.label} (\`${r.id}\`) | **${r.score}/100** | ${mark(t.wet_friction_drop.pass)} | ${mark(t.pouring_slosh.pass)} | ${mark(t.paper_cup_buckling.pass)} | ${mark(t.gravity_pivot_20deg.pass)} | ${mark(t.bimanual_slip_abort.pass)} | ${mark(t.peg_in_hole_assembly.pass)} | ${mark(t.unknown_soapy_mu_id.pass)} |`);
+    lines.push(`| ${r.label} (\`${r.id}\`) | **${r.score}/100** | ${mark(t.wet_friction_drop.pass)} | ${mark(t.pouring_slosh.pass)} | ${mark(t.paper_cup_buckling.pass)} | ${mark(t.gravity_pivot_20deg.pass)} | ${mark(t.bimanual_slip_abort.pass)} | ${mark(t.peg_in_hole_assembly.pass)} | ${mark(t.unknown_soapy_mu_id.pass)} | ${mark(t.cable_routing_snag.pass)} |`);
   }
   lines.push('', `> ${res.disclaimer}`);
   return lines.join('\n');
@@ -175,7 +186,8 @@ if (require.main === module) {
       pivotMode: mod.pivotMode || 'corridor_auto',
       useBimanualAbort: Boolean(mod.useBimanualAbort),
       assemblyMode: mod.assemblyMode || 'blind_position_push',
-      estimatorMode: mod.estimatorMode || 'static_nominal'
+      estimatorMode: mod.estimatorMode || 'static_nominal',
+      cableMode: mod.cableMode || 'blind_straight_pull'
     });
   }
   const report = runArena(extra);

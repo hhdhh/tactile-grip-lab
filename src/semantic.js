@@ -12,6 +12,11 @@ const Semantic = (() => {
     const risk = input.risk ?? null;
     const bimanual = input.bimanual ?? null;
     const texture = input.texture ?? null;
+    const health = input.health ?? null;
+    const visuotactile = input.visuotactile ?? null;
+    const assembly = input.assembly ?? null;
+    const estimator = input.estimator ?? null;
+    const cable = input.cable ?? null;
 
     const tokens = [];
     const state = result?.state ?? 'UNKNOWN';
@@ -52,6 +57,21 @@ const Semantic = (() => {
     if (texture?.ready) {
       tokens.push(`<TEX:${texture.signature}_${fmt(texture.dominant_freq_Hz, 1)}Hz>`);
     }
+    if (health?.status) {
+      tokens.push(`<HEALTH:${health.status}_${Math.round(health.health_score ?? 0)}>`);
+    }
+    if (visuotactile?.status) {
+      tokens.push(`<VT:${visuotactile.status}_W${Math.round((visuotactile.tactile_weight ?? 0) * 100)}>`);
+    }
+    if (assembly?.phase) {
+      tokens.push(`<ASM:${assembly.phase}_J${fmt(assembly.jam_ratio, 2)}>`);
+    }
+    if (estimator?.status) {
+      tokens.push(`<EST_MU:${fmt(estimator.mu_safe, 2)}_${estimator.status}>`);
+    }
+    if (cable?.state) {
+      tokens.push(`<CABLE:${cable.state}_T${fmt(cable.tension_N, 1)}N>`);
+    }
 
     const zhParts = [
       `状态=${state}${risk?.level ? `（融合风险 ${risk.level}）` : ''}`,
@@ -61,7 +81,12 @@ const Semantic = (() => {
       comp && comp.material_class !== 'INSUFFICIENT_DATA' ? `柔顺辨识 ${comp.material_class}` : null,
       h?.tendon_conflicts?.length ? `欠驱动肌腱冲突 ${h.tendon_conflicts.length} 处` : null,
       bimanual?.phase ? `双手交接 ${bimanual.phase}（交出方可放手=${bimanual.donor_may_release ? '是' : '否'}）` : null,
-      texture?.ready ? `微振频谱 ${texture.signature}（主频 ${fmt(texture.dominant_freq_Hz, 1)} Hz）` : null
+      texture?.ready ? `微振频谱 ${texture.signature}（主频 ${fmt(texture.dominant_freq_Hz, 1)} Hz）` : null,
+      health?.status ? `阵列健康 ${health.status}（${Math.round(health.health_score ?? 0)} 分）` : null,
+      visuotactile?.status ? `视触融合 ${visuotactile.status}（触觉权重 ${Math.round((visuotactile.tactile_weight ?? 0) * 100)}%）` : null,
+      assembly?.phase ? `轴孔插装 ${assembly.phase}（卡滞比 J=${fmt(assembly.jam_ratio, 2)}）` : null,
+      estimator?.status ? `在线辨识 μ_safe=${fmt(estimator.mu_safe, 2)}（${estimator.status}）` : null,
+      cable?.state ? `线缆随动 ${cable.state}（张力 ${fmt(cable.tension_N, 1)} N）` : null
     ].filter(Boolean);
 
     const enParts = [
@@ -72,7 +97,12 @@ const Semantic = (() => {
       comp && comp.material_class !== 'INSUFFICIENT_DATA' ? `compliance=${comp.material_class}` : null,
       h?.tendon_conflicts?.length ? `tendon_conflicts=${h.tendon_conflicts.length}` : null,
       bimanual?.phase ? `handover=${bimanual.phase}(donor_may_release=${bimanual.donor_may_release})` : null,
-      texture?.ready ? `texture=${texture.signature}(${fmt(texture.dominant_freq_Hz, 1)}Hz)` : null
+      texture?.ready ? `texture=${texture.signature}(${fmt(texture.dominant_freq_Hz, 1)}Hz)` : null,
+      health?.status ? `health=${health.status}(${Math.round(health.health_score ?? 0)})` : null,
+      visuotactile?.status ? `visuotactile=${visuotactile.status}(tactile_w=${Math.round((visuotactile.tactile_weight ?? 0) * 100)}%)` : null,
+      assembly?.phase ? `assembly=${assembly.phase}(J=${fmt(assembly.jam_ratio, 2)})` : null,
+      estimator?.status ? `estimator_mu_safe=${fmt(estimator.mu_safe, 2)}(${estimator.status})` : null,
+      cable?.state ? `cable=${cable.state}(T=${fmt(cable.tension_N, 1)}N)` : null
     ].filter(Boolean);
 
     return {

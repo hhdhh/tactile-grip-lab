@@ -15,17 +15,19 @@ test('read-only MCP JSON-RPC 2.0 server handles initialize, tools/list, tools/ca
     { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'tactile_framework_info', arguments: {} } },
     { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'tactile_doctor', arguments: { recording_path: 'examples/dexterous.json' } } },
     { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'tactile_annotate_recording', arguments: { recording_path: 'examples/pinch.json' } } },
-    { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'tactile_doctor', arguments: { recording_path: 'README.md' } } },
-    { jsonrpc: '2.0', id: 7, method: 'unknown/method', params: {} }
+    { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'tactile_replay_diff', arguments: { recording_path: 'examples/pinch.json', mu_a: 0.65, mu_b: 0.28 } } },
+    { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'tactile_policy_arena', arguments: {} } },
+    { jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'tactile_doctor', arguments: { recording_path: 'README.md' } } },
+    { jsonrpc: '2.0', id: 9, method: 'unknown/method', params: {} }
   ];
   const input = requests.map(r => JSON.stringify(r)).join('\n') + '\n';
   const res = spawnSync('python3', [server], { cwd: root, input, encoding: 'utf8' });
   assert.equal(res.status, 0, res.stderr);
   const lines = res.stdout.trim().split('\n').map(l => JSON.parse(l));
-  assert.equal(lines.length, 7, 'notification must produce no response');
+  assert.equal(lines.length, 9, 'notification must produce no response');
 
   assert.equal(lines[0].result.serverInfo.name, 'tactile-grip-lab-readonly');
-  assert.equal(lines[1].result.tools.length, 4);
+  assert.equal(lines[1].result.tools.length, 7);
 
   const info = JSON.parse(lines[2].result.content[0].text);
   assert.equal(lines[2].result.isError, false);
@@ -39,6 +41,15 @@ test('read-only MCP JSON-RPC 2.0 server handles initialize, tools/list, tools/ca
   assert.equal(lines[4].result.isError, false);
   assert.equal(ann.summary.frames, 4);
 
-  assert.equal(lines[5].result.isError, true, 'must reject non-recording file extension');
-  assert.equal(lines[6].error.code, -32601);
+  const diff = JSON.parse(lines[5].result.content[0].text);
+  assert.equal(lines[5].result.isError, false);
+  assert.ok(diff.divergent_frames > 0);
+
+  const arena = JSON.parse(lines[6].result.content[0].text);
+  assert.equal(lines[6].result.isError, false);
+  assert.equal(arena.challenges.length, 8);
+  assert.equal(arena.leaderboard[0].score, 100);
+
+  assert.equal(lines[7].result.isError, true, 'must reject non-recording file extension');
+  assert.equal(lines[8].error.code, -32601);
 });

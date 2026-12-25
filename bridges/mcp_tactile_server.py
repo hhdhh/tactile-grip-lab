@@ -45,6 +45,36 @@ TOOLS = [
         'description': 'Verify Tactile Grip Lab zero-dependency, loopback GET-only, CSP, and core engine health invariants.',
         'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
     },
+    {
+        'name': 'tactile_policy_arena',
+        'description': 'Run the 8-challenge closed-loop Tactile Policy Arena simulation benchmark and return JSON scores.',
+        'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
+    },
+    {
+        'name': 'tactile_replay_diff',
+        'description': 'Compare two Advisor friction/safety-factor configurations frame-by-frame on a local recording.',
+        'inputSchema': {
+            'type': 'object',
+            'properties': {
+                'recording_path': {'type': 'string', 'description': 'Path to a .json or .jsonl recording'},
+                'mu_a': {'type': 'number', 'description': 'Baseline friction coefficient mu for config A'},
+                'mu_b': {'type': 'number', 'description': 'Comparison friction coefficient mu for config B'},
+            },
+            'required': ['recording_path', 'mu_a', 'mu_b'],
+            'additionalProperties': False,
+        },
+    },
+    {
+        'name': 'tactile_stress_profile',
+        'description': 'Run nanosecond throughput and p50/p95/p99 real-time latency stress benchmarks.',
+        'inputSchema': {
+            'type': 'object',
+            'properties': {
+                'frames': {'type': 'integer', 'minimum': 20, 'maximum': 2000, 'description': 'Frames per workload (default 100)'},
+            },
+            'additionalProperties': False,
+        },
+    },
 ]
 
 
@@ -86,6 +116,16 @@ def call_tool(name, arguments):
         return _run_node(['tools/annotate.js', rec])
     if name == 'tactile_audit_repo':
         return _run_node(['tools/audit.js', '--json'])
+    if name == 'tactile_policy_arena':
+        return _run_node(['tools/arena.js', '--json'])
+    if name == 'tactile_replay_diff':
+        rec = _resolve_recording(args.get('recording_path'))
+        mu_a = float(args['mu_a'])
+        mu_b = float(args['mu_b'])
+        return _run_node(['tools/replay-diff.js', '--input', rec, '--mu-a', str(mu_a), '--mu-b', str(mu_b), '--json'])
+    if name == 'tactile_stress_profile':
+        frames = max(20, min(2000, int(args.get('frames', 100))))
+        return _run_node(['tools/stress.js', '--frames', str(frames), '--json'])
     raise ValueError(f'unknown tool: {name}')
 
 

@@ -18,12 +18,26 @@ test('Semantic.tokenizeStep produces grounded VLA tokens and bilingual summaries
   for (let i = 0; i < 70; i++) bSnap = biman.step();
   const tex = Texture.analyzeWindow(Texture.synthesizeSignal('ribbed', 32, 40), 40);
 
-  const out = Semantic.tokenizeStep({ ...run.steps[3], bimanual: bSnap, texture: tex });
+  const out = Semantic.tokenizeStep({
+    ...run.steps[3],
+    bimanual: bSnap,
+    texture: tex,
+    health: { status: 'HEALTHY', health_score: 98 },
+    visuotactile: { status: 'TACTILE_DOMINANT_OCCLUDED', tactile_weight: 0.99 },
+    assembly: { phase: 'SEATED', jam_ratio: 0.24 },
+    estimator: { status: 'LOW_FRICTION_ALERT', mu_safe: 0.18 },
+    cable: { state: 'SNAG_STOP', tension_N: 4.8 }
+  });
   assert.ok(out.tokens.includes('<STATE:BLOCK>'));
   assert.ok(out.tokens.includes('<RISK:HALT_ADVICE>'));
   assert.ok(out.tokens.includes('<HANDOVER:HANDOVER_ABORT_HOLD>'));
   assert.ok(out.tokens.some(t => t.startsWith('<TEX:PERIODIC_TEXTURE')));
-  assert.ok(out.summary_zh.includes('空建议不代表松手'));
-  assert.ok(out.summary_en.includes('null advice never means release'));
+  assert.ok(out.tokens.includes('<HEALTH:HEALTHY_98>'));
+  assert.ok(out.tokens.includes('<VT:TACTILE_DOMINANT_OCCLUDED_W99>'));
+  assert.ok(out.tokens.includes('<ASM:SEATED_J0.24>'));
+  assert.ok(out.tokens.includes('<EST_MU:0.18_LOW_FRICTION_ALERT>'));
+  assert.ok(out.tokens.includes('<CABLE:SNAG_STOP_T4.8N>'));
+  assert.ok(out.summary_zh.includes('空建议不代表松手') && out.summary_zh.includes('线缆随动'));
+  assert.ok(out.summary_en.includes('null advice never means release') && out.summary_en.includes('cable=SNAG_STOP'));
   assert.equal(out.disclaimer, Semantic.DISCLAIMER);
 });
