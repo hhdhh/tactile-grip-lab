@@ -18,8 +18,8 @@ function options(){
     stdin:{type:'boolean'},file:{type:'string'},scenario:{type:'string'}}});
   if(!/^\d{1,5}$/.test(v.port)||Number(v.port)>65535 ||
     [v.stdin,v.file,v.scenario].filter(x=>x!==undefined).length>1 || v.file==='' ||
-    !['tour','pour','drift','pressure','fault'].includes(v.scenario??'tour'))
-    throw new Error('Usage: node tools/live.js [--port 0..65535] [--stdin | --file PATH | --scenario tour|pour|drift|pressure|fault]');
+    !['tour','pour','drift','pressure','fault','dexterous','inspire'].includes(v.scenario??'tour'))
+    throw new Error('Usage: node tools/live.js [--port 0..65535] [--stdin | --file PATH | --scenario tour|pour|drift|pressure|fault|dexterous|inspire]');
   return v;
 }
 function serve(v){

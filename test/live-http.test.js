@@ -6,6 +6,7 @@ const {setTimeout:delay}=require('node:timers/promises');
 const {spawn}=require('node:child_process');
 const {join}=require('node:path');
 const {monotonic}=require('../src/sources');
+const {locateEvent}=require('../src/monitor');
 const Lab=require('../src/lab');
 const root=join(__dirname,'..');
 const config={model:'pinch',mu:0.6,load_N:3,limit_N:8,limit_Pa:120000,rate_N_s:2,factor:1.4};
@@ -82,4 +83,32 @@ test('live assets share an origin; offline build is unchanged and independent',a
     if(path==='/')a.match(res.headers.get('content-security-policy'),/connect-src 'self'/);
     if(path==='/offline')a.ok(!body.includes('EventSource('));
   }
+});
+
+test('HTTP events and recordings align sequence gaps to the exact 1-based frame across reconnect',async t=>{
+  const {send,read,until}=await launch(t,'--stdin');
+  send({version:1,config,clock:'monotonic'});
+  const t0=monotonic();
+  send({...Lab.frame(config,t0,4),seq:4});
+  await until(s=>s.count===1 && s.health==='LIVE');
+  await delay(25);
+  const t1=monotonic();
+  send({...Lab.frame(config,t1,4),seq:7});
+  const s1=await until(s=>s.count===2 && s.lost===2);
+  a.equal(s1.first_frame_no,1);
+  const ev1=await read('/events.json');
+  const gap=ev1.events.find(e=>e.reason==='MISSING_SEQUENCE');
+  a.ok(gap);a.equal(gap.frame_no,2);a.equal(gap.seq,7);a.equal(gap.missing,2);
+  const rec1=await read('/recording.json');
+  a.equal(rec1.capture.first_frame_no,1);
+  a.deepEqual(locateEvent(rec1,gap),{locatable:true,index:1,clip_frame_no:2,frame_no:2,t_ms:rec1.frames[1].t_ms});
+
+  await until(s=>s.health==='STALE');
+  send({version:1,config,clock:'monotonic',epoch:2});
+  send({...Lab.frame(config,monotonic(),4),epoch:2,seq:1});
+  const s2=await until(s=>s.session===2 && s.count===1 && s.health==='LIVE');
+  a.deepEqual(s2.previous_range,{session:1,first_frame_no:1,last_frame_no:2});
+  const rec2=await read('/recording.json'), prev=await read('/previous.json');
+  a.deepEqual(locateEvent(rec2,gap),{locatable:false,reason:'SESSION_MISMATCH'});
+  a.deepEqual(locateEvent(prev,gap),{locatable:true,index:1,clip_frame_no:2,frame_no:2,t_ms:prev.frames[1].t_ms});
 });

@@ -45,3 +45,56 @@ test('paced reader cancels immediately after shutdown, without processing the re
   await replay(file,()=>{seen++;if(seen===2)ctrl.abort();},async()=>{},ctrl.signal);
   a.equal(seen,2);
 });
+
+test('synthetic producer defaults to tour with no args, supports --frames and rejects invalid args',async()=>{
+  const {spawn,spawnSync}=require('node:child_process');
+  const {once}=require('node:events');
+  const root=join(__dirname,'..');
+  const child=spawn(process.execPath,['tools/synthetic.js'],{cwd:root,stdio:['ignore','pipe','pipe']});
+  let stderr='',buf='';
+  child.stderr.on('data',d=>{stderr+=d;});
+  const lines=[];
+  try {
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error(`timeout waiting for default synthetic output; stderr=${stderr}`)),3000);
+      child.stdout.on('data',chunk=>{
+        buf+=chunk.toString('utf8');
+        let nl;
+        while((nl=buf.indexOf('\n'))!==-1){
+          lines.push(JSON.parse(buf.slice(0,nl)));
+          buf=buf.slice(nl+1);
+          if(lines.length>=2){clearTimeout(timer);resolve();return;}
+        }
+      });
+      child.once('exit',code=>{
+        clearTimeout(timer);
+        if(lines.length<2)reject(new Error(`exited early (${code}): ${stderr}`));
+      });
+    });
+  } finally {
+    if(child.exitCode===null && child.signalCode===null){
+      const done=once(child,'close');child.kill();await done;
+    }
+  }
+  a.equal(stderr,'');
+  a.equal(lines[0].clock,'monotonic');a.equal(lines[0].version,1);a.equal(lines[0].config.model,'pinch');
+  a.equal(lines[1].seq,0);a.equal(typeof lines[1].load_N,'number');
+
+  for(const [args,n,normalOnly] of [
+    [['tools/synthetic.js','pressure','--frames','3'],3,true],
+    [['tools/synthetic.js','--frames','2'],2,false]
+  ]){
+    const p=spawnSync(process.execPath,args,{cwd:root,encoding:'utf8',timeout:3000});
+    a.equal(p.status,0,p.stderr);
+    const out=p.stdout.trim().split('\n').map(JSON.parse);
+    a.equal(out.length,n+1);
+    if(normalOnly)a.equal(out[1].pads[0].shear_N,null);
+    else a.equal(typeof out[1].load_N,'number');
+  }
+
+  for(const bad of [['unknown'],['pour','0'],['pour','-1'],['pour','1.5'],['pour','abc'],
+    ['--frames'],['pour','--frames'],['pour','--bad','3'],['pour','2','extra']]){
+    const p=spawnSync(process.execPath,['tools/synthetic.js',...bad],{cwd:root,encoding:'utf8',timeout:3000});
+    a.notEqual(p.status,0,`expected failure for ${bad.join(' ')}`);
+  }
+});

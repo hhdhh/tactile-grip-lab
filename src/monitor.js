@@ -2,6 +2,9 @@
 // Transport supervision is independent of the force advisor. All local times
 // are monotonic milliseconds supplied by the caller, including on silent ticks.
 const {Session}=require('./lab');
+const Wrench=require('./wrench');
+const {IncipientDetector}=require('./incipient');
+const Hand=require('./hand');
 const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(o,k)).map(k=>[k,o[k]]));
 function wireFrame(f){
   const pads=f.pads.map(p=>pick(p,['id','pitch_mm','status','p_Pa','shear_N','t_ms','twist_Nmm']));
@@ -13,6 +16,7 @@ const observation=c=>pick({...c,model:'observe'},['model','limit_N','limit_Pa','
 // Export only the calibration-independent, public portion of a session.
 function publicConfig(c){
   const cfg=pick(c,['model','limit_N','limit_Pa','load_N','mu','factor','rate_N_s','max_skew_ms','uncertainty_N']);
+  if(c.fingers)cfg.fingers=c.fingers.map(f=>pick(f,['id','side','share']));
   if(c.motion_guard)cfg.motion_guard=pick(c.motion_guard,['speed_mm_s','dwell_ms','utilization']);
   if(c.contacts)cfg.contacts=structuredClone(c.contacts); // validated by Advisor
   return cfg;
@@ -22,20 +26,22 @@ const timedOut=100;
 class Monitor {
   constructor(source,now,{maxFrames=5000,maxBytes=8*1024*1024}={}){
     this.maxFrames=maxFrames;this.maxBytes=maxBytes;this.previous=null;
-    this.receipts=[];this.fixture=null;this.lastBlock=null;
+    this.receipts=[];this.fixture=null;this.lastBlock=null;this.clipStart=null;
     this.source=source;this.session=0;this.events=[];
     this.clock='unknown';this.health='WAIT';this.since=now;this.count=0;
     this.frame=null;this.result=null;this.clip=[];this.times=[];this.lost=null;this.seq=null;
+    this.detector=new IncipientDetector({peel_speed_mm_s:3,dwell_frames:2});
+    this.wrench=null;this.incipient=null;this.handProfile=null;this.hand=null;
   }
-  note(kind,reason,now){
-    this.events.push({session:this.session,kind,reason,at_ms:now,frame_no:this.count,t_ms:this.frame?.t_ms??null});
+  note(kind,reason,now,extra=null){
+    this.events.push({session:this.session,kind,reason,at_ms:now,frame_no:this.count,t_ms:this.frame?.t_ms??null,...(extra||{})});
     if(this.events.length>64)this.events.shift();
   }
   stop(health,reason,now){
     if(this.health===health && this.reason===reason)return;
     // A historical map remains inspectable after EOF/stall, never a control target.
     if(this.result)this.lastPads=this.result.pads.map(({demand_N,...p})=>p);
-    this.health=health;this.reason=reason;this.result=null;
+    this.health=health;this.reason=reason;this.result=null;this.wrench=null;this.incipient=null;this.hand=null;
     this.note(health,reason,now);
   }
   fail(reason,now){this.stop('FAULT',reason,now);}
@@ -58,12 +64,14 @@ class Monitor {
     const config=clock==='unknown'?observation(header.config):header.config;
     const input=new Session({...header,config});
     if(this.clip.length)this.previous=this.record();
-    this.receipts=[];this.bytes=0;this.continuation=false;this.lastBlock=null;
+    this.receipts=[];this.bytes=0;this.continuation=false;this.lastBlock=null;this.clipStart=null;
     this.fixture=['ros2','synthetic'].includes(header.fixture)?header.fixture:null;
     this.clock=clock;this.input=input;this.config=config.model==='observe'?observation(config):publicConfig(config);this.epoch=epoch;
     this.session++;this.count=0;this.since=now;this.health='WAIT';this.reason=null;
     this.frame=null;this.result=null;this.lastPads=null;this.clip=[];this.stamp=null;
     this.seq=null;this.lost=null;this.times=[];
+    this.detector.reset();this.wrench=null;this.incipient=null;this.hand=null;
+    this.handProfile=typeof header.hand_profile==='string' && Object.hasOwn(Hand.PROFILES,header.hand_profile)?header.hand_profile:null;
     this.note('START','HEADER',now);
   }
   accept(row,now){
@@ -78,20 +86,26 @@ class Monitor {
     const clean=wireFrame(frame);
     const bytes=Buffer.byteLength(JSON.stringify(clean))+40;
     check(bytes<=this.maxBytes,'CAPTURE_SIZE');
-    if(this.clip.length>=this.maxFrames || bytes+this.bytes>this.maxBytes){
+    const rotated=this.clip.length>=this.maxFrames || bytes+this.bytes>this.maxBytes;
+    if(rotated){
       this.previous=this.record();this.continuation=true;
-      this.note('SEGMENT','HISTORY_BOUNDARY',now);
-      this.clip=[];this.receipts=[];this.bytes=0;
+      this.clip=[];this.receipts=[];this.bytes=0;this.clipStart=null;
     }
+    this.count++;
+    if(this.clipStart===null)this.clipStart=this.count;
     this.bytes+=bytes;this.receipts.push(now);
     this.frame=clean;this.result=result;
+    this.wrench=Wrench.fromPlanarFrame(clean,result,this.config);
+    this.incipient=this.detector.step(clean,result);
+    this.hand=this.handProfile?Hand.analyzeHand(this.handProfile,clean,result,{mu:this.config.mu,load_N:result.load_N??this.config.load_N}):null;
     this.stamp=trusted?Math.min(frame.t_ms,...frame.pads.map(p=>p.t_ms??frame.t_ms)):now;
+    this.health='LIVE';this.clip.push(this.frame);
+    if(rotated)this.note('SEGMENT','HISTORY_BOUNDARY',now);
     if(seq!==undefined){
       const gap=this.seq===null?0:seq-this.seq-1;
       this.lost=(this.lost??0)+gap;this.seq=seq;
-      if(gap)this.note('GAP','MISSING_SEQUENCE',now);
+      if(gap)this.note('GAP','MISSING_SEQUENCE',now,{seq,missing:gap});
     }
-    this.count++;this.health='LIVE';this.clip.push(this.frame);
     this.times.push(now);
     while(this.times.length>2048 || now-this.times[0]>1000)this.times.shift();
     if(result.motion_event && !this.risk)this.risk=result.motion_event;
@@ -116,19 +130,46 @@ class Monitor {
     // it as observe-only, never as a fresh grasp with a cleared risk latch.
     const config=this.continuation?observation(this.config):this.config;
     return {version:1,config,frames:this.clip.slice(),capture:{source:this.source,
-      session:this.session,fixture:this.fixture,clock:this.clock,continuation:this.continuation,
-      received_ms:this.receipts.slice(),health:this.health,reason:this.reason,
-      motion_event:this.risk??null}};
+      session:this.session,first_frame_no:this.clipStart,fixture:this.fixture,clock:this.clock,
+      continuation:this.continuation,received_ms:this.receipts.slice(),health:this.health,
+      reason:this.reason,motion_event:this.risk??null}};
   }
   snapshot(now){
     this.tick(now);
     const ms=this.times.at(-1)-this.times[0];
     const hz=this.health==='LIVE' && ms>0 ? 1000*(this.times.length-1)/ms : 0;
+    const prev=this.previous;
+    const previous_range=prev?{session:prev.capture.session,first_frame_no:prev.capture.first_frame_no,
+      last_frame_no:prev.capture.first_frame_no+prev.frames.length-1}:null;
     return {session:this.session,source:this.source,fixture:this.fixture,clock:this.clock,
       health:this.health,reason:this.reason??null,seq:this.seq,count:this.count,hz,lost:this.lost,
       age_ms:this.stamp==null?null:now-this.stamp,timeout_ms:timedOut,frame:this.frame,
-      result:this.result,last_pads:this.lastPads??null,events:this.events.slice(-8),recorded:this.clip.length,
-      continuation:!!this.continuation,previous:!!this.previous,risk:this.risk??null};
+      result:this.result,last_pads:this.lastPads??null,
+      wrench:this.health==='LIVE'?this.wrench:null,
+      incipient:this.health==='LIVE'?this.incipient:null,
+      hand:this.health==='LIVE'?this.hand:null,
+      events:this.events.slice(-8),recorded:this.clip.length,
+      first_frame_no:this.clip.length?this.clipStart:null,continuation:!!this.continuation,
+      previous:!!prev,previous_range,risk:this.risk??null};
   }
 }
-module.exports={Monitor};
+function locateEvent(recording,event){
+  if(!recording || !Array.isArray(recording.frames) || !recording.frames.length)
+    return {locatable:false,reason:'NO_RECORDING'};
+  if(!event || !Number.isSafeInteger(event.frame_no) || event.frame_no<1)
+    return {locatable:false,reason:'NO_FRAME'};
+  const cap=recording.capture;
+  if(cap && cap.session!==undefined && event.session!==cap.session)
+    return {locatable:false,reason:'SESSION_MISMATCH'};
+  const start=Number.isSafeInteger(cap?.first_frame_no) && cap.first_frame_no>=1 ? cap.first_frame_no : 1;
+  const index=event.frame_no-start;
+  if(index<0 || index>=recording.frames.length)
+    return {locatable:false,reason:'OUT_OF_RANGE'};
+  const frame=recording.frames[index];
+  if(event.t_ms!=null && frame.t_ms!==event.t_ms)
+    return {locatable:false,reason:'TIME_MISMATCH'};
+  if(event.seq!=null && frame.seq!=null && frame.seq!==event.seq)
+    return {locatable:false,reason:'SEQUENCE_MISMATCH'};
+  return {locatable:true,index,clip_frame_no:index+1,frame_no:event.frame_no,t_ms:frame.t_ms};
+}
+module.exports={Monitor,locateEvent};

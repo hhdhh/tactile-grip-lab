@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const a=require('node:assert/strict');
-const {Monitor}=require('../src/monitor');
+const {Monitor,locateEvent}=require('../src/monitor');
 const Lab=require('../src/lab');
 const sample=require('../examples/mixed.json');
 const {frames,...head}=sample;
@@ -133,4 +133,79 @@ test('lost frame age cannot be reset using a heartbeat or a second session with 
 test('plain stdin flow cannot bypass time checks by inserting a second header in a packet',()=>{
   const m=new Monitor('stdin',0);m.ingest(ready,0);m.ingest(row(),11);
   a.equal(m.ingest({...row(1),...ready},35).health,'FAULT');
+});
+
+test('sequence gap points to the detecting 1-based recording frame with source seq and missing count',()=>{
+  const m=new Monitor('stdin',0);
+  m.ingest(ready,0);
+  a.equal(m.events[0].frame_no,0);a.equal(m.events[0].t_ms,null);
+  m.ingest({...row(0),seq:4},12);
+  const r=m.ingest({...row(1),seq:7},37);
+  a.equal(r.count,2);a.equal(r.lost,2);a.equal(r.first_frame_no,1);
+  const gap=r.events.find(e=>e.reason==='MISSING_SEQUENCE');
+  a.ok(gap);a.equal(gap.frame_no,2);a.equal(gap.t_ms,35);a.equal(gap.seq,7);a.equal(gap.missing,2);
+  const rec=m.record();a.equal(rec.capture.first_frame_no,1);
+  a.deepEqual(locateEvent(rec,gap),{locatable:true,index:1,clip_frame_no:2,frame_no:2,t_ms:35});
+  a.equal(rec.frames[1].t_ms,35);a.equal(rec.frames[1].seq,7);
+  a.deepEqual(locateEvent(rec,m.events[0]),{locatable:false,reason:'NO_FRAME'});
+});
+
+test('same-frame sequence gap and BLOCK share the exact 1-based frame index and timestamp',()=>{
+  const m=new Monitor('stdin',0);m.ingest(ready,0);
+  m.ingest({...row(0),seq:10},12);
+  const blocked={...row(1),seq:13,slip:true};
+  const s=m.ingest(blocked,37);
+  const gap=s.events.find(e=>e.reason==='MISSING_SEQUENCE');
+  const blk=s.events.find(e=>e.kind==='BLOCK' && e.reason==='SLIP');
+  a.ok(gap && blk);
+  a.equal(gap.frame_no,2);a.equal(gap.t_ms,35);a.equal(gap.seq,13);a.equal(gap.missing,2);
+  a.equal(blk.frame_no,2);a.equal(blk.t_ms,35);
+  const rec=m.record();
+  a.equal(locateEvent(rec,gap).index,1);a.equal(locateEvent(rec,blk).index,1);
+});
+
+test('event localization respects segment rotation boundaries and never crosses sessions on reconnect',()=>{
+  const m=new Monitor('stdin',0,{maxFrames:2});m.ingest(ready,0);
+  m.ingest({...row(0),seq:1},10);
+  m.ingest({...row(1),seq:4},35); // frame 2 has GAP (seq 4, missing 2)
+  m.ingest({...row(2),seq:7},60); // frame 3 rotates clip (first_frame_no=3) and has GAP (seq 7, missing 2)
+  const snap=m.ingest({...row(3),seq:8},85); // frame 4 BLOCK/CONE
+  const prior=m.record('previous'), current=m.record();
+  a.equal(prior.capture.first_frame_no,1);a.equal(current.capture.first_frame_no,3);
+  a.equal(snap.first_frame_no,3);
+  a.deepEqual(snap.previous_range,{session:1,first_frame_no:1,last_frame_no:2});
+
+  const gaps=m.events.filter(e=>e.reason==='MISSING_SEQUENCE');
+  a.equal(gaps.length,2);
+  a.equal(gaps[0].frame_no,2);a.equal(gaps[0].seq,4);a.equal(gaps[0].missing,2);
+  a.equal(gaps[1].frame_no,3);a.equal(gaps[1].seq,7);a.equal(gaps[1].missing,2);
+  const seg=m.events.find(e=>e.reason==='HISTORY_BOUNDARY');
+  a.equal(seg.frame_no,3);a.equal(seg.t_ms,60);
+
+  a.deepEqual(locateEvent(prior,gaps[0]),{locatable:true,index:1,clip_frame_no:2,frame_no:2,t_ms:35});
+  a.deepEqual(locateEvent(current,gaps[0]),{locatable:false,reason:'OUT_OF_RANGE'});
+  a.deepEqual(locateEvent(current,gaps[1]),{locatable:true,index:0,clip_frame_no:1,frame_no:3,t_ms:60});
+  a.deepEqual(locateEvent(prior,gaps[1]),{locatable:false,reason:'OUT_OF_RANGE'});
+
+  // Reconnect into session 2: session 1 events must NEVER locate into session 2 recording.
+  m.snapshot(250);
+  m.ingest({...ready,epoch:2},260);
+  const f1={...row(0),epoch:2,seq:1,t_ms:265};f1.pads.forEach(p=>{p.t_ms=264;});
+  const f2={...row(1),epoch:2,seq:2,t_ms:290};f2.pads.forEach(p=>{p.t_ms=289;});
+  m.ingest(f1,266);m.ingest(f2,291);
+  const rec2=m.record();
+  a.equal(rec2.capture.session,2);a.equal(rec2.capture.first_frame_no,1);
+  a.deepEqual(locateEvent(rec2,gaps[0]),{locatable:false,reason:'SESSION_MISMATCH'});
+  a.deepEqual(locateEvent(rec2,gaps[1]),{locatable:false,reason:'SESSION_MISMATCH'});
+  a.deepEqual(locateEvent(null,gaps[0]),{locatable:false,reason:'NO_RECORDING'});
+});
+
+test('live snapshot exposes read-only 3D wrench and incipient diagnostics and clears them on STALE or EOF',()=>{
+  const m=new Monitor('stdin',0);m.ingest(ready,0);
+  const s1=m.ingest(row(0),11);
+  a.equal(s1.health,'LIVE');
+  a.ok(s1.wrench && typeof s1.wrench.torque_residual_mag_Nmm==='number');
+  a.ok(s1.incipient && s1.incipient.note==='candidate_only_not_ground_truth_slip');
+  const stale=m.snapshot(150);
+  a.equal(stale.health,'STALE');a.equal(stale.wrench,null);a.equal(stale.incipient,null);
 });
