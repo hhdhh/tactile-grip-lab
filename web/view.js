@@ -1,4 +1,4 @@
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -34,6 +34,7 @@
   let healthSnap=null;
   let vtSim=null, vtSnap=null, vtTrace=[];
   let asmSim=null, asmSnap=null, asmTrace=[];
+  let estSim=null, estSnap=null, estTrace=[];
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -54,6 +55,102 @@
     VISION_TACTILE_CONFLICT:'⚠ 视触跨模态冲突（视觉已降权）',VISION_ONLY_APPROACH:'纯视觉接近段',TACTILE_ONLY:'纯触觉段',NO_OBSERVATION:'无观测'};
   const asmLabels={APPROACH:'接近孔口',CHAMFER_ALIGN:'倒角柔顺对准',SMOOTH_INSERTION:'平滑插入中',
     SEATED:'已完全插装到位',JAMMING_RISK:'⚠ Whitney 卡滞风险',WEDGING_LOCK:'⚠ 几何楔紧自锁（停插）'};
+  const estLabels={PRIOR_ONLY:'先验初始化',PROBING:'在线探索收敛中',IDENTIFIED:'参数已收敛稳握',
+    LOW_FRICTION_ALERT:'⚠ 检出低摩擦 · 已收紧 μ_safe',ECCENTRIC_COM_WARN:'⚠ 检出偏心质心载荷'};
+
+  function drawEstPanel(snap){
+    const panel=$('estPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const e=snap.estimate, gt=snap.ground_truth;
+    const statusText=snap.dropped ? '⚠ 静态假设过乐观 · 物体已滑脱'
+      : (snap.mode==='bayesian_adaptive' && e.low_friction_alert ? '在线辨识已拦截低摩擦并稳握' : (estLabels[e.status]??e.status));
+    txt('estStatus',statusText);
+    panel.dataset.alert=snap.dropped?'danger':(e.low_friction_alert||e.eccentric_com)?'true':'false';
+    txt('estMu',`${fmt(e.mu_mean,2)} / 真值 ${fmt(gt.mu,2)}`);
+    txt('estSafe',`${fmt(e.mu_safe,2)}（90%区间 [${fmt(e.mu_p05,2)}, ${fmt(e.mu_p95,2)}]）`);
+    txt('estMass',`${Math.round(e.mass_hat_kg*1000)} g（真值 ${Math.round(gt.mass_kg*1000)} g）`);
+    txt('estCom',`${e.com_offset_mm>=0?'+':''}${fmt(e.com_offset_mm,1)} mm（真 ${gt.com_mm>=0?'+':''}${gt.com_mm} mm）`);
+    txt('estSlip',snap.dropped?`${fmt(snap.slip_mm,1)} mm（已掉落）`:`${fmt(snap.slip_mm,2)} mm（稳握）`);
+    txt('estForce',`${fmt(snap.normal_N,2)} N`+(snap.mode==='bayesian_adaptive'?' · 自适应':' · 静态 μ₀'));
+
+    const cv=$('estCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+
+    // Left half: Live Bayesian posterior density P(mu) + 90% CI + true mu* / mu_safe / nominal mu_0
+    const lx=36, ly=42, lw=272, lh=208;
+    ctx.strokeStyle='#dce5e2';ctx.strokeRect(lx,ly,lw,lh);
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('实时贝叶斯摩擦后验分布 P(μ | 触觉观测)',lx+lw/2,22);
+    const grid=e.mu_grid, post=e.posterior;
+    const maxP=Math.max(0.08,...post)*1.12;
+    const mx=m=>lx+((m-0.08)/0.92)*lw;
+    const my=p=>ly+lh-(p/maxP)*lh;
+
+    // Shaded 90% credible interval band
+    ctx.fillStyle='rgba(21,124,116,0.12)';
+    ctx.fillRect(mx(e.mu_p05),ly,Math.max(2,mx(e.mu_p95)-mx(e.mu_p05)),lh);
+
+    // Posterior density polygon + stroke
+    ctx.beginPath();
+    ctx.moveTo(mx(grid[0]),ly+lh);
+    for(let i=0;i<grid.length;i++)ctx.lineTo(mx(grid[i]),my(post[i]));
+    ctx.lineTo(mx(grid[grid.length-1]),ly+lh);ctx.closePath();
+    ctx.fillStyle='rgba(20,128,134,0.24)';ctx.fill();
+    ctx.beginPath();
+    for(let i=0;i<grid.length;i++){
+      if(i)ctx.lineTo(mx(grid[i]),my(post[i])); else ctx.moveTo(mx(grid[i]),my(post[i]));
+    }
+    ctx.strokeStyle='#126c66';ctx.lineWidth=2.3;ctx.stroke();
+
+    // Vertical reference lines: nominal mu_0, true mu*, conservative mu_safe
+    const vline=(val,col,dash,label,yOff)=>{
+      const x=mx(val);
+      ctx.save();ctx.setLineDash(dash);ctx.strokeStyle=col;ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.moveTo(x,ly);ctx.lineTo(x,ly+lh);ctx.stroke();ctx.restore();
+      ctx.fillStyle=col;ctx.font='600 10px Consolas, monospace';ctx.textAlign=x>lx+lw-48?'right':'left';
+      ctx.fillText(label,x>lx+lw-48?x-4:x+4,ly+yOff);
+    };
+    vline(e.nominal_mu,'#7d8f90',[4,3],`μ₀=${e.nominal_mu.toFixed(2)}`,16);
+    vline(gt.mu,'#c9412b',[6,3],`真μ*=${gt.mu.toFixed(2)}`,36);
+    vline(e.mu_safe,'#0f5d57',[],`安全${e.mu_safe.toFixed(2)}`,56);
+
+    ctx.font='10px Consolas, monospace';ctx.fillStyle='#607776';ctx.textAlign='center';
+    for(const v of [0.1,0.3,0.5,0.7,0.9])ctx.fillText(v.toFixed(1),mx(v),ly+lh+14);
+
+    // Right half: Online tracking of mu_mean & mu_safe vs true mu* + banner
+    const rx=346, ry=42, rw=274, rh=208;
+    ctx.strokeStyle='#dce5e2';ctx.strokeRect(rx,ry,rw,rh);
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('在线 μ 收敛轨迹（绿=μ̂ · 蓝=μ_safe）',rx+rw/2,22);
+    const tx=i=>rx+(i/Math.max(1,estTrace.length-1))*rw;
+    const ty=m=>ry+rh-((Math.min(1,Math.max(0,m)))/1.0)*rh;
+    ctx.font='10px Consolas, monospace';ctx.fillStyle='#607776';ctx.textAlign='right';
+    for(const v of [0,0.25,0.5,0.75,1.0])ctx.fillText(v.toFixed(2),rx-4,ty(v)+3);
+    // True mu* horizontal reference line
+    ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#c9412b';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(rx,ty(gt.mu));ctx.lineTo(rx+rw,ty(gt.mu));ctx.stroke();ctx.restore();
+    if(estTrace.length>1){
+      // mu_mean curve
+      ctx.beginPath();
+      estTrace.forEach((pt,i)=>{if(i)ctx.lineTo(tx(i),ty(pt.mean));else ctx.moveTo(tx(i),ty(pt.mean));});
+      ctx.strokeStyle='#157c74';ctx.lineWidth=2.3;ctx.stroke();
+      // mu_safe curve
+      ctx.beginPath();
+      estTrace.forEach((pt,i)=>{if(i)ctx.lineTo(tx(i),ty(pt.safe));else ctx.moveTo(tx(i),ty(pt.safe));});
+      ctx.strokeStyle='#23649e';ctx.lineWidth=2.0;ctx.stroke();
+    }
+    // Outcome badge at bottom
+    if(snap.dropped){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(rx+18,262,238,26,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+      ctx.fillText(`静态 μ₀=0.50 漏检低摩擦 · 已滑脱`,rx+137,279);
+    } else if(snap.mode==='bayesian_adaptive' && snap.t_ms>=400){
+      ctx.fillStyle='rgba(21,124,116,0.92)';ctx.beginPath();ctx.roundRect(rx+18,262,238,26,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+      ctx.fillText(`保守 μ_safe=${fmt(e.mu_safe,2)} · 零掉落稳握`,rx+137,279);
+    }
+  }
 
   function drawAsmPanel(snap){
     const panel=$('asmPanel');
@@ -946,9 +1043,9 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -957,6 +1054,7 @@
     drawHealthPanel(!data && scene===17 ? healthSnap : null, !data && scene===17 ? current.pads[0] : null);
     drawVtPanel(!data && scene===18 ? vtSnap : null);
     drawAsmPanel(!data && scene===19 ? asmSnap : null);
+    drawEstPanel(!data && scene===20 ? estSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -1073,6 +1171,19 @@
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===20 && estSim){
+      estSnap=estSim.step();
+      t=estSnap.t_ms;q=estSnap.normal_N;
+      estTrace.push({mean:estSnap.estimate.mu_mean,safe:estSnap.estimate.mu_safe});
+      if(estTrace.length>100)estTrace.shift();
+      const loadN=Math.max(0.2,estSnap.shear_per_side_N*2);
+      current=Lab.frame({...cfg,load_N:loadN,mu:estSnap.estimate.mu_safe},t,q,{});
+      current.load_N=loadN;
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -1103,7 +1214,7 @@
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -1112,6 +1223,7 @@
     $('healthControls').hidden=scene!==17;
     $('vtControls').hidden=scene!==18;
     $('asmControls').hidden=scene!==19;
+    $('estControls').hidden=scene!==20;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -1126,7 +1238,14 @@
       scene===17 ? '触觉阵列健康自检与坏点修复：对比原始坏点/热零漂阵列与保守邻域修复估计场，观察 CoP 与法向力误差校正；当坏点超过 15% 时按 fail-closed 禁止修复。' :
       scene===18 ? '视触跨模态信息滤波：0.8–2.4 s 相机完全遮挡时，触觉权重平滑接管至 >98% 保持亚毫米跟踪；相机过期幻觉时触发马氏距离冲突告警并自动降权。' :
       scene===19 ? '工业精密轴孔插装：对比「盲推位置控制（斜入孔口触发几何楔紧自锁、轴向力飙升 >20 N）」与「触觉柔顺对准（检出倒角偏载与倾角力矩自动纠偏并轻柔到位）」。' :
+      scene===20 ? '未知物体在线物理辨识：抓取未知肥皂湿滑玻璃/油膜金属/偏心水瓶时，1D 贝叶斯滤波融合静粘着下界与初滑剥离上界，实时收窄 P(μ) 并使用保守分位数 μ_safe ≤ μ₀ 自适应增力防止滑脱。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===20){
+      estSim=new Estimator.UnknownObjectSimulator({archetype:$('estObject').value,mode:$('estMode').value});
+      const arch=Estimator.getArchetype($('estObject').value);
+      cfg={model:'pinch',load_N:(arch?.true_mass_kg??0.26)*9.81,mu:0.50,factor:1.45,limit_N:18,limit_Pa:140000,rate_N_s:8};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===19){
       asmSim=new Assembly.InsertionSimulator({mode:$('asmMode').value});
       cfg={model:'pinch',load_N:Number($('mass').value)*9.81/1000,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
@@ -1221,6 +1340,8 @@
   $('healthFaultMode').onchange=init;
   $('vtMode').onchange=init;
   $('asmMode').onchange=init;
+  $('estObject').onchange=init;
+  $('estMode').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -1274,7 +1395,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

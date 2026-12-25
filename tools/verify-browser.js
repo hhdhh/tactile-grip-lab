@@ -616,7 +616,35 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(asmWedge.overflow,false,'horizontal overflow in assembly wedged');
     if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-assembly-wedged.png'),true);
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 20 offline presets');
+    // Verify Online Unknown-Object Estimator preset (20): bayesian_adaptive saves soapy glass vs static_nominal drops it!
+    await tab.evalJS(`document.querySelector('button[data-scene="20"]').click(); true`);
+    const estAdapt=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('estPanel');
+      const st=document.getElementById('estStatus')?.textContent||'';
+      const sl=document.getElementById('estSlip')?.textContent||'';
+      const mu=document.getElementById('estMu')?.textContent||'';
+      const mass=document.getElementById('estMass')?.textContent||'';
+      const muVal=parseFloat(mu);
+      if(!panel || panel.hidden || !st.includes('稳握') || !sl.includes('稳握') || mass.startsWith('0 g') || !(muVal<0.35))return null;
+      return {st,mu,safe:document.getElementById('estSafe')?.textContent,mass,sl,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5000,'estimator adaptive saves soapy glass');
+    assert.equal(estAdapt.overflow,false,'horizontal overflow in estimator adaptive');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-estimator-adaptive.png'),true);
+
+    await tab.evalJS(`(()=>{
+      const sel=document.getElementById('estMode');
+      sel.value='static_nominal';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    const estDrop=await waitFor(()=>tab.evalJS(`(()=>{
+      const st=document.getElementById('estStatus')?.textContent||'';
+      return st.includes('滑脱') ? {st,sl:document.getElementById('estSlip')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth} : null;
+    })()`),5000,'estimator static nominal drops soapy glass');
+    assert.equal(estDrop.overflow,false,'horizontal overflow in estimator static drop');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-estimator-static-drop.png'),true);
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 21 offline presets');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -653,6 +681,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         health_repair:healthRepair.st,health_degraded:healthDegraded.st,
         vt_occluded:vtOcc.st,vt_conflict:vtConflict.st,
         assembly_seated:asmSeat.ph,assembly_wedged:asmWedge.ph,
+        estimator_adaptive:estAdapt.st,estimator_static_drop:estDrop.st,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});

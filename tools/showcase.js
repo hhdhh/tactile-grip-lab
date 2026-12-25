@@ -78,7 +78,7 @@ footer{margin-top:18px;font-size:12.5px;color:#526766;text-align:center}
   <div class="kpis">
     <div class="kpi"><strong>${audit.checks.engines.count}</strong><span>核心引擎模块</span></div>
     <div class="kpi"><strong>${hands.length}</strong><span>灵巧手参考构型</span></div>
-    <div class="kpi"><strong>${topScore}/100</strong><span>5 任务策略竞技场</span></div>
+    <div class="kpi"><strong>${topScore}/100</strong><span>${arena.challenges.length} 任务策略竞技场</span></div>
     <div class="kpi"><strong>${audit.checks.zero_deps.ok ? '0' : 'ERR'}</strong><span>第三方依赖包</span></div>
     <div class="kpi"><strong>${audit.checks.build_pkg.allowlist_files ?? '—'}</strong><span>清单可审阅文件</span></div>
   </div>

@@ -79,6 +79,7 @@ node tools/annotate.js examples/dexterous.json --html /tmp/tactile-timeline.html
 node tools/tactile.js info
 node tools/tactile.js audit
 node tools/tactile.js arena
+node tools/tactile.js diff --input examples/pinch.json --mu-a 0.65 --mu-b 0.28
 node tools/tactile.js stress
 node tools/tactile.js showcase --out /tmp/tactile-showcase.html --force
 node tools/scaffold.js sensor --name my_skin --out /tmp/my_skin --force
@@ -98,7 +99,7 @@ Use `Lab.open(record)` from `src/lab.js` for converted frames and results, or cr
 
 The CLI emits one JSON object per frame. The image is a numerical 16-bit grayscale PNG, **10 Pa per code**, row zero at the top. Load it without converting to 8-bit. The JSON file retains pitch, time, shear and full precision. Rebuild the standalone viewer after source changes with `node tools/build.js`.
 
-`node tools/package.js --check` verifies the 120-file archive allowlist, and `node tools/package.js --out <new-path.zip>` creates a local ZIP without `.git` (avoid overwriting prior release archives). The package script is a local archive helper. It does not publish anything.
+`node tools/package.js --check` verifies the 124-file archive allowlist, and `node tools/package.js --out <new-path.zip>` creates a local ZIP without `.git` (avoid overwriting prior release archives). The package script is a local archive helper. It does not publish anything.
 
 ## What it estimates
 
@@ -111,6 +112,6 @@ For a planar pad with square cells, normal force is the integral of pressure ove
 
 For `pinch` and `tripod`, shear is measured **per pad on the object** in newtons, horizontal tangent first and world-up second. Unknown shear is `null`, not a guessed zero. The slip flag is external, not a learned detector. Use an independent calibration and conservative friction bound. See [examples](examples/) for working inputs.
 
-The optional `config.contacts` map can only tighten per-pad limits. A measured `twist_Nmm` requires a matching `torsion_radius_mm`; the budget charges `abs(twist_Nmm)/torsion_radius_mm` against available friction. `uncertainty_N` reduces usable normal force and increases tangential demand. No online friction estimator is included. See [the design comparison](docs/COMPARISON.md) for references and limitations.
+The optional `config.contacts` map can only tighten per-pad limits. A measured `twist_Nmm` requires a matching `torsion_radius_mm`; the budget charges `abs(twist_Nmm)/torsion_radius_mm` against available friction. `uncertainty_N` reduces usable normal force and increases tangential demand. The core `Advisor` (`src/grip.js`) itself uses a configured static `mu_low`, while the optional read-only Bayesian estimator (`src/estimator.js`) explores conservative online `mu_safe <= mu_0` estimation in simulation. See [the design comparison](docs/COMPARISON.md) for references and limitations.
 
 **Research software only.** No real hardware tests, ROS 2 runtime test, slip classifier, glass strength limits or actuator interface are included. The ROS bridge only validates and converts JSON when `rclpy` is unavailable. `BLOCK`, `FAULT` and `OBSERVE` produce no next-force advice; null never means release. A real device needs independent safeguards and validation. Do not start physical trials with fragile objects.
