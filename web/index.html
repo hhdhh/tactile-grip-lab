@@ -8,7 +8,7 @@
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button><button data-scene="14">柔顺防压溃</button></nav>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button><button data-scene="14">柔顺防压溃</button><button data-scene="15">手内旋转与纹理</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -52,6 +52,19 @@
 <label class="check"><input type="checkbox" id="compGuard"> 开启防压溃自适应停夹保护</label>
 <label class="check"><input type="checkbox" id="compEncoder" checked> 融合夹爪位移编码器（取消仅凭纯触觉识别）</label>
 </div>
+<div id="manipControls" hidden>
+<label>手内重力旋转策略 <select id="pivotMode">
+<option value="corridor_auto" selected>安全走廊受控旋转（目标角 20° 自动制动）</option>
+<option value="locked_high">夹力过高（力矩锁死，无法旋转）</option>
+<option value="loose_slide">夹力低于下限（线性滑落风险）</option>
+</select></label>
+<label>表面微振纹理激励 <select id="texKind">
+<option value="ribbed" selected>周期性条纹表面（6.25 Hz 主频）</option>
+<option value="micro_slip">高频微滑颤振（13–17 Hz 粘滑前兆）</option>
+<option value="rough">宽带粗糙表面（磨砂/织物）</option>
+<option value="smooth">平滑静接触（低纹波基准）</option>
+</select></label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -80,6 +93,14 @@
 <div class="comp-meta">
 <dl><div><dt>等效刚度 k_eff</dt><dd id="cStiff">—</dd></div><div><dt>纯触觉柔顺 ΔA/ΔN</dt><dd id="cArea">—</dd></div><div><dt>峰压斜率 Δp/ΔN</dt><dd id="cSlope">—</dd></div><div><dt>当前单侧压缩</dt><dd id="cComp">—</dd></div><div><dt>建议安全压力上限</dt><dd id="cLimPa">—</dd></div><div><dt>屈曲/停夹保护状态</dt><dd id="cGuard">—</dd></div></dl>
 <p class="note" id="cNote">基于接触面积-法向力增长律与负刚度/面积骤增特征识别柔顺度与屈曲前兆；仅作研究启发式参考，非材料断裂或安全认证。</p>
+</div></div></div>
+<div class="manip-panel" id="manipPanel" hidden>
+<div class="row"><h3>手内受控旋转走廊 × 触觉微振 FFT 频谱分析</h3><div class="hand-badges"><span class="pill" id="mState">—</span><span class="pill" id="tSig">—</span></div></div>
+<div class="manip-grid">
+<canvas id="manipCanvas" width="640" height="310" aria-label="手内重力旋转走廊与触觉微振 FFT 频谱画布"></canvas>
+<div class="manip-meta">
+<dl><div><dt>当前倾角 / 目标</dt><dd id="mAngle">—</dd></div><div><dt>旋转走廊 [下限, 上限]</dt><dd id="mCorridor">—</dd></div><div><dt>角速度 / 线性下滑</dt><dd id="mVel">—</dd></div><div><dt>频谱主频 / 质心</dt><dd id="tFreq">—</dd></div><div><dt>平坦度 / 高频占比</dt><dd id="tSpec">—</dd></div><div><dt>五指换指步态评估</dt><dd id="mGait">—</dd></div></dl>
+<p class="note">旋转走廊保证法向力位于防滑下限与锁死上限之间；FFT 频谱仅刻画表面微振特征，不构成物体材质身份证明。</p>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>

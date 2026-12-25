@@ -1,4 +1,4 @@
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -29,6 +29,7 @@
   const incipient=new Incipient.IncipientDetector({peel_speed_mm_s:3,dwell_frames:2});
   let incReport=null, sandbox=null, physSnap=null;
   let compAnalyzer=null, compReport=null, compGT=null, compTrace=[], compDepth=0.35;
+  let pivotSim=null, pivotSnap=null, texSpec=null, gaitSnap=null;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -40,6 +41,93 @@
   const pLabels={STICK:'粘着稳定 (STICK)',INCIPIENT_PEEL:'弹性体局部剥离 (PEEL)',GROSS_SLIP:'宏观滑移 (SLIP)',DROPPED:'已滑脱掉落 (DROPPED)'};
   const cLabels={INSUFFICIENT_DATA:'采样辨识中',STIFF_ELASTIC:'高刚度弹性体',SOFT_COMPLIANT:'高柔顺物体（易压伤）',
     THIN_SHELL_OR_BRITTLE:'高刚度脆壳/点接触',YIELD_OR_BUCKLING_CANDIDATE:'⚠ 检出屈曲/压溃前兆'};
+  const mLabels={HOLDING:'准备中',PIVOTING:'走廊内受控旋转',ARRESTED_AT_TARGET:'已精准制动到位',LOCKED_STATIC:'夹力过高锁死',LINEAR_SLIP_DROP:'⚠ 低于下限滑落'};
+  const tLabels={SMOOTH_STATIC:'平滑静接触',PERIODIC_TEXTURE:'周期性纹理',BROADBAND_ROUGH:'宽带粗糙表面',MICRO_SLIP_CHATTER:'⚠ 高频微滑颤振'};
+
+  function drawManipPanel(pSnap,spec,gait){
+    const panel=$('manipPanel');
+    if(!pSnap || !spec){panel.hidden=true;return;}
+    panel.hidden=false;
+    txt('mState',mLabels[pSnap.state]??pSnap.state);
+    txt('tSig',tLabels[spec.signature]??spec.signature);
+    panel.dataset.alert=pSnap.state==='LINEAR_SLIP_DROP'||spec.signature==='MICRO_SLIP_CHATTER'?'danger':
+      pSnap.state==='LOCKED_STATIC'||spec.signature==='BROADBAND_ROUGH'?'true':'false';
+    txt('mAngle',`${fmt(pSnap.theta_deg,1)}° → ${pSnap.target_deg}°`);
+    const cor=pSnap.plan.recommended_corridor_N;
+    txt('mCorridor',cor?`[${fmt(cor[0],2)}, ${fmt(cor[1],2)}] N`:`下限 ${fmt(pSnap.plan.N_min_slide,2)} N`);
+    txt('mVel',`${fmt(pSnap.omega_deg_s,1)} °/s · ${fmt(pSnap.slide_mm,1)} mm`);
+    txt('tFreq',`${fmt(spec.dominant_freq_Hz,2)} Hz / ${fmt(spec.spectral_centroid_Hz,1)} Hz`);
+    txt('tSpec',`${fmt(spec.spectral_flatness,2)} / ${Math.round(spec.high_freq_ratio*100)}%`);
+    txt('mGait',gait?.best_lift_candidate?`优先可抬指：${gait.best_lift_candidate}（拇指 T 禁抬）`:'暂不可单指抬离');
+
+    const cv=$('manipCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+
+    // Left half: pivoting tool/bottle + normal-force corridor gauge
+    const px=132, py=115+Math.min(45,pSnap.slide_mm*2.2);
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('手内受控重力旋转',145,24);
+    // Dashed target angle line
+    const tRad=pSnap.target_deg*Math.PI/180, aRad=pSnap.theta_deg*Math.PI/180;
+    ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#157c74';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.sin(tRad)*130,py+Math.cos(tRad)*130);ctx.stroke();
+    ctx.fillStyle='#14615b';ctx.font='11px Consolas, monospace';
+    ctx.fillText(`目标 ${pSnap.target_deg}°`,px+Math.sin(tRad)*142,py+Math.cos(tRad)*142);ctx.restore();
+    // Pivoting bar/bottle body
+    ctx.save();ctx.translate(px,py);ctx.rotate(-aRad);
+    ctx.fillStyle=pSnap.state==='LINEAR_SLIP_DROP'?'rgba(201,65,43,0.22)':'rgba(104,186,178,0.34)';
+    ctx.strokeStyle=pSnap.state==='LINEAR_SLIP_DROP'?'#c9412b':'#224d4e';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.roundRect(-20,-22,40,148,8);ctx.fill();ctx.stroke();
+    // CoM marker
+    ctx.fillStyle='#c05028';ctx.beginPath();ctx.arc(0,82,6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#7c2d17';ctx.font='10px Consolas, monospace';ctx.fillText('CoM',16,86);
+    ctx.restore();
+    // Finger pinch pivot hub
+    ctx.beginPath();ctx.arc(px,py,11,0,Math.PI*2);ctx.fillStyle='#153e3d';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();
+
+    // Vertical corridor bar at x=258
+    const bx=254,by=48,bw=20,bh=215,maxN=8;
+    ctx.fillStyle='#edf2f0';ctx.fillRect(bx,by,bw,bh);
+    const yN=n=>by+bh-Math.min(1,Math.max(0,n/maxN))*bh;
+    const lo=pSnap.plan.N_min_slide, hi=Math.min(maxN,pSnap.plan.N_max_pivot*0.92);
+    if(hi>lo){
+      ctx.fillStyle='rgba(25,130,118,0.35)';ctx.fillRect(bx,yN(hi),bw,yN(lo)-yN(hi));
+    }
+    ctx.fillStyle='rgba(201,65,43,0.28)';ctx.fillRect(bx,yN(lo),bw,by+bh-yN(lo));
+    ctx.strokeStyle='#b9c8c5';ctx.strokeRect(bx,by,bw,bh);
+    // Needle for current N
+    const ny=yN(pSnap.normal_N);
+    ctx.fillStyle='#142e32';ctx.fillRect(bx-5,ny-2.5,bw+10,5);
+    ctx.fillStyle='#506666';ctx.font='10px Consolas, monospace';ctx.textAlign='center';
+    ctx.fillText(`${fmt(pSnap.normal_N,1)}N`,bx+bw/2,by+bh+16);
+
+    // Right half: 16-bin Hann-windowed FFT Power Spectrum
+    const sx0=326,sy0=48,sw=292,sh=215;
+    ctx.strokeStyle='#dce5e2';ctx.lineWidth=1;ctx.strokeRect(sx0,sy0,sw,sh);
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('触觉微振 FFT 功率谱 (1.25–20 Hz)',sx0+sw/2,24);
+    const bins=spec.bins;
+    const maxMag=Math.max(0.4,...bins.map(b=>b.mag_kPa))*1.15;
+    const barW=(sw-16)/Math.max(1,bins.length);
+    // 10 Hz high-freq micro-slip cutoff dashed line
+    const cutX=sx0+8+(sw-16)*0.47;
+    ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#c9412b';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(cutX,sy0);ctx.lineTo(cutX,sy0+sh);ctx.stroke();
+    ctx.fillStyle='#9c3318';ctx.font='10px sans-serif';ctx.textAlign='left';
+    ctx.fillText('高频颤振区 >10Hz',cutX+4,sy0+14);ctx.restore();
+    bins.forEach((b,i)=>{
+      const h=Math.max(2,(b.mag_kPa/maxMag)*(sh-22));
+      const x=sx0+8+i*barW+2, y=sy0+sh-h;
+      ctx.fillStyle=b.freq_Hz>=10?'#c9412b':spec.signature==='PERIODIC_TEXTURE'?'#157c74':'#d48324';
+      ctx.fillRect(x,y,Math.max(3,barW-4),h);
+    });
+    ctx.fillStyle='#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='center';
+    for(const f of [2.5,5,10,15,20]){
+      const fx=sx0+8+((f-1.25)/18.75)*(sw-16);
+      ctx.fillText(`${f}Hz`,fx,sy0+sh+15);
+    }
+  }
 
   function drawCompliancePanel(rep,gt){
     const panel=$('compliancePanel');
@@ -594,13 +682,14 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14;$('q').disabled=$('loop').checked || scene===13 || scene===14;
-      $('mu').disabled=scene===13 || scene===14;
+      if(!result.next_N || scene===13 || scene===14 || scene===15)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15;
+      $('mu').disabled=scene===13 || scene===14 || scene===15;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
     drawCompliancePanel(!data && scene===14 ? compReport : null, !data && scene===14 ? compGT : null);
+    drawManipPanel(!data && scene===15 ? pivotSnap : null, !data && scene===15 ? texSpec : null, !data && scene===15 ? gaitSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -656,6 +745,17 @@
       if(compTrace.length>160)compTrace.shift();
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===15 && pivotSim){
+      pivotSnap=pivotSim.step();
+      t=pivotSnap.t_ms;q=pivotSnap.normal_N;
+      current=Lab.frame(cfg,t,q,{});
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      const sig=Texture.synthesizeSignal($('texKind').value,32,40,Math.max(10,result.pads[0].peak_Pa/1000));
+      texSpec=Texture.analyzeWindow(sig,40);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -686,9 +786,11 @@
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
+    $('manipControls').hidden=scene!==15;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -698,7 +800,17 @@
       scene===12 ? '切换主流灵巧手参考构型（因时 RH56 / Allegro+uSkin / 帕西尼 / Shadow / 宇树 Dex3），勾选「注入中节局压」可复现欠驱动食指肌腱冲突。' :
       scene===13 ? '闭环物理动力学沙盒：对比「无反馈定力（湿滑突变后滑脱）」与「Advisor + 初滑抢先补力（在宏观滑移前捕捉局部剥离并稳住杯体）」。' :
       scene===14 ? '柔顺物体防压溃实验：切换薄壁纸杯、熟透草莓、空蛋壳与金属罐，观察力-形变曲线上的屈曲失稳点，并对比有无防压溃停夹保护。' :
+      scene===15 ? '手内灵巧操作与频谱纹理：在防滑下限与锁死上限之间实现受控重力旋转，并实时用零依赖 Hann-FFT 区分周期纹路、粗糙表面与高频微滑颤振。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===15){
+      const mKg=Number($('mass').value)/1000;
+      pivotSim=new Manipulation.PivotSimulator({mode:$('pivotMode').value,mass_kg:mKg,theta_init_deg:68,target_deg:20});
+      const shCfg=Hand.buildConfig('shadow_5f',{load_N:mKg*9.81,mu:0.60});
+      const shFrame=Lab.frame(shCfg,0,5.2);
+      gaitSnap=Manipulation.planFingerGait('shadow_5f',shFrame,new Grip.Advisor(shCfg).step(shFrame,0),{mu:0.60,load_N:mKg*9.81});
+      cfg={model:'pinch',load_N:mKg*9.81,mu:0.50,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===14){
       const objId=$('compObject').value;
       compDepth=objId==='eggshell'||objId==='aluminum_can'?0.15:0.35;
@@ -737,7 +849,7 @@
     ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);
   }
   function preset(i){
-    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:i===14?0.55:0.6;$('mass').value=i===14?180:300;$('q').value=i===5?5:i===13?3.8:4;
+    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:i===14?0.55:i===15?0.5:0.6;$('mass').value=i===14?180:i===15?250:300;$('q').value=i===5?5:i===13?3.8:4;
     $('com').value=i===11?30:0;
     $('tendonSpot').checked=i===12;
     $('loop').checked=false;init();play(true);
@@ -762,6 +874,8 @@
   };
   $('compGuard').onchange=init;
   $('compEncoder').onchange=init;
+  $('pivotMode').onchange=init;
+  $('texKind').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -815,7 +929,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

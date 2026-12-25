@@ -495,7 +495,31 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(berrySoft.overflow,false,'horizontal overflow in compliance strawberry');
     if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-compliance-strawberry.png'),true);
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics/compliance pages');
+    // Verify In-Hand Manipulation & Spectral Texture preset (15): controlled pivot arrest + FFT spectrum!
+    await tab.evalJS(`document.querySelector('button[data-scene="15"]').click(); true`);
+    const manipState=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('manipPanel');
+      const st=document.getElementById('mState')?.textContent||'';
+      const sig=document.getElementById('tSig')?.textContent||'';
+      if(!panel || panel.hidden || !st.includes('制动到位') || !sig.includes('周期'))return null;
+      return {st,sig,angle:document.getElementById('mAngle')?.textContent,gait:document.getElementById('mGait')?.textContent,
+        overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5000,'in-hand pivot arrest and periodic texture FFT');
+    assert.equal(manipState.overflow,false,'horizontal overflow in manipulation studio');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-manipulation-pivot-fft.png'),true);
+
+    await tab.evalJS(`(()=>{
+      const sel=document.getElementById('texKind');
+      sel.value='micro_slip';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    const slipFft=await waitFor(()=>tab.evalJS(`(()=>{
+      const sig=document.getElementById('tSig')?.textContent||'';
+      return sig.includes('微滑颤振') ? {sig,freq:document.getElementById('tFreq')?.textContent} : null;
+    })()`),3000,'micro-slip FFT chatter detection');
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics/compliance/manip pages');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -527,6 +551,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         hand_studio_zones:handStudio.maps,hand_studio_taxonomy:handStudio.tax,tendon_conflict_detected:true,
         physics_open_state:openSlip.st,physics_closed_state:closedCatch.st,physics_closed_slip:closedCatch.sl,
         compliance_papercup:cupBuckle.cls,compliance_strawberry:berrySoft.cls,
+        manip_pivot:manipState.st,manip_gait:manipState.gait,texture_chatter:slipFft.sig,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});

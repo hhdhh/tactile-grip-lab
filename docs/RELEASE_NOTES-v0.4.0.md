@@ -37,6 +37,11 @@
 - **统一 CLI 与 5 分钟开发者脚手架**（`tools/tactile.js`、`tools/scaffold.js`、`docs/EXTENDING.md`）：一条命令查询框架能力（`node tools/tactile.js info`）并一键生成可运行的自定义传感器适配器（`taxels/1` + LUT）、多指灵巧手流模板与 `TactilePipeline` 插件及配套单测。
 - **自动事件标注与可点击彩色回放时间轴**（`tools/annotate.js`、`demo.html`）：自动对记录分段并输出无脚本多轨 SVG 时间轴报告；离线实验台回放面板新增 `#replayTrack` 彩色帧状态时间轴条，支持点击跳转任意帧。
 
+### 7. 手内灵巧操作规划、FFT 触觉微振频谱与一键健康审计
+- **手内重力旋转走廊与多指步态重抓规划**（`src/manipulation.js`）：计算受控重力旋转的安全法向力走廊 $[N_{\min,\mathrm{slide}}, N_{\max,\mathrm{pivot}}]$（几何不可行时 fail-closed 返回 `null`），并在多指灵巧手上评估单指抬离后剩余手指的 3D 力封闭与摩擦余量，禁止抬离唯一对向拇指并排序安全换指候选。
+- **零依赖 Hann-FFT 触觉微振与表面纹理频谱分析**（`src/texture.js`）：去直流加 Hann 窗计算单边功率谱、主频、频谱质心、Wiener 平坦度与高频占比，区分平滑静接触、周期条纹、宽带粗糙与高频微滑颤振（不冒充材质身份）；已在离线实验台集成「手内旋转与纹理」预设（`demo.html`）。
+- **一键全仓架构与零依赖安全审计**（`tools/audit.js`、`node tools/tactile.js audit`）：自动核验零第三方依赖、回环仅 `GET` 安全约束、离线 CSP 无外链、`demo.html` 构建同步、102 文件打包清单与 14 个核心引擎加载状态。
+
 ## 关键边界（未变）
 
 - 本开发版仍为只读研究软件，不含执行器写入 API，未连接真机、真实传感器或 ROS 2 运行时。
