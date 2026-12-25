@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Zero-dependency read-only MCP (Model Context Protocol) JSON-RPC 2.0 stdio server
+for Tactile Grip Lab.
+
+Exposes strictly read-only tactile inspection tools (no file writes, no network
+I/O, no robot actuation) so any MCP-capable AI agent can inspect recordings,
+run diagnostics, extract event timelines, and query supported hand profiles.
+"""
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+SERVER_INFO = {'name': 'tactile-grip-lab-readonly', 'version': '0.4.0-dev'}
+
+TOOLS = [
+    {
+        'name': 'tactile_framework_info',
+        'description': 'Return read-only metadata on Tactile Grip Lab engines, dexterous hand profiles, and compliance archetypes.',
+        'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
+    },
+    {
+        'name': 'tactile_doctor',
+        'description': 'Run read-only timing, calibration, stuck-cell, and safety diagnostics on a local JSON/JSONL tactile recording.',
+        'inputSchema': {
+            'type': 'object',
+            'properties': {'recording_path': {'type': 'string', 'description': 'Path to a .json or .jsonl recording inside or accessible to the workspace'}},
+            'required': ['recording_path'],
+            'additionalProperties': False,
+        },
+    },
+    {
+        'name': 'tactile_annotate_recording',
+        'description': 'Run a recording through TactilePipeline (Advisor + 3D Wrench + Incipient + Compliance) and return risk segments and transition events.',
+        'inputSchema': {
+            'type': 'object',
+            'properties': {'recording_path': {'type': 'string', 'description': 'Path to a .json or .jsonl recording'}},
+            'required': ['recording_path'],
+            'additionalProperties': False,
+        },
+    },
+    {
+        'name': 'tactile_audit_repo',
+        'description': 'Verify Tactile Grip Lab zero-dependency, loopback GET-only, CSP, and core engine health invariants.',
+        'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
+    },
+]
+
+
+def _resolve_recording(raw_path):
+    if not isinstance(raw_path, str) or not raw_path.strip():
+        raise ValueError('recording_path must be a non-empty string')
+    p = raw_path if os.path.isabs(raw_path) else os.path.join(ROOT, raw_path)
+    p = os.path.realpath(p)
+    if not p.endswith(('.json', '.jsonl', '.ndjson')):
+        raise ValueError('only .json / .jsonl / .ndjson recordings are permitted')
+    if not os.path.isfile(p):
+        raise ValueError(f'recording file not found: {raw_path}')
+    return p
+
+
+def _run_node(args):
+    proc = subprocess.run(
+        ['node', *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError((proc.stderr or proc.stdout or f'exit {proc.returncode}').strip())
+    return proc.stdout.strip()
+
+
+def call_tool(name, arguments):
+    args = arguments if isinstance(arguments, dict) else {}
+    if name == 'tactile_framework_info':
+        return _run_node(['tools/tactile.js', 'info', '--json'])
+    if name == 'tactile_doctor':
+        rec = _resolve_recording(args.get('recording_path'))
+        return _run_node(['tools/doctor.js', rec, '--json'])
+    if name == 'tactile_annotate_recording':
+        rec = _resolve_recording(args.get('recording_path'))
+        return _run_node(['tools/annotate.js', rec])
+    if name == 'tactile_audit_repo':
+        return _run_node(['tools/audit.js', '--json'])
+    raise ValueError(f'unknown tool: {name}')
+
+
+def handle_request(msg):
+    if not isinstance(msg, dict) or msg.get('jsonrpc') != '2.0':
+        return {'jsonrpc': '2.0', 'id': None, 'error': {'code': -32600, 'message': 'Invalid Request'}}
+    req_id = msg.get('id')
+    method = msg.get('method')
+    params = msg.get('params') or {}
+
+    # Notifications have no id and require no response.
+    if req_id is None and isinstance(method, str) and method.startswith('notifications/'):
+        return None
+
+    if method == 'initialize':
+        return {
+            'jsonrpc': '2.0',
+            'id': req_id,
+            'result': {
+                'protocolVersion': '2024-11-05',
+                'capabilities': {'tools': {}},
+                'serverInfo': SERVER_INFO,
+            },
+        }
+    if method == 'ping':
+        return {'jsonrpc': '2.0', 'id': req_id, 'result': {}}
+    if method == 'tools/list':
+        return {'jsonrpc': '2.0', 'id': req_id, 'result': {'tools': TOOLS}}
+    if method == 'tools/call':
+        tool_name = params.get('name')
+        tool_args = params.get('arguments') or {}
+        try:
+            text = call_tool(tool_name, tool_args)
+            return {
+                'jsonrpc': '2.0',
+                'id': req_id,
+                'result': {'content': [{'type': 'text', 'text': text}], 'isError': False},
+            }
+        except Exception as exc:
+            return {
+                'jsonrpc': '2.0',
+                'id': req_id,
+                'result': {'content': [{'type': 'text', 'text': str(exc)}], 'isError': True},
+            }
+    return {
+        'jsonrpc': '2.0',
+        'id': req_id,
+        'error': {'code': -32601, 'message': f'Method not found: {method}'},
+    }
+
+
+def main():
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            msg = json.loads(line)
+        except json.JSONDecodeError:
+            resp = {'jsonrpc': '2.0', 'id': None, 'error': {'code': -32700, 'message': 'Parse error'}}
+        else:
+            resp = handle_request(msg)
+        if resp is not None:
+            print(json.dumps(resp, ensure_ascii=False, separators=(',', ':')), flush=True)
+
+
+if __name__ == '__main__':
+    main()
