@@ -337,4 +337,16 @@ export namespace Exploration {
   export function runExplorationBenchmark(opts?: { touches?: number; seed?: number }): Record<string, unknown>;
 }
 
+export namespace WorldModel {
+  export const SCENARIOS: Record<string, Record<string, unknown>>;
+  export const DISCLAIMER: string;
+  export class TactileWorldModel {
+    constructor(opts?: Record<string, unknown>);
+    reset(): void;
+    observe(obs?: Record<string, unknown>): Record<string, unknown>;
+  }
+  export function runScenarioEpisode(scenarioId: string, policyId: string): Record<string, unknown>;
+  export function runWorldModelBenchmark(): Record<string, unknown>;
+}
+
 export function createPipeline(header: Record<string, unknown>, opts?: Record<string, unknown>): Pipeline.TactilePipeline;

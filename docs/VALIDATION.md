@@ -14,8 +14,9 @@
 
 | 检查 | 对应命令 | 实测结果 |
 |---|---|---|
-| 一键发布候选门禁总检 | `node tools/tactile.js release-check` | 全 10 项门禁通过（零依赖审计、25 核心引擎 + `src/index.js`/`src/index.d.ts`、历史 `v0.3.0` 完整保留、2250 扫参、10 任务策略竞技场 `100/100`、100 Hz 压测、对抗性 VLA 安全护盾 `100%` 合规、Sim-to-Real 域随机化压测、主动触觉探索 GP-NBV、全量单测） |
-| 完整 Node 测试 | `node --test --test-reporter=spec` | `179` 项通过，`0` 失败，`0` 跳过（覆盖 25 核心引擎、C99/C++17 单头文件双指+5指多指+护盾数值一致率、本机回环 HTTP/SSE 端到端压测、台架试验统计评估器、10 任务策略竞技场、可复现论文产物包导出、CBF 安全护盾与 Safe-RL 护盾环境、热触觉防烫、Sim-to-Real 域随机化、主动触觉 GP-NBV 轮廓重建、统一 SDK 与 `.d.ts`、Python Gymnasium 4 任务 RL 桥与零依赖 ARS 训练器、实时 `/semantic.json` 与 `/showcase` 租约安全、12 工具只读 MCP、A/B 回放差异、实时压测与工业总线编解码） |
+| 一键发布候选门禁总检 | `node tools/tactile.js release-check` | 全 11 项门禁通过（零依赖审计、26 核心引擎 + `src/index.js`/`src/index.d.ts`、历史 `v0.3.0` 完整保留、2250 扫参、10 任务策略竞技场 `100/100`、100 Hz 压测、对抗性 VLA 安全护盾 `100%` 合规、Sim-to-Real 域随机化压测、主动触觉探索 GP-NBV、短视界世界模型 MPC、全量单测） |
+| 完整 Node 测试 | `node --test --test-reporter=spec` | `181` 项通过，`0` 失败，`0` 跳过（覆盖 26 核心引擎、短视界世界模型与 75 ms 时延补偿 MPC、C99/C++17 单头文件双指+5指多指+护盾数值一致率、本机回环 HTTP/SSE 端到端压测、台架试验统计评估器、10 任务策略竞技场、5 报告论文产物包导出、CBF 安全护盾与 Safe-RL 护盾环境、热触觉防烫、Sim-to-Real 域随机化、主动触觉 GP-NBV 轮廓重建、统一 SDK 与 `.d.ts`、Python Gymnasium 4 任务 RL 桥与零依赖 ARS 训练器、实时 `/semantic.json` 与 `/showcase` 租约安全、13 工具只读 MCP、A/B 回放差异、实时压测与工业总线编解码） |
+| 短视界触觉世界模型与 MPC | `node tools/tactile.js worldmodel` | `75 ms` 执行时延 4 场景对照：开环 `0%` → 强反应式基线 `50%` → Smith Predictor + 200 ms 预测 MPC **`100%`**（平均提前 `+50 ms` 介入、杯沿冲突零过压 fail-closed），支持 `--latex` 与零脚本 CSP `--html` SVG 报告 |
 | C99 / C++17 单头文件跨语言一致率 | `node --test test/c-parity.test.js` | `gcc -std=c99 -O2 -Wall -Wextra -Werror` 与 `g++ -std=c++17 -O2 -Wall -Wextra -Werror` 零告警通过；`examples/pinch.json`、5 指 `examples/dexterous.json`（含抗扭预算与 `uncertainty_N`）及 120 帧对抗性 CBF 护盾与 JS 内核 `< 1e-6` 数值一致（零堆分配、单步 `< 5 μs`，见 [C_EDGE_GUIDE.md](C_EDGE_GUIDE.md)） |
 | 本机回环实时 HTTP/SSE 端到端压测 | `node tools/tactile.js stream-bench` | 7 触区 `inspire` 场景实时回环实测：`39.2 Hz` SSE（`dt p50=20.31 ms`, `p99=41.41 ms`）、`GET /status.json` `p99=0.785 ms`、`GET /semantic.json` `p99=0.269 ms`、`/showcase` 无脚本 CSP、`POST /status.json -> 405` 全通过 |
 | 台架试验 `trials.csv` 统计评估 | `node tools/tactile.js eval-trials examples/trials-synthetic-demo.csv` | 严格拒绝空白 `examples/trials.csv`；在明确标注 `synthetic_demo` 示范表上输出 Wilson 95% CI、TP/FP/FN、提前量中位数与最差峰压/滑移极值（支持 `--latex` / `--json`） |
@@ -27,7 +28,7 @@
 | 参数组合扫描 | `node tools/sweep.js` | `2250` 组通过，`BLOCK 1472`、`OBSERVE 350`、`RAISE 154`、`HOLD 146`、`TRIM 128` |
 | 10 任务策略竞技场 | `node tools/tactile.js arena` | 10 项闭环任务梯度通过：`Full-Stack Tactile Lab 100/100 (10/10)` > `Advisor + Incipient Peel 40/100 (4/10)` > `Static Friction Advisor 20/100 (2/10)` > `Open-Loop Fixed Force 0/100 (0/10)` |
 | 纳秒级实时性能压测 | `node tools/tactile.js stress --frames 400` | 4 条主链路全部通过 100 Hz (`< 10 ms`) 实时预算：768 taxels `p99 < 0.08 ms`（>55 kHz）、1920 taxels 5 指 3D `p99 < 0.25 ms`（>20 kHz）、全栈 + VLA `p99 < 0.15 ms`（>25 kHz）、实时监测摄入 `p99 < 0.25 ms`（>13 kHz） |
-| 打包清单校验与空目录解包 | `node tools/package.js --check` | 通过，显式清单 `158` 个文件（不含 `.git`，独立空目录解压复跑全套 10 门禁全部通过） |
+| 打包清单校验与空目录解包 | `node tools/package.js --check` | 通过，显式清单 `161` 个文件（不含 `.git`，独立空目录解压复跑全套 11 门禁全部通过） |
 | JSONL 混合输入与 A/B 差异 | `node tools/tactile.js diff --input examples/pinch.json --mu-a 0.65 --mu-b 0.28` | 4 帧对比通过：一致率 `25%`，最大 `required_N` 差 `4.188 N`，B 策略提前介入 `225 ms` |
 | 5 指灵巧手诊断与回放 | `node tools/doctor.js examples/dexterous.json` | 4 帧通过：`RAISE=2, HOLD=1, BLOCK=1`，首拦截为第 4 帧 `CONE`（关键触面 `P`），`max_skew=2 ms`，`hardware_validated: false` |
 | 多策略抓握基准评测 | `node tools/benchmark.js` | 6 场景 × 3 策略软件对照通过：局部过压场景 0 过压帧（对比固定 6 N 省力 `+74.7%`）、五指加水 0 摩擦锥越界帧、30 mm 偏心 60/60 检出 3D 倾覆告警且其余 5 场景 0 误报 |

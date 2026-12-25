@@ -14,6 +14,7 @@ const { runStress } = require('./stress');
 const Shield = require('../src/shield');
 const Sim2Real = require('../src/sim2real');
 const Exploration = require('../src/exploration');
+const WorldModel = require('../src/worldmodel');
 const SDK = require('../src/index');
 
 const root = path.resolve(__dirname, '..');
@@ -86,9 +87,13 @@ function runReleaseCheck(opts = {}) {
   const expOk = exp.summary.gp_nbv_active.mean_rmse_mm < 1.5
     && exp.summary.gp_nbv_active.mean_rmse_mm < exp.summary.random_probe.mean_rmse_mm
     && exp.summary.gp_nbv_active.mean_uncertainty_reduction_pct >= 85;
+  const wm = WorldModel.runWorldModelBenchmark();
+  const wmOk = wm.summary.predictive_mpc.pass_rate_pct === 100
+    && wm.summary.predictive_mpc.passed > wm.summary.reactive_advisor.passed
+    && wm.summary.predictive_mpc.mean_lead_over_reactive_ms > 0;
   const tests = checkTests(opts.skipTests === true);
 
-  const ok = audit.ok && sdk.ok && historical.ok && sweep.ok && arenaOk && stress.ok && shieldOk && s2rOk && expOk && tests.ok;
+  const ok = audit.ok && sdk.ok && historical.ok && sweep.ok && arenaOk && stress.ok && shieldOk && s2rOk && expOk && wmOk && tests.ok;
   return {
     ok,
     ready_for_local_release_review: ok,
@@ -123,6 +128,14 @@ function runReleaseCheck(opts = {}) {
         random_mean_rmse_mm: exp.summary.random_probe.mean_rmse_mm,
         uncertainty_reduction_pct: exp.summary.gp_nbv_active.mean_uncertainty_reduction_pct
       },
+      worldmodel_mpc: {
+        ok: wmOk,
+        latency_ms: wm.latency_ms,
+        open_loop_pct: wm.summary.open_loop.pass_rate_pct,
+        reactive_pct: wm.summary.reactive_advisor.pass_rate_pct,
+        mpc_pct: wm.summary.predictive_mpc.pass_rate_pct,
+        mean_lead_ms: wm.summary.predictive_mpc.mean_lead_over_reactive_ms
+      },
       tests
     },
     note: 'Local verification gate only — git push and GitHub Release require explicit user authorization.'
@@ -146,6 +159,7 @@ function formatMarkdown(r) {
     `| Adversarial VLA Safety Shield | **${mark(c.adversarial_shield.ok)}** | Unshielded ${c.adversarial_shield.unshielded_compliance_pct}% -> Shielded ${c.adversarial_shield.shielded_compliance_pct}% (0 drops / 0 crush / 0 veto bypass) |`,
     `| Sim-to-Real Domain Randomization | **${mark(c.sim2real_stress.ok)}** | ${c.sim2real_stress.episodes} episodes: Open ${c.sim2real_stress.open_loop_survival_pct}% / Static ${c.sim2real_stress.static_survival_pct}% -> Shielded ${c.sim2real_stress.adaptive_survival_pct}% [${c.sim2real_stress.adaptive_ci95_pct[0]}, ${c.sim2real_stress.adaptive_ci95_pct[1]}] |`,
     `| Active Tactile Exploration (GP-NBV) | **${mark(c.active_exploration.ok)}** | ${c.active_exploration.touches} touches: Random ${c.active_exploration.random_mean_rmse_mm} mm -> GP-NBV ${c.active_exploration.gp_mean_rmse_mm} mm (${c.active_exploration.uncertainty_reduction_pct}% unc drop) |`,
+    `| Short-Horizon World Model (MPC) | **${mark(c.worldmodel_mpc.ok)}** | ${c.worldmodel_mpc.latency_ms} ms delay: Open ${c.worldmodel_mpc.open_loop_pct}% / Reactive ${c.worldmodel_mpc.reactive_pct}% -> MPC ${c.worldmodel_mpc.mpc_pct}% (+${c.worldmodel_mpc.mean_lead_ms} ms lead) |`,
     `| Unit Test Suite | **${mark(c.tests.ok)}** | ${c.tests.skipped ? 'skipped (--skip-tests)' : `${c.tests.passed} passed, ${c.tests.failed} failed`} |`,
     '',
     `**Overall**: ${r.ok ? 'READY FOR LOCAL RELEASE REVIEW' : 'BLOCKED'}`,

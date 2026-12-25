@@ -84,6 +84,7 @@ node tools/tactile.js shield
 node tools/tactile.js thermal
 node tools/tactile.js sim2real
 node tools/tactile.js explore
+node tools/tactile.js worldmodel
 node tools/tactile.js diff --input examples/pinch.json --mu-a 0.65 --mu-b 0.28
 node tools/tactile.js stress
 node tools/tactile.js stream-bench
@@ -109,7 +110,7 @@ Use `Lab.open(record)` from `src/lab.js` for converted frames and results, or cr
 
 The CLI emits one JSON object per frame. The image is a numerical 16-bit grayscale PNG, **10 Pa per code**, row zero at the top. Load it without converting to 8-bit. The JSON file retains pitch, time, shear and full precision. Rebuild the standalone viewer after source changes with `node tools/build.js`.
 
-`node tools/package.js --check` verifies the 158-file archive allowlist, and `node tools/package.js --out <new-path.zip>` creates a local ZIP without `.git` (avoid overwriting prior release archives). The package script is a local archive helper. It does not publish anything.
+`node tools/package.js --check` verifies the 161-file archive allowlist, and `node tools/package.js --out <new-path.zip>` creates a local ZIP without `.git` (avoid overwriting prior release archives). The package script is a local archive helper. It does not publish anything.
 
 ## What it estimates
 

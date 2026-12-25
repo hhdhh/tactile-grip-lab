@@ -119,6 +119,11 @@ TOOLS = [
             'additionalProperties': False,
         },
     },
+    {
+        'name': 'tactile_worldmodel_eval',
+        'description': 'Run the 75 ms latency Short-Horizon Tactile Predictive World Model & Smith-Predictor MPC benchmark (open-loop vs reactive vs predictive MPC) and return JSON.',
+        'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
+    },
 ]
 
 
@@ -194,6 +199,8 @@ def call_tool(name, arguments):
     if name == 'tactile_active_explore':
         touches = max(4, min(36, int(args.get('touches', 12))))
         return _run_node(['tools/explore-bench.js', '--touches', str(touches), '--json'])
+    if name == 'tactile_worldmodel_eval':
+        return _run_node(['tools/worldmodel-bench.js', '--json'])
     raise ValueError(f'unknown tool: {name}')
 
 

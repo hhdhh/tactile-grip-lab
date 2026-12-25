@@ -6,17 +6,18 @@ const os = require('node:os');
 const path = require('node:path');
 const { generatePaperBundle, DISCLAIMER } = require('../tools/paper-bundle');
 
-test('paper-bundle exports 4 zero-script CSP SVG reports, consolidated LaTeX tables, and SHA-256 manifest', () => {
+test('paper-bundle exports 5 zero-script CSP SVG reports, consolidated LaTeX tables, and SHA-256 manifest', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tactile-paper-'));
   try {
     const res = generatePaperBundle(dir, { force: true, trials: 10, seed: 2026 });
-    assert.equal(res.manifest.engines_count, 25);
+    assert.equal(res.manifest.engines_count, 26);
     assert.equal(res.manifest.summary.arena_challenges, 10);
     assert.equal(res.manifest.summary.arena_top_score, 100);
     assert.equal(res.manifest.summary.shield_compliance_pct, 100);
+    assert.equal(res.manifest.summary.worldmodel_mpc_pass_pct, 100);
     assert.equal(res.manifest.disclaimer, DISCLAIMER);
 
-    for (const htmlFile of ['showcase.html', 'benchmark-report.html', 'sim2real-report.html', 'explore-report.html']) {
+    for (const htmlFile of ['showcase.html', 'benchmark-report.html', 'sim2real-report.html', 'explore-report.html', 'worldmodel-report.html']) {
       const content = fs.readFileSync(path.join(dir, htmlFile), 'utf8');
       assert.ok(content.includes("default-src 'none'"), `${htmlFile} missing strict CSP`);
       assert.ok(!content.includes('<script'), `${htmlFile} must be zero-script`);
@@ -25,7 +26,7 @@ test('paper-bundle exports 4 zero-script CSP SVG reports, consolidated LaTeX tab
     }
 
     const tex = fs.readFileSync(path.join(dir, 'tables.tex'), 'utf8');
-    assert.ok(tex.includes('Policy Arena') && tex.includes('Shielded VLA') && tex.includes('GP-NBV Active'));
+    assert.ok(tex.includes('Policy Arena') && tex.includes('Shielded VLA') && tex.includes('GP-NBV Active') && tex.includes('Predictive MPC'));
     assert.ok(fs.existsSync(path.join(dir, 'manifest.json')));
 
     // Refuse overwrite without --force

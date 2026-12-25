@@ -8,9 +8,9 @@ const { runReleaseCheck, formatMarkdown } = require('../tools/release-check');
 
 const root = path.resolve(__dirname, '..');
 
-test('src/index.js exports frozen unified namespace for all 25 core engines and matches src/index.d.ts', () => {
+test('src/index.js exports frozen unified namespace for all 26 core engines and matches src/index.d.ts', () => {
   assert.equal(Object.isFrozen(SDK), true);
-  assert.equal(SDK.ENGINES.length, 25);
+  assert.equal(SDK.ENGINES.length, 26);
   const dts = fs.readFileSync(path.join(root, 'src/index.d.ts'), 'utf8');
 
   for (const name of SDK.ENGINES) {
@@ -24,10 +24,10 @@ test('src/index.js exports frozen unified namespace for all 25 core engines and 
   assert.equal(step0.result.state, 'RAISE');
 });
 
-test('release-check verifies all 10 local release gates cleanly in --skip-tests mode', () => {
+test('release-check verifies all 11 local release gates cleanly in --skip-tests mode', () => {
   const report = runReleaseCheck({ skipTests: true, stressFrames: 40 });
   assert.equal(report.ok, true, JSON.stringify(report, null, 2));
-  assert.equal(report.checks.sdk_and_types.engines_exported, 25);
+  assert.equal(report.checks.sdk_and_types.engines_exported, 26);
   assert.equal(report.checks.arena.challenges, 10);
   assert.equal(report.checks.sweep.groups, 2250);
   assert.equal(report.checks.adversarial_shield.ok, true);
@@ -36,5 +36,7 @@ test('release-check verifies all 10 local release gates cleanly in --skip-tests 
   assert.ok(report.checks.sim2real_stress.adaptive_survival_pct >= 95);
   assert.equal(report.checks.active_exploration.ok, true);
   assert.ok(report.checks.active_exploration.gp_mean_rmse_mm < 1.5);
+  assert.equal(report.checks.worldmodel_mpc.ok, true);
+  assert.equal(report.checks.worldmodel_mpc.mpc_pct, 100);
   assert.ok(formatMarkdown(report).includes('READY FOR LOCAL RELEASE REVIEW'));
 });
