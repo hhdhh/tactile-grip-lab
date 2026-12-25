@@ -108,6 +108,17 @@ TOOLS = [
             'additionalProperties': False,
         },
     },
+    {
+        'name': 'tactile_active_explore',
+        'description': 'Run the 4-shape circular Gaussian-Process Active Tactile Exploration (GP-NBV) reconstruction benchmark and return JSON RMSE & antipodal grasp axes.',
+        'inputSchema': {
+            'type': 'object',
+            'properties': {
+                'touches': {'type': 'integer', 'minimum': 4, 'maximum': 36, 'description': 'Touch budget per shape (default 12)'},
+            },
+            'additionalProperties': False,
+        },
+    },
 ]
 
 
@@ -180,6 +191,9 @@ def call_tool(name, arguments):
         trials = max(4, min(60, int(args.get('trials', 15))))
         seed = int(args.get('seed', 2026))
         return _run_node(['tools/sim2real-bench.js', '--trials', str(trials), '--seed', str(seed), '--json'])
+    if name == 'tactile_active_explore':
+        touches = max(4, min(36, int(args.get('touches', 12))))
+        return _run_node(['tools/explore-bench.js', '--touches', str(touches), '--json'])
     raise ValueError(f'unknown tool: {name}')
 
 

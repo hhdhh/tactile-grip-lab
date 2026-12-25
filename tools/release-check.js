@@ -13,6 +13,7 @@ const { runArena } = require('./arena');
 const { runStress } = require('./stress');
 const Shield = require('../src/shield');
 const Sim2Real = require('../src/sim2real');
+const Exploration = require('../src/exploration');
 const SDK = require('../src/index');
 
 const root = path.resolve(__dirname, '..');
@@ -81,9 +82,13 @@ function runReleaseCheck(opts = {}) {
   const s2rOk = s2r.overall.adaptive_shielded.survival_rate_pct >= 95
     && s2r.overall.adaptive_shielded.survival_rate_pct > s2r.overall.static_advisor.survival_rate_pct + 40
     && s2r.overall.open_loop.survival_rate_pct <= 15;
+  const exp = Exploration.runExplorationBenchmark({ touches: 12, seed: 2026 });
+  const expOk = exp.summary.gp_nbv_active.mean_rmse_mm < 1.5
+    && exp.summary.gp_nbv_active.mean_rmse_mm < exp.summary.random_probe.mean_rmse_mm
+    && exp.summary.gp_nbv_active.mean_uncertainty_reduction_pct >= 85;
   const tests = checkTests(opts.skipTests === true);
 
-  const ok = audit.ok && sdk.ok && historical.ok && sweep.ok && arenaOk && stress.ok && shieldOk && s2rOk && tests.ok;
+  const ok = audit.ok && sdk.ok && historical.ok && sweep.ok && arenaOk && stress.ok && shieldOk && s2rOk && expOk && tests.ok;
   return {
     ok,
     ready_for_local_release_review: ok,
@@ -111,6 +116,13 @@ function runReleaseCheck(opts = {}) {
         adaptive_survival_pct: s2r.overall.adaptive_shielded.survival_rate_pct,
         adaptive_ci95_pct: s2r.overall.adaptive_shielded.wilson_ci95_pct
       },
+      active_exploration: {
+        ok: expOk,
+        touches: exp.touches_budget,
+        gp_mean_rmse_mm: exp.summary.gp_nbv_active.mean_rmse_mm,
+        random_mean_rmse_mm: exp.summary.random_probe.mean_rmse_mm,
+        uncertainty_reduction_pct: exp.summary.gp_nbv_active.mean_uncertainty_reduction_pct
+      },
       tests
     },
     note: 'Local verification gate only — git push and GitHub Release require explicit user authorization.'
@@ -133,6 +145,7 @@ function formatMarkdown(r) {
     `| Real-Time Stress (100 Hz) | **${mark(c.stress.ok)}** | Worst p99 ${c.stress.max_p99_ms} ms, min sustained ${c.stress.min_sustained_hz} Hz |`,
     `| Adversarial VLA Safety Shield | **${mark(c.adversarial_shield.ok)}** | Unshielded ${c.adversarial_shield.unshielded_compliance_pct}% -> Shielded ${c.adversarial_shield.shielded_compliance_pct}% (0 drops / 0 crush / 0 veto bypass) |`,
     `| Sim-to-Real Domain Randomization | **${mark(c.sim2real_stress.ok)}** | ${c.sim2real_stress.episodes} episodes: Open ${c.sim2real_stress.open_loop_survival_pct}% / Static ${c.sim2real_stress.static_survival_pct}% -> Shielded ${c.sim2real_stress.adaptive_survival_pct}% [${c.sim2real_stress.adaptive_ci95_pct[0]}, ${c.sim2real_stress.adaptive_ci95_pct[1]}] |`,
+    `| Active Tactile Exploration (GP-NBV) | **${mark(c.active_exploration.ok)}** | ${c.active_exploration.touches} touches: Random ${c.active_exploration.random_mean_rmse_mm} mm -> GP-NBV ${c.active_exploration.gp_mean_rmse_mm} mm (${c.active_exploration.uncertainty_reduction_pct}% unc drop) |`,
     `| Unit Test Suite | **${mark(c.tests.ok)}** | ${c.tests.skipped ? 'skipped (--skip-tests)' : `${c.tests.passed} passed, ${c.tests.failed} failed`} |`,
     '',
     `**Overall**: ${r.ok ? 'READY FOR LOCAL RELEASE REVIEW' : 'BLOCKED'}`,

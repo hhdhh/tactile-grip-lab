@@ -72,7 +72,7 @@ function checkEngines() {
   const engines = [
     'grip', 'input', 'lab', 'monitor', 'sources', 'wrench',
     'incipient', 'fingerprint', 'hand', 'physics', 'compliance',
-    'pipeline', 'manipulation', 'texture', 'bimanual', 'semantic', 'health', 'visuotactile', 'assembly', 'estimator', 'cable', 'shield', 'thermal', 'sim2real'
+    'pipeline', 'manipulation', 'texture', 'bimanual', 'semantic', 'health', 'visuotactile', 'assembly', 'estimator', 'cable', 'shield', 'thermal', 'sim2real', 'exploration'
   ];
   const loaded = {};
   for (const name of engines) {
