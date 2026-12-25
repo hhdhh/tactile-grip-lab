@@ -1,4 +1,4 @@
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -31,6 +31,7 @@
   let compAnalyzer=null, compReport=null, compGT=null, compTrace=[], compDepth=0.35;
   let pivotSim=null, pivotSnap=null, texSpec=null, gaitSnap=null;
   let bimanSim=null, bimanSnap=null;
+  let healthSnap=null;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -46,6 +47,49 @@
   const tLabels={SMOOTH_STATIC:'平滑静接触',PERIODIC_TEXTURE:'周期性纹理',BROADBAND_ROUGH:'宽带粗糙表面',MICRO_SLIP_CHATTER:'⚠ 高频微滑颤振'};
   const bLabels={DONOR_HOLDING:'交出方独持',RECEIVER_CONTACT:'接手方初触建立',LOAD_TRANSFER:'双臂平滑转移载荷',
     RECEIVER_SECURED:'接手稳固，允许放手',HANDOVER_ABORT_HOLD:'⚠ 交接中止 · 禁止放手'};
+  const hlLabels={HEALTHY:'阵列健康 (HEALTHY)',REPAIRABLE_WITH_WARNINGS:'局部坏点可修复（附告警）',DEGRADED_OBSERVE_ONLY:'⚠ 严重损坏 · 强制降级只观察'};
+
+  function drawHealthPanel(rep,rawPad){
+    const panel=$('healthPanel');
+    if(!rep || !rawPad){panel.hidden=true;return;}
+    panel.hidden=false;
+    txt('hlStatus',hlLabels[rep.status]??rep.status);
+    panel.dataset.alert=rep.status==='DEGRADED_OBSERVE_ONLY'?'danger':rep.status==='REPAIRABLE_WITH_WARNINGS'?'true':'false';
+    txt('hlScore',`${rep.health_score} / 100`);
+    txt('hlFaults',`${rep.fault_count} 格 (${(rep.faulty_ratio*100).toFixed(1)}%)`);
+    txt('hlDrift',`${fmt(rep.baseline_drift_Pa/1000,2)} kPa`+(rep.recalibration_needed?'（建议校零）':''));
+    txt('hlCopErr',rep.cop_error_mm===null?'—（禁止修复）':`${fmt(rep.cop_error_mm,2)} mm`);
+    txt('hlForce',rep.repaired_normal_N===null?`${fmt(rep.raw_normal_N,2)} N → 禁止估计`:`${fmt(rep.raw_normal_N,2)} → ${fmt(rep.repaired_normal_N,2)} N`);
+    txt('hlRepair',rep.repair_allowed?`已邻域修复 ${rep.repaired_count} 格（仅诊断副本）`:'坏点 >15%，按 fail-closed 拒修');
+
+    const cv=$('healthCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    const drawGrid=(grid,ox,oy,cellW,cellH,title,faults)=>{
+      ctx.fillStyle='#4f6666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText(title,ox+(grid[0].length*cellW)/2,oy-10);
+      grid.forEach((row,r)=>row.forEach((v,c)=>{
+        ctx.fillStyle=colors[Math.min(255,Math.max(0,Math.round(255*v/100000)))];
+        ctx.fillRect(ox+c*cellW,oy+r*cellH,cellW-1,cellH-1);
+      }));
+      if(faults){
+        ctx.strokeStyle='#d63322';ctx.lineWidth=1.8;
+        for(const f of faults)ctx.strokeRect(ox+f.c*cellW,oy+f.r*cellH,cellW-1,cellH-1);
+      }
+    };
+    const rowsN=rawPad.p_Pa.length,colsN=rawPad.p_Pa[0].length;
+    const cell=Math.floor(Math.min(220/rowsN,250/colsN));
+    drawGrid(rawPad.p_Pa,72,40,cell,cell,'原始故障阵（红框为坏点）',rep.faults);
+    if(rep.repaired_p_Pa){
+      drawGrid(rep.repaired_p_Pa,390,40,cell,cell,'邻域修复 + 去漂诊断估计',null);
+    } else {
+      ctx.fillStyle='#fbeae5';ctx.strokeStyle='#d89c8e';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.roundRect(350,40,colsN*cell+40,rowsN*cell,8);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#8c2a1b';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+      ctx.fillText('坏点占比超限 (>15%)',350+(colsN*cell+40)/2,135);
+      ctx.font='12px sans-serif';
+      ctx.fillText('fail-closed 禁止空间插补，请检修硬件',350+(colsN*cell+40)/2,162);
+    }
+  }
 
   function drawBimanPanel(b,w){
     const panel=$('bimanPanel');
@@ -747,14 +791,15 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
     drawCompliancePanel(!data && scene===14 ? compReport : null, !data && scene===14 ? compGT : null);
     drawManipPanel(!data && scene===15 ? pivotSnap : null, !data && scene===15 ? texSpec : null, !data && scene===15 ? gaitSnap : null);
+    drawHealthPanel(!data && scene===17 ? healthSnap : null, !data && scene===17 ? current.pads[0] : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -833,6 +878,22 @@
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===17){
+      const base=Lab.frame(cfg,t,q,{});
+      const modeVal=$('healthFaultMode').value;
+      if(modeVal==='mixed_repairable'){
+        base.pads[0]=Health.injectFaults(base.pads[0],{hotCells:[[3,2,138000],[18,12,135000]],deadCells:[[11,7],[12,8]],driftPa:4000});
+      } else if(modeVal==='severe_degraded'){
+        const hotCells=[];for(let r=0;r<10;r++)for(let c=0;c<7;c++)hotCells.push([r,c,132000]);
+        base.pads[0]=Health.injectFaults(base.pads[0],{hotCells,driftPa:3500});
+      }
+      current=base;
+      healthSnap=Health.analyzePad(current.pads[0]);
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -863,12 +924,13 @@
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
     $('manipControls').hidden=scene!==15;
     $('bimanControls').hidden=scene!==16;
+    $('healthControls').hidden=scene!==17;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -880,6 +942,7 @@
       scene===14 ? '柔顺物体防压溃实验：切换薄壁纸杯、熟透草莓、空蛋壳与金属罐，观察力-形变曲线上的屈曲失稳点，并对比有无防压溃停夹保护。' :
       scene===15 ? '手内灵巧操作与频谱纹理：在防滑下限与锁死上限之间实现受控重力旋转，并实时用零依赖 Hann-FFT 区分周期纹路、粗糙表面与高频微滑颤振。' :
       scene===16 ? '双手触觉交接状态机：接手方必须独立承担满载并连续通过驻留校验才允许交出方放手；若中途接手打滑或双臂拉扯，立即中止交接并锁死稳握，同时实时输出具身智能 VLA 触觉语义词元。' :
+      scene===17 ? '触觉阵列健康自检与坏点修复：对比原始坏点/热零漂阵列与保守邻域修复估计场，观察 CoP 与法向力误差校正；当坏点超过 15% 时按 fail-closed 禁止修复。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
     if(scene===16){
       const totalLoad=Number($('mass').value)*9.81/1000;
@@ -962,6 +1025,7 @@
   $('pivotMode').onchange=init;
   $('texKind').onchange=init;
   $('bimanMode').onchange=init;
+  $('healthFaultMode').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));

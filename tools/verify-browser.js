@@ -546,7 +546,30 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(bimanAbort.overflow,false,'horizontal overflow in bimanual slip abort');
     if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-bimanual-handover-abort.png'),true);
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics/compliance/manip/bimanual pages');
+    // Verify Sensor Health & Dead-Taxel Repair preset (17): repairable faults + fail-closed degraded mode!
+    await tab.evalJS(`document.querySelector('button[data-scene="17"]').click(); true`);
+    const healthRepair=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('healthPanel');
+      const st=document.getElementById('hlStatus')?.textContent||'';
+      if(!panel || panel.hidden || !st.includes('可修复'))return null;
+      return {st,score:document.getElementById('hlScore')?.textContent,force:document.getElementById('hlForce')?.textContent,
+        overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),3000,'sensor health repairable faults');
+    assert.equal(healthRepair.overflow,false,'horizontal overflow in health repair studio');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-health-repair.png'),true);
+
+    await tab.evalJS(`(()=>{
+      const sel=document.getElementById('healthFaultMode');
+      sel.value='severe_degraded';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    const healthDegraded=await waitFor(()=>tab.evalJS(`(()=>{
+      const st=document.getElementById('hlStatus')?.textContent||'';
+      return st.includes('强制降级') ? {st,repair:document.getElementById('hlRepair')?.textContent} : null;
+    })()`),3000,'sensor health severe degraded fail-closed');
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics/compliance/manip/bimanual/health pages');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -580,6 +603,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         compliance_papercup:cupBuckle.cls,compliance_strawberry:berrySoft.cls,
         manip_pivot:manipState.st,manip_gait:manipState.gait,texture_chatter:slipFft.sig,
         bimanual_ok:bimanOk.ph,bimanual_abort:bimanAbort.ph,
+        health_repair:healthRepair.st,health_degraded:healthDegraded.st,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});
