@@ -4,11 +4,21 @@
 
 ---
 
-## 1. 统一命令行入口（Unified CLI）
+## 1. 统一命令行入口与零依赖 SDK
 
 ```sh
 node tools/tactile.js help
 node tools/tactile.js info --json
+node tools/tactile.js release-check
+```
+
+在 Node.js 或 TypeScript 项目中可直接引入统一冻结入口 [src/index.js](../src/index.js)（配套零依赖类型声明 [src/index.d.ts](../src/index.d.ts)）：
+
+```js
+const Tactile = require('./src');
+const pipe = Tactile.createPipeline(recordingHeader);
+const out = pipe.step(frame, frame.t_ms);
+const vla = Tactile.Semantic.tokenizeStep(out);
 ```
 
 所有原有脚本（`tools/live.js`、`tools/replay.js`、`tools/stream.js` 等）均保持 100% 独立兼容。

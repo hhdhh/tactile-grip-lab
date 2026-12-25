@@ -40,7 +40,8 @@
 ### 7. 手内灵巧操作规划、FFT 触觉微振频谱与一键健康审计
 - **手内重力旋转走廊与多指步态重抓规划**（`src/manipulation.js`）：计算受控重力旋转的安全法向力走廊 $[N_{\min,\mathrm{slide}}, N_{\max,\mathrm{pivot}}]$（几何不可行时 fail-closed 返回 `null`），并在多指灵巧手上评估单指抬离后剩余手指的 3D 力封闭与摩擦余量，禁止抬离唯一对向拇指并排序安全换指候选。
 - **零依赖 Hann-FFT 触觉微振与表面纹理频谱分析**（`src/texture.js`）：去直流加 Hann 窗计算单边功率谱、主频、频谱质心、Wiener 平坦度与高频占比，区分平滑静接触、周期条纹、宽带粗糙与高频微滑颤振（不冒充材质身份）；已在离线实验台集成「手内旋转与纹理」预设（`demo.html`）。
-- **一键全仓架构与零依赖安全审计**（`tools/audit.js`、`node tools/tactile.js audit`）：自动核验零第三方依赖、回环仅 `GET` 安全约束、离线 CSP 无外链、`demo.html` 构建同步、126 文件打包清单与 21 个核心引擎加载状态。
+- **一键全仓架构与零依赖安全审计**（`tools/audit.js`、`node tools/tactile.js audit`）：自动核验零第三方依赖、回环仅 `GET` 安全约束、离线 CSP 无外链、`demo.html` 构建同步、130 文件打包清单与 21 个核心引擎加载状态。
+- **统一 SDK 入口、零依赖 TypeScript 类型声明与一键发布候选门禁**（`src/index.js`、`src/index.d.ts`、`tools/release-check.js`、`demo.html` 预设分组导航）：冻结导出全部 21 个核心引擎并提供完整 `.d.ts` 类型提示；`node tools/tactile.js release-check` 一键串联审计、SDK 类型、历史 `v0.3.0` 资产保护、2250 扫参、8 任务策略竞技场、100 Hz 压测与全量单测；离线实验台 22 个预设升级为 5 组分类筛选 + 紧凑双行排版。
 
 ### 8. 双臂协同、视触融合、精密插装、在线辨识、柔性线缆随动与全栈 VLA/MCP
 - **双手触觉协同与 fail-closed 交接状态机**（`src/bimanual.js`、`demo.html` 预设「双手协同与交接」）：支持双臂共搬载荷均衡与水平对抗拉扯检测（`INTERNAL_TENSION_CONFLICT`）；交接时要求接手方独立承担满载且连续通过稳固驻留校验后才许可交出方放手，若中途接手打滑或双臂拉扯，立即锁存 `HANDOVER_ABORT_HOLD` 禁止放手。

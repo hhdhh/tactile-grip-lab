@@ -1467,6 +1467,12 @@
     history=rows.slice(Math.max(0,i-159),i+1).map(value);draw(rebuild);
   }
   $('scenes').onclick=e=>{if(e.target.dataset.scene!==undefined)preset(Number(e.target.dataset.scene));};
+  if($('sceneGroups'))$('sceneGroups').onclick=e=>{
+    const grp=e.target.dataset.group;
+    if(!grp)return;
+    document.querySelectorAll('#sceneGroups button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===grp)));
+    document.querySelectorAll('#scenes button').forEach(b=>{b.hidden=grp!=='all' && b.dataset.grp!==grp;});
+  };
   for(const id of ['mass','mu','q'])$(id).oninput=init;
   $('handProfile').onchange=init;
   $('tendonSpot').onchange=init;
