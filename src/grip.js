@@ -46,11 +46,35 @@ const Grip = (() => {
       tangent_N:s == null ? null : Math.hypot(...s), up_N:s == null ? null : s[1]};
   }
 
-  // A scalar reference q per side. Tripod splits the opposing side equally.
+  // A scalar reference q per side. Tripod splits the opposing side equally;
+  // multifinger generalizes parallel-opposing sides whose shares each sum to 1.
   const models = {pinch:[['L','R'],[1,1]], tripod:[['T','I','M'],[1,0.5,0.5]]};
-  function contactLimits(c) {
+  const validId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(id);
+  function modelSpec(c) {
+    if (c.model === 'observe') { ok(c.fingers === undefined, 'FINGERS'); return null; }
+    if (c.model !== 'multifinger') {
+      ok(c.fingers === undefined, 'FINGERS');
+      const [ids, shares] = models[c.model];
+      return Object.freeze({ids: Object.freeze([...ids]), shares: Object.freeze([...shares])});
+    }
+    const raw = c.fingers;
+    ok(Array.isArray(raw) && raw.length >= 2 && raw.length <= 16, 'FINGERS');
+    let sumA = 0, sumB = 0, countA = 0, countB = 0;
+    const ids = [], shares = [];
+    for (const f of raw) {
+      ok(f && typeof f === 'object' && !Array.isArray(f) &&
+        Object.keys(f).every(k => ['id', 'side', 'share'].includes(k)), 'FINGERS');
+      ok(validId(f.id) && ['a', 'b'].includes(f.side) && num(f.share, 1e-4, 1), 'FINGERS');
+      if (f.side === 'a') { sumA += f.share; countA++; } else { sumB += f.share; countB++; }
+      ids.push(f.id); shares.push(f.share);
+    }
+    ok(new Set(ids).size === ids.length && countA > 0 && countB > 0 &&
+      Math.abs(sumA - 1) <= 1e-6 && Math.abs(sumB - 1) <= 1e-6, 'FINGERS');
+    return Object.freeze({ids: Object.freeze(ids), shares: Object.freeze(shares)});
+  }
+  function contactLimits(c, spec) {
     if (c.contacts===undefined) return null;
-    const ids=models[c.model]?.[0];
+    const ids=spec?.ids;
     ok(ids && c.contacts && Object.keys(c.contacts).length===ids.length,'CONTACTS');
     return Object.freeze(ids.map(id=>{
       const x=c.contacts[id];
@@ -66,7 +90,7 @@ const Grip = (() => {
 
   class Advisor {
     constructor(c) {
-      ok(c && ['pinch','tripod','observe'].includes(c.model), 'MODEL');
+      ok(c && ['pinch','tripod','multifinger','observe'].includes(c.model), 'MODEL');
       ok(num(c.limit_N,0.01,1e5) && num(c.limit_Pa,1,1e9), 'LIMITS');
       if (c.model !== 'observe') {
         ok(num(c.load_N,0.01,1e5) && num(c.mu,0.001,10) && num(c.factor,1.01,10)
@@ -75,7 +99,8 @@ const Grip = (() => {
       ok(c.max_skew_ms===undefined || num(c.max_skew_ms,0,100),'SYNC');
       const {uncertainty_N=0}=c;
       ok(num(uncertainty_N,0,1e5),'UNCERTAINTY');
-      this.limits=contactLimits(c);
+      this.spec=modelSpec(c);
+      this.limits=contactLimits(c,this.spec);
       if (c.motion_guard!==undefined) {
         const g=c.motion_guard;
         ok(g && num(g.speed_mm_s,0.001,1e6) && num(g.dwell_ms,1,1e5) &&
@@ -83,7 +108,8 @@ const Grip = (() => {
         this.guard=Object.freeze({...g});
       }
       this.tracks=[];
-      this.c=Object.freeze({...c,uncertainty_N});
+      const fingers=c.fingers?Object.freeze(c.fingers.map(f=>Object.freeze({id:f.id,side:f.side,share:f.share}))):undefined;
+      this.c=Object.freeze({...c,uncertainty_N,...(fingers?{fingers}:{})});
       this.last=null;
     }
     step(frame, now_ms) {
@@ -140,7 +166,7 @@ const Grip = (() => {
       }
       const names=pads.map(p=>p.id);
       ok(new Set(names).size===pads.length, 'DUPLICATE_ID');
-      if (c.model!=='observe') ok(names.join()===models[c.model][0].join(), 'PAD_ORDER');
+      if (this.spec) ok(names.join()===this.spec.ids.join(), 'PAD_ORDER');
       const key=JSON.stringify(pads.map(p=>[p.id,p.rows,p.cols,p.pitch_mm]));
       ok(!this.geometry || this.geometry===key, 'GEOMETRY');
       this.geometry=key;
@@ -165,7 +191,7 @@ const Grip = (() => {
       if (pads.some((p,i)=>(p.twist_Nmm!==null)!==(limits[i].radius!==undefined)))
         return skip('OBSERVE','TWIST_INCOMPLETE');
       if (pads.some(p=>p.normal_N-e<0.05)) return skip('BLOCK','CONTACT');
-      const [,b]=models[c.model];
+      const b=this.spec.shares;
       const q=pads.map((p,i)=>p.normal_N/b[i]);
       for (const [i,p] of pads.entries()) {
         const {mu}=limits[i];

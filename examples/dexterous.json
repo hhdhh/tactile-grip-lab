@@ -1,0 +1,81 @@
+{
+  "format": "taxels/1",
+  "config": {
+    "model": "multifinger",
+    "fingers": [
+      {"id": "T", "side": "a", "share": 1},
+      {"id": "I", "side": "b", "share": 0.35},
+      {"id": "M", "side": "b", "share": 0.3},
+      {"id": "R", "side": "b", "share": 0.2},
+      {"id": "P", "side": "b", "share": 0.15}
+    ],
+    "load_N": 2.943,
+    "mu": 0.6,
+    "factor": 1.4,
+    "limit_N": 8,
+    "limit_Pa": 120000,
+    "rate_N_s": 2,
+    "uncertainty_N": 0.02,
+    "max_skew_ms": 5,
+    "contacts": {
+      "T": {"mu": 0.55, "torsion_radius_mm": 10},
+      "I": {"limit_N": 4},
+      "M": {"limit_N": 4},
+      "R": {"limit_N": 3},
+      "P": {"mu": 0.45, "limit_N": 2.2}
+    }
+  },
+  "layout": [
+    {
+      "id": "T", "rows": 2, "cols": 2, "pitch_mm": 5, "unit": "counts",
+      "full_scale": 4095,
+      "lut": [[10, 0], [210, 20000], [610, 60000], [1010, 120000]]
+    },
+    {"id": "I", "rows": 2, "cols": 3, "pitch_mm": 4, "unit": "kPa", "rotate_deg": 90},
+    {"id": "M", "rows": 2, "cols": 3, "pitch_mm": 4, "unit": "kPa", "rotate_deg": 90},
+    {"id": "R", "rows": 2, "cols": 2, "pitch_mm": 4, "unit": "N", "rotate_deg": 270},
+    {"id": "P", "rows": 2, "cols": 2, "pitch_mm": 5, "unit": "Pa"}
+  ],
+  "frames": [
+    {
+      "t_ms": 10, "phase": "free", "slip": false,
+      "pads": [
+        {"id": "T", "status": "ok", "t_ms": 10, "values": [410, 410, 410, 410], "shear_N": [0, 1.4715], "twist_Nmm": 1.5},
+        {"id": "I", "status": "ok", "t_ms": 9, "values": [10, 20, 15, 10, 20, 12.5], "shear_N": [0, 0.515025]},
+        {"id": "M", "status": "ok", "t_ms": 9, "values": [10, 15, 12.5, 10, 15, 12.5], "shear_N": [0, 0.44145]},
+        {"id": "R", "status": "ok", "t_ms": 8, "values": [0.2, 0.2, 0.2, 0.2], "shear_N": [0, 0.2943]},
+        {"id": "P", "status": "ok", "t_ms": 8, "values": [6000, 6000, 6000, 6000], "shear_N": [0, 0.220725]}
+      ]
+    },
+    {
+      "t_ms": 35, "phase": "free", "slip": false,
+      "pads": [
+        {"id": "T", "status": "ok", "t_ms": 35, "values": [415, 415, 415, 415], "shear_N": [0, 1.4715], "twist_Nmm": 1.5},
+        {"id": "I", "status": "ok", "t_ms": 34, "values": [10.125, 20.25, 15.1875, 10.125, 20.25, 12.65625], "shear_N": [0, 0.515025]},
+        {"id": "M", "status": "ok", "t_ms": 34, "values": [10.125, 15.1875, 12.65625, 10.125, 15.1875, 12.65625], "shear_N": [0, 0.44145]},
+        {"id": "R", "status": "ok", "t_ms": 33, "values": [0.2025, 0.2025, 0.2025, 0.2025], "shear_N": [0, 0.2943]},
+        {"id": "P", "status": "ok", "t_ms": 33, "values": [6075, 6075, 6075, 6075], "shear_N": [0, 0.220725]}
+      ]
+    },
+    {
+      "t_ms": 60, "phase": "free", "slip": false,
+      "pads": [
+        {"id": "T", "status": "ok", "t_ms": 60, "values": [530, 530, 530, 530], "shear_N": [0, 1.4715], "twist_Nmm": 1.5},
+        {"id": "I", "status": "ok", "t_ms": 59, "values": [13, 26, 19.5, 13, 26, 16.25], "shear_N": [0, 0.515025]},
+        {"id": "M", "status": "ok", "t_ms": 59, "values": [13, 19.5, 16.25, 13, 19.5, 16.25], "shear_N": [0, 0.44145]},
+        {"id": "R", "status": "ok", "t_ms": 58, "values": [0.26, 0.26, 0.26, 0.26], "shear_N": [0, 0.2943]},
+        {"id": "P", "status": "ok", "t_ms": 58, "values": [7800, 7800, 7800, 7800], "shear_N": [0, 0.220725]}
+      ]
+    },
+    {
+      "t_ms": 85, "phase": "free", "slip": false,
+      "pads": [
+        {"id": "T", "status": "ok", "t_ms": 85, "values": [530, 530, 530, 530], "shear_N": [-0.28, 1.4715], "twist_Nmm": 1.5},
+        {"id": "I", "status": "ok", "t_ms": 84, "values": [13, 26, 19.5, 13, 26, 16.25], "shear_N": [0, 0.515025]},
+        {"id": "M", "status": "ok", "t_ms": 84, "values": [13, 19.5, 16.25, 13, 19.5, 16.25], "shear_N": [0, 0.44145]},
+        {"id": "R", "status": "ok", "t_ms": 83, "values": [0.26, 0.26, 0.26, 0.26], "shear_N": [0, 0.2943]},
+        {"id": "P", "status": "ok", "t_ms": 83, "values": [7800, 7800, 7800, 7800], "shear_N": [0.28, 0.220725]}
+      ]
+    }
+  ]
+}

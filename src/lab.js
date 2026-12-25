@@ -2,24 +2,29 @@
 'use strict';
 const Lab = ((api, source) => {
   function frame(c,t,q,opts={}) {
-    const tripod=c.model==='tripod';
+    const tripod=c.model==='tripod', multi=c.model==='multifinger';
     const load=c.load_N+(opts.pour ? 1.5*Math.min(1,t/3000) : 0);
     const migration=opts.drift ? Math.max(0,Math.min(1,(t-500)/300)) : 0;
-    const names=tripod ? ['T','I','M'] : ['L','R'];
-    const pads=names.map((id,i)=>{
-      const share=tripod && i>0 ? 0.5 : 1;
+    const peelShift=opts.peel ? 2.4*Math.sin(Math.min(Math.PI/2,Math.max(0,(t-300)/700))) : 0;
+    const specs=multi ? c.fingers.map(f=>({id:f.id,share:f.share,opp:f.side==='b'}))
+      : (tripod ? ['T','I','M'] : ['L','R']).map((id,i)=>({id,share:tripod && i>0 ? 0.5 : 1,opp:i>0}));
+    const pads=specs.map(({id,share,opp},i)=>{
       const d=1.25, k=opts.spot && !i ? 0.44 : 1;
-      const x=7.5+(i ? 1 : -1)*0.8+0.8*Math.sin(t/750+i);
-      const y=11.5+1.2*Math.cos(t/950+i*2)+(i===2 ? 2 : 0)+(i===0 ? 5*migration : 0);
+      const x=7.5+(opp ? 1 : -1)*0.8+0.8*Math.sin(t/750+i);
+      const y=11.5+1.2*Math.cos(t/950+i*2)+(multi ? (i>=2 ? 1.5*(i-1) : 0) : (i===2 ? 2 : 0))+(i===0 ? 5*migration : 0);
       let sum=0;
       const grid=Array.from({length:24},(_,r)=>Array.from({length:16},(_,col)=>{
-        const dx=col-x+(r-y)*(i ? -0.15 : 0.13);
-        const v=Math.exp(-0.5*((dx/2.1)**2+((r-y)/3.4)**2)/(k*k));
+        const dx=col-x+(r-y)*(opp ? -0.15 : 0.13);
+        let v=Math.exp(-0.5*((dx/2.1)**2+((r-y)/3.4)**2)/(k*k));
+        if (opts.peel && i===0) {
+          const halo=0.45*Math.exp(-0.5*((dx/3.2)**2+((r-(y-peelShift))/4.5)**2));
+          v=v+halo;
+        }
         sum+=v;return v;
       }));
       const scale=q*share*1e6/(sum*d*d);
       const p_Pa=grid.map(row=>row.map(v=>v*scale));
-      const side=opts.drift ? (i===0 ? 0.35 : -0.35*share) : 0;
+      const side=opts.drift ? (opp ? -0.35*share : 0.35*share) : 0;
       const shear_N=opts.normalOnly ? null : [side,opts.supported ? 0 : load*share/2];
       return {id,pitch_mm:d,status:'ok',p_Pa,shear_N};
     });

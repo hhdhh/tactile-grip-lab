@@ -29,6 +29,52 @@ test('per-cell zero and gain preserve the physical scale; orientation only chang
   a.deepEqual(out.shear_N,[-1,0]);
   a.deepEqual(Lab.open(record({flip_y:true})).recording.frames[0].pads[0].p_Pa,[[30000,40000],[10000,20000]]);
 });
+test('optional rotate_deg rotates taxels clockwise without altering physical force or calibration indices',()=>{
+  const rect={id:'tip',rows:2,cols:3,pitch_mm:5,unit:'kPa'};
+  const raw=[1,2,3,4,5,6];
+  const openRot=extra=>Lab.open({format:'taxels/1',config,layout:[{...rect,...extra}],frames:[
+    {t_ms:25,slip:false,phase:'free',pads:[{id:'tip',status:'ok',values:raw}]}
+  ]});
+  a.deepEqual(openRot({rotate_deg:0}).recording.frames[0].pads[0].p_Pa,[[1000,2000,3000],[4000,5000,6000]]);
+  const r90=openRot({rotate_deg:90});
+  a.deepEqual(r90.recording.frames[0].pads[0].p_Pa,[[4000,1000],[5000,2000],[6000,3000]]);
+  a.equal(r90.results[0].pads[0].rows,3);a.equal(r90.results[0].pads[0].cols,2);
+  a.equal(r90.results[0].pads[0].normal_N,openRot({}).results[0].pads[0].normal_N);
+  a.deepEqual(openRot({rotate_deg:180}).recording.frames[0].pads[0].p_Pa,[[6000,5000,4000],[3000,2000,1000]]);
+  a.deepEqual(openRot({rotate_deg:270}).recording.frames[0].pads[0].p_Pa,[[3000,6000],[2000,5000],[1000,4000]]);
+  const calRot=Lab.open(record({...calibration,flip_x:true,rotate_deg:90},{values:[30,31,132,333]}));
+  a.deepEqual(calRot.recording.frames[0].pads[0].p_Pa,[[40000,20000],[30000,10000]]);
+  for(const bad of [45,-90,360,'90',null])a.throws(()=>openRot({rotate_deg:bad}),/ORIENTATION/);
+});
+test('piecewise-linear LUT supports shared and per-cell calibration without silent extrapolation',()=>{
+  const lut=[[10,0],[110,10000],[210,50000]];
+  const shared=Lab.open(record({unit:'counts',full_scale:4095,lut},{values:[10,60,110,160]}));
+  a.deepEqual(shared.recording.frames[0].pads[0].p_Pa,[[0,5000],[10000,30000]]);
+  a.equal(shared.results[0].pads[0].normal_N,1.125);
+
+  // Per-cell LUT respects raw pre-flip/pre-rotate cell indexing and copies caller arrays.
+  const perCell=[[[0,0],[100,10000]],[[0,0],[100,20000]],[[0,0],[100,30000]],[[0,0],[100,40000]]];
+  const cfg=record({unit:'counts',full_scale:4095,lut:perCell,flip_x:true,rotate_deg:90},{values:[50,50,50,50]});
+  const s=new Lab.Session(cfg);
+  perCell[0][1][1]=999999; // mutation after construction must not affect calibrated output
+  const out=s.push(cfg.frames[0],25).frame.pads[0].p_Pa;
+  // pre-flip: [5000,10000 / 15000,20000], flip_x: [[10000,5000],[20000,15000]], rot90: [[20000,10000],[15000,5000]]
+  a.deepEqual(out,[[20000,10000],[15000,5000]]);
+
+  // Fail-closed bounds and invalid calibration configs.
+  a.throws(()=>Lab.open(record({unit:'counts',full_scale:4095,lut},{values:[9,60,110,160]})),/BELOW_ZERO/);
+  a.throws(()=>Lab.open(record({unit:'counts',full_scale:4095,lut},{values:[10,60,110,211]})),/OUT_OF_RANGE/);
+  a.throws(()=>Lab.open(record({unit:'counts',full_scale:4095,lut},{values:[10,60,110,4095]})),/SATURATED/);
+  for(const bad of [
+    {unit:'kPa',lut},
+    {unit:'counts',full_scale:4095,lut,zero:10,Pa_per_count:100},
+    {unit:'counts',full_scale:4095,lut:[[10,0]]},
+    {unit:'counts',full_scale:4095,lut:[[10,0],[10,5000]]},
+    {unit:'counts',full_scale:4095,lut:[[10,5000],[20,4000]]},
+    {unit:'counts',full_scale:200,lut:[[10,0],[200,10000]]},
+    {unit:'counts',full_scale:4095,lut:[[[0,0],[10,1000]]]}
+  ])a.throws(()=>Lab.open(record(bad,{values:[10,10,10,10]})),/CALIBRATION/);
+});
 test('never guess calibration, accept clipped counts, or coerce invalid payloads',()=>{
   for(const [spec,reading,re] of [
     [{unit:'counts'},{},/CALIBRATION/],[{...calibration,zero:[0]},{},/CALIBRATION/],
