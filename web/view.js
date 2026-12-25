@@ -1,4 +1,4 @@
-/* global Grip, Lab */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -23,15 +23,209 @@
   });
   const key=$('key').getContext('2d');
   colors.forEach((v,i)=>{key.fillStyle=v;key.fillRect(i,0,1,12);});
-  let scene=0,t=0,q=4,playing=true,ctrl,cfg,current,result,history=[],data,rows,index=0,probe;
+  let scene=0,t=0,q=4,playing=true,ctrl,cfg,current,result,history=[],data,rows,index=0,probe,capture=null;
+  let view3d=false,yaw=-0.62,pitch=0.72,drag=null;
+  let audioOn=false,audioCtx=null,lastBeep=0;
+  const incipient=new Incipient.IncipientDetector({peel_speed_mm_s:3,dwell_frames:2});
+  let incReport=null, sandbox=null, physSnap=null;
   const maps=[];
-  let library=new Lab.Library(),clip=[],firstBlock=-1;
+  let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
+  const wLabels={BALANCED:'3D 平衡',SUPPORTED:'有外部支撑',OBSERVE:'仅观察',MARGINAL:'逼近内接锥',
+    FORCE_IMBALANCE:'合力失衡',TIPPING_RISK:'倾覆力矩风险',SLIP_RISK:'超出摩擦锥'};
+  const iLabels={STABLE:'稳定接触',PRE_SLIP_CANDIDATE:'初滑候选（剥离）',MIGRATING:'核心持续漂移'};
+  const taxLabels={POWER_PALM_ENVELOPING:'全掌包络抓握',MULTI_FINGER_PRECISION:'多指精密抓握',TRIPOD:'三指精抓',
+    PRECISION_PINCH:'双指捏持',SINGLE_TOUCH:'单点接触',NO_CONTACT:'无接触'};
+  const pLabels={STICK:'粘着稳定 (STICK)',INCIPIENT_PEEL:'弹性体局部剥离 (PEEL)',GROSS_SLIP:'宏观滑移 (SLIP)',DROPPED:'已滑脱掉落 (DROPPED)'};
+
+  function drawPhysicsPanel(p){
+    const panel=$('physicsPanel');
+    if(!p){panel.hidden=true;return;}
+    panel.hidden=false;
+    txt('pState',pLabels[p.contact_state]??p.contact_state);
+    panel.dataset.alert=p.contact_state==='DROPPED'||p.contact_state==='GROSS_SLIP'?'danger':
+      p.contact_state==='INCIPIENT_PEEL'?'true':'false';
+    txt('pSlip',`${fmt(p.z_mm,2)} mm`+(p.dropped?'（已滑脱）':''));
+    txt('pMu',`${fmt(p.mu_s,2)}（动摩擦 ${fmt(p.mu_k,2)}）`);
+    txt('pLoad',`${fmt(p.effective_load_N,2)} N（${Math.round(p.mass_kg*1000)} g）`);
+    txt('pLead',p.lead_time_ms!==null?`提前 ${p.lead_time_ms} ms 预警`:
+      p.first_incipient_alarm_ms!==null?(p.dropped?'已触发初滑告警':`已于 ${(p.first_incipient_alarm_ms/1000).toFixed(2)}s 抢先截停`):'等待触发');
+    txt('pForce',`${fmt(p.normal_N,2)} / ${fmt(p.cmd_N,2)} N`);
+    txt('pPeel',`${Math.round(p.peel_fraction*100)}%（${fmt(p.peel_shift_mm,2)} mm）`);
+
+    const cv=$('physCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    // Millimeter slip scale on right side
+    const baseY=66, pxPerMm=4.2, slipPx=Math.min(115,p.z_mm*pxPerMm);
+    ctx.strokeStyle='#d4dedc';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(495,baseY+40);ctx.lineTo(495,baseY+40+25*pxPerMm);ctx.stroke();
+    ctx.fillStyle='#5c7271';ctx.font='12px Consolas, monospace';ctx.textAlign='left';
+    for(const mm of [0,10,20,25]){
+      const yy=baseY+40+mm*pxPerMm;
+      ctx.beginPath();ctx.moveTo(489,yy);ctx.lineTo(501,yy);ctx.stroke();
+      ctx.fillText(mm===25?'25mm 掉落线':`${mm} mm`,506,yy+4);
+    }
+    // Reference zero-slip dashed line
+    ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#b4c7c4';
+    ctx.beginPath();ctx.moveTo(155,baseY+40);ctx.lineTo(495,baseY+40);ctx.stroke();ctx.restore();
+
+    // Cup body (slides down by slipPx)
+    const cx=295, cupW=132, cupH=136, cupTop=baseY+slipPx;
+    const fillRatio=Math.min(0.88,Math.max(0.25,(p.mass_kg-0.18)/0.45));
+    const liqTop=cupTop+cupH*(1-fillRatio);
+    const tilt=Math.max(-9,Math.min(9,p.slosh_accel_m_s2*5.2));
+    // Liquid with dynamic sloshing wave
+    ctx.save();ctx.beginPath();
+    ctx.moveTo(cx-cupW/2+5,liqTop-tilt);ctx.lineTo(cx+cupW/2-5,liqTop+tilt);
+    ctx.lineTo(cx+cupW/2-5,cupTop+cupH-8);ctx.quadraticCurveTo(cx,cupTop+cupH+5,cx-cupW/2+5,cupTop+cupH-8);
+    ctx.closePath();ctx.fillStyle='rgba(116,196,190,0.45)';ctx.fill();ctx.restore();
+    // Cup outline
+    ctx.strokeStyle=p.dropped?'#b93c28':'#456567';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(cx-cupW/2,cupTop);ctx.lineTo(cx-cupW/2,cupTop+cupH-8);
+    ctx.quadraticCurveTo(cx,cupTop+cupH+10,cx+cupW/2,cupTop+cupH-8);ctx.lineTo(cx+cupW/2,cupTop);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cupTop,cupW/2,9,0,0,Math.PI*2);ctx.stroke();
+
+    // Elastomer gripper jaws (move slightly inward with normal_N compression)
+    const squeeze=Math.min(7,Math.max(0,(p.normal_N-2.5)*1.1));
+    const jawY=baseY+34, jawH=74, jawW=34;
+    const padCol=p.contact_state==='DROPPED'||p.contact_state==='GROSS_SLIP'?'#c9412b':
+      p.contact_state==='INCIPIENT_PEEL'?'#d98426':'#157c74';
+    for(const side of [-1,1]){
+      const jx=side<0 ? cx-cupW/2-jawW+squeeze : cx+cupW/2-squeeze;
+      ctx.fillStyle='#e4eae7';ctx.strokeStyle='#224144';ctx.lineWidth=2;
+      ctx.beginPath();ctx.roundRect(jx,jawY,jawW,jawH,6);ctx.fill();ctx.stroke();
+      // Active elastomer tactile strip facing the cup
+      const sx=side<0 ? jx+jawW-7 : jx;
+      ctx.fillStyle=padCol;ctx.fillRect(sx,jawY+6,7,jawH-12);
+      // Force vector arrow
+      const ax0=side<0 ? jx-46 : jx+jawW+46, ax1=side<0 ? jx-6 : jx+jawW+6;
+      ctx.strokeStyle='#153e3d';ctx.lineWidth=2.6;
+      ctx.beginPath();ctx.moveTo(ax0,jawY+jawH/2);ctx.lineTo(ax1,jawY+jawH/2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(ax1-side*7,jawY+jawH/2-5);ctx.lineTo(ax1,jawY+jawH/2);ctx.lineTo(ax1-side*7,jawY+jawH/2+5);ctx.stroke();
+    }
+
+    // Status HUD overlay inside canvas
+    ctx.textAlign='left';ctx.font='600 14px Consolas, monospace';ctx.fillStyle='#14383b';
+    ctx.fillText(`N = ${fmt(p.normal_N,2)} N   μ_s = ${fmt(p.mu_s,2)}   η = ${Math.round(p.shear_ratio*100)}%`,16,28);
+    ctx.font='12px Consolas, monospace';ctx.fillStyle='#506666';
+    ctx.fillText(`z_slip = ${fmt(p.z_mm,2)} mm   v_z = ${fmt(p.vz_mm_s,1)} mm/s`,16,48);
+    if(p.dropped){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(16,264,210,36,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.fillText('杯体已滑脱掉落！',34,287);
+    } else if(p.mode!=='open_loop' && p.first_incipient_alarm_ms!==null && p.z_mm<2.5){
+      ctx.fillStyle='rgba(19,105,97,0.92)';ctx.beginPath();ctx.roundRect(16,264,240,36,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.fillText('初滑抢先补力已稳住杯体',32,287);
+    }
+  }
+
+  function drawHandPanel(handReport){
+    const panel=$('handPanel');
+    if(!handReport){panel.hidden=true;return;}
+    panel.hidden=false;
+    txt('hTaxonomy',taxLabels[handReport.grasp_taxonomy]??handReport.grasp_taxonomy);
+    txt('hDof',`${handReport.profile.short} · ${handReport.profile.dof}-DOF${handReport.profile.underactuated?'（欠驱动）':'（全驱动）'}`);
+    txt('hNote',handReport.profile.note+' · 只读力矩映射，非执行器命令。');
+    const cBox=$('hConflict');
+    if(handReport.tendon_conflicts.length){
+      const cf=handReport.tendon_conflicts[0];
+      cBox.hidden=false;
+      txt('hConflict',`欠驱动肌腱冲突 [${cf.actuator_name}]：${cf.raise_pad} 需要补力，但同肌腱耦合触区 ${cf.limiting_pad} 峰压已达 ${(cf.peak_ratio*100).toFixed(0)}%，不可盲目拉紧肌腱。`);
+    } else cBox.hidden=true;
+
+    const actWrap=$('handActuators');actWrap.replaceChildren();
+    for(const act of handReport.actuators){
+      const row=document.createElement('div');row.className='act-row';row.dataset.conflict=String(act.conflict);
+      const head=document.createElement('div');head.className='act-head';
+      const left=document.createElement('span');left.textContent=`${act.name} [${act.coupled_pads.join('+')}]`;
+      const right=document.createElement('span');
+      right.textContent=`${fmt(act.torque_Nmm,1)} / ${act.max_torque_Nmm} N·mm`+(act.conflict?' ⚠冲突':'');
+      head.append(left,right);
+      const bar=document.createElement('div');bar.className='act-bar';
+      const fill=document.createElement('div');fill.className='act-fill';
+      fill.style.width=`${Math.min(100,Math.max(3,act.utilization*100))}%`;
+      bar.append(fill);row.append(head,bar);actWrap.append(row);
+    }
+
+    // Draw anatomical right-hand palmar silhouette + live tactile zone nodes + tendon coupling arcs.
+    const cv=$('handCanvas'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    const sx=u=>u*W, sy=v=>v*H;
+    // Soft anatomical silhouette (palm + 5 finger capsules).
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    const finger=(x0,y0,x1,y1,lw)=>{
+      ctx.beginPath();ctx.moveTo(sx(x0),sy(y0));ctx.lineTo(sx(x1),sy(y1));
+      ctx.strokeStyle='#e3ece9';ctx.lineWidth=lw;ctx.stroke();
+      ctx.strokeStyle='#b9cbc7';ctx.lineWidth=2;ctx.stroke();
+    };
+    // Palm body
+    ctx.beginPath();ctx.ellipse(sx(0.52),sy(0.66),W*0.24,H*0.20,0,0,Math.PI*2);
+    ctx.fillStyle='#eaf1ef';ctx.fill();ctx.strokeStyle='#bdd0cc';ctx.lineWidth=2.5;ctx.stroke();
+    // 5 fingers: thumb, index, middle, ring, pinky
+    finger(0.32,0.68,0.17,0.48,44);
+    finger(0.40,0.49,0.36,0.15,38);
+    finger(0.52,0.46,0.52,0.10,38);
+    finger(0.64,0.49,0.68,0.16,36);
+    finger(0.73,0.56,0.81,0.26,32);
+
+    // Draw tendon coupling arcs between zones sharing an actuator.
+    for(const act of handReport.actuators){
+      if(act.coupled_pads.length<2)continue;
+      const zs=act.coupled_pads.map(id=>handReport.zones.find(z=>z.id===id)).filter(Boolean);
+      ctx.save();ctx.setLineDash([7,5]);
+      ctx.strokeStyle=act.conflict?'#c6412b':'#187069';ctx.lineWidth=act.conflict?4.5:2.5;
+      ctx.beginPath();zs.forEach((z,idx)=>idx?ctx.lineTo(sx(z.ui_xy[0]),sy(z.ui_xy[1])):ctx.moveTo(sx(z.ui_xy[0]),sy(z.ui_xy[1])));
+      ctx.stroke();ctx.restore();
+    }
+
+    // Draw glowing live tactile zones.
+    ctx.font='600 20px Consolas, monospace';ctx.textAlign='center';
+    for(const z of handReport.zones){
+      const x=sx(z.ui_xy[0]), y=sy(z.ui_xy[1]);
+      const rad=18+Math.min(24,z.normal_N*6);
+      const danger=z.peak_ratio>=0.85 || (z.utilization!==null && z.utilization>=0.9);
+      const warn=z.peak_ratio>=0.65 || (z.utilization!==null && z.utilization>=0.75);
+      ctx.beginPath();ctx.arc(x,y,rad+8,0,Math.PI*2);
+      ctx.fillStyle=danger?'rgba(201,65,43,0.22)':warn?'rgba(217,139,40,0.22)':'rgba(20,128,134,0.18)';ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);
+      ctx.fillStyle=danger?'#c9412b':warn?'#d48324':'#157c74';ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+      ctx.fillStyle='#fff';ctx.fillText(z.id,x,y+6);
+      ctx.fillStyle='#163638';ctx.font='600 17px Consolas, monospace';
+      ctx.fillText(`${fmt(z.normal_N,2)}N`,x,y+rad+20);
+      ctx.font='600 20px Consolas, monospace';
+    }
+    ctx.restore();
+  }
+
+  // Opt-in Web Audio tactile sonification (muted by default; never throws without audio device).
+  function sonify(res,w,inc){
+    if(!audioOn || !audioCtx)return;
+    const nowMs=performance.now();
+    if(nowMs-lastBeep<260)return;
+    const maxUtil=Math.max(0,...res.pads.map(p=>Number.isFinite(p.utilization)?p.utilization:0));
+    const urgent=res.state==='BLOCK' || w.status==='TIPPING_RISK' || w.status==='SLIP_RISK' || inc.stage!=='STABLE';
+    if(!urgent && maxUtil<0.75)return;
+    lastBeep=nowMs;
+    try {
+      const t0=audioCtx.currentTime;
+      const playTone=(freq,start,dur,gainVal,type='sine')=>{
+        const osc=audioCtx.createOscillator(), g=audioCtx.createGain();
+        osc.type=type;osc.frequency.setValueAtTime(freq,start);
+        g.gain.setValueAtTime(0.0001,start);
+        g.gain.exponentialRampToValueAtTime(gainVal,start+0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
+        osc.connect(g);g.connect(audioCtx.destination);
+        osc.start(start);osc.stop(start+dur+0.01);
+      };
+      if(urgent){playTone(620,t0,0.08,0.06,'triangle');playTone(460,t0+0.09,0.1,0.06,'triangle');}
+      else{playTone(220+320*Math.min(1,(maxUtil-0.75)/0.25),t0,0.07,0.035,'sine');}
+    } catch { /* audio unavailable */ }
+  }
+
   function diagnostics(){
     const box=document.createElement('div');box.className='sense';
     const top=document.createElement('div');top.className='top';
     const id=document.createElement('strong'),shape=document.createElement('span');id.className='id';
-    const arrow=document.createElement('canvas');arrow.width=80;arrow.height=80;arrow.className='vector';
+    const arrow=document.createElement('canvas');arrow.width=108;arrow.height=108;arrow.className='vector';
     top.append(id,shape,arrow);
     const dl=document.createElement('dl'), bar=document.createElement('meter');bar.min=0;bar.max=1;
     bar.setAttribute('aria-label','摩擦利用率');bar.low=0.65;bar.high=0.85;bar.optimum=0;
@@ -50,34 +244,87 @@
       const vals=[fmt(p.normal_N),fmt(p.tangent_N),fmt(p.twist_Nmm),percent(p.utilization),fmt(p.reserve_N),
         fmt(result.next_N?.[i]),percent(p.edge_fraction),fmt(p.cop_speed_mm_s,1),fmt(p.peak_Pa/1000,1)];
       vals.forEach((value,k)=>{if(cells[k].textContent!==value)cells[k].textContent=value;});
-      ctx.clearRect(0,0,40,40);ctx.save();ctx.translate(20,20);
-      ctx.strokeStyle='#b6c9c6';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);
-      ctx.moveTo(-16,0);ctx.lineTo(16,0);ctx.moveTo(0,-16);ctx.lineTo(0,16);ctx.stroke();
-      arrow.setAttribute('aria-label',p.shear_N ? `水平、竖直切向力 ${p.shear_N.map(v=>fmt(v)).join('、')} N` : '无切向读数');
+      // Friction Cone Radar: outer dashed Coulomb circle + inner solid 8-sided inscribed pyramid + scaled shear vector.
+      const cx=27,cy=27,R=21,inR=R*Math.cos(Math.PI/8);
+      ctx.clearRect(0,0,54,54);ctx.save();ctx.translate(cx,cy);
+      ctx.strokeStyle='#d4dedc';ctx.lineWidth=0.9;ctx.beginPath();
+      ctx.moveTo(-R,0);ctx.lineTo(R,0);ctx.moveTo(0,-R);ctx.lineTo(0,R);ctx.stroke();
+      ctx.setLineDash([3,2]);ctx.strokeStyle='#9db5b1';ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.beginPath();
+      for(let k=0;k<8;k++){
+        const a=k*Math.PI/4;
+        if(k)ctx.lineTo(inR*Math.cos(a),inR*Math.sin(a));else ctx.moveTo(inR*Math.cos(a),inR*Math.sin(a));
+      }
+      ctx.closePath();ctx.fillStyle='rgba(20,128,134,0.06)';ctx.fill();
+      ctx.strokeStyle='#5a8a86';ctx.lineWidth=1;ctx.stroke();
+      arrow.setAttribute('aria-label',p.shear_N ? `摩擦锥雷达：水平、竖直切向力 ${p.shear_N.map(v=>fmt(v)).join('、')} N` : '无切向读数');
       arrow.title=arrow.getAttribute('aria-label');
       if (p.tangent_N>0){
-        ctx.rotate(Math.atan2(-p.shear_N[1],p.shear_N[0]));ctx.lineWidth=2;ctx.strokeStyle='#146d69';
-        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(14,0);ctx.moveTo(8,-4);ctx.lineTo(14,0);ctx.lineTo(8,4);ctx.stroke();
+        const util=Number.isFinite(p.utilization)?p.utilization:0.65;
+        const len=Math.max(4,Math.min(R*1.08,R*util));
+        const col=util>=0.9?'#b93c28':util>=0.7?'#c46b1a':'#146d69';
+        ctx.rotate(Math.atan2(-p.shear_N[1],p.shear_N[0]));
+        ctx.lineWidth=2.2;ctx.strokeStyle=col;ctx.fillStyle=col;
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len,0);
+        ctx.moveTo(len-5,-3.2);ctx.lineTo(len,0);ctx.lineTo(len-5,3.2);ctx.stroke();
+      } else {
+        ctx.fillStyle='#89a19e';ctx.beginPath();ctx.arc(0,0,2,0,Math.PI*2);ctx.fill();
       }
       ctx.restore();
     };
+  }
+  function drawPca(){
+    const wrap=$('pcaWrap');
+    if(!crossBank.size){wrap.hidden=true;return;}
+    wrap.hidden=false;
+    const proj=crossBank.project2D(current);
+    txt('pcaVar',`PC1 ${(proj.variance_explained[0]*100).toFixed(0)}% · PC2 ${(proj.variance_explained[1]*100).toFixed(0)}%（仅空间几何相似性）`);
+    const cv=$('pcaCanvas'),w=cv.clientWidth||600,h=190,ctx=cv.getContext('2d');
+    cv.width=w*2;cv.height=h*2;ctx.scale(2,2);
+    ctx.fillStyle='#fafbf8';ctx.fillRect(0,0,w,h);
+    const padX=42,padY=24,sx=x=>padX+(x+1.15)/2.3*(w-2*padX),sy=y=>h-padY-(y+1.15)/2.3*(h-2*padY);
+    ctx.strokeStyle='#dce5e2';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(padX,sy(0));ctx.lineTo(w-padX,sy(0));ctx.moveTo(sx(0),padY);ctx.lineTo(sx(0),h-padY);ctx.stroke();
+    ctx.font='11px sans-serif';
+    for(const pt of proj.points){
+      const px=sx(pt.x),py=sy(pt.y);
+      ctx.beginPath();ctx.arc(px,py,pt.is_probe?6.5:5,0,Math.PI*2);
+      ctx.fillStyle=pt.is_probe?'#d95432':'#146d69';ctx.fill();
+      if(pt.is_probe){ctx.strokeStyle='#142e32';ctx.lineWidth=1.8;ctx.stroke();}
+      ctx.fillStyle=pt.is_probe?'#9c3318':'#1d3d3f';
+      ctx.fillText(pt.label,Math.min(w-70,px+9),Math.max(14,py+4));
+    }
   }
   function compare(){
     const descriptions={EMPTY:'未记录样本。先给当前触面取个名字。',DISTANT:'未知：与样本差异过大',
       AMBIGUOUS:'未知：多个样本过于相似',GEOMETRY:'未知：触面布局与样本不一致',NO_CONTACT:'未知：接触信号不足'};
     const m=library.match(current);
-    txt('match',m.label ? `最接近：${m.label}　·　分布距离 ${fmt(m.distance,3)}（越小越近）` : descriptions[m.reason]);
+    txt('match',m.label ? `同布局最接近：${m.label}　·　L1 距离 ${fmt(m.distance,3)}` : descriptions[m.reason]);
+    const cm=crossBank.match(current);
+    txt('crossMatch',cm.label ? `跨传感器物理指纹最接近：${cm.label}（源布局 ${cm.matched_sensor} → 当前 ${cm.sensor}，距离 ${fmt(cm.distance,3)}）`
+      : crossBank.size ? `跨传感器物理指纹：${descriptions[cm.reason]??cm.reason}` : '');
+    drawPca();
   }
   $('learn').onclick=()=>{
-    try{library.learn($('tag').value,current);txt('matchError','');compare();}
-    catch(e){txt('matchError',({LABEL:'请输入样本名。',FULL:'已达样本上限。',NO_CONTACT:'接触不足，不能记录。',GEOMETRY:'请切回相同触面布局或清空样本。'})[e.message]||e.message);}
+    const name=$('tag').value;
+    let errMsg='';
+    try{library.learn(name,current);}catch(e){errMsg=e.message;}
+    try{
+      crossBank.learn(name,current);
+      // Allow cross-sensor learning even when exact-layout library rejects GEOMETRY!
+      txt('matchError',errMsg==='GEOMETRY'?'已存入跨传感器指纹库（触面布局不同，未并入同布局库）。':errMsg?({LABEL:'请输入样本名。',FULL:'已达样本上限。',NO_CONTACT:'接触不足，不能记录。'})[errMsg]||errMsg:'');
+      compare();
+    } catch(e){
+      txt('matchError',({LABEL:'请输入样本名。',FULL:'已达样本上限。',NO_CONTACT:'接触不足，不能记录。'})[e.message]||e.message);
+    }
   };
-  $('clearBank').onclick=()=>{library=new Lab.Library();$('tag').value='';txt('matchError','');compare();};
+  $('clearBank').onclick=()=>{library=new Lab.Library();crossBank=new Fingerprint.CrossSensorBank();$('tag').value='';txt('matchError','');compare();};
   function setupMaps(){
     maps.length=0;probe=null;$('maps').replaceChildren();$('diagnostics').replaceChildren();txt('matchError','');
     $('maps').className=cfg.model==='tripod' ? 'tri' : (!data && scene!==5 ? 'pair' : '');
     txt('inspect','点选或悬停某个格点，查看原始压力和局部法向力。');
-    const names={L:'左指',R:'右指',T:'拇指',I:'食指',M:'中指'};
+    const names={L:'左指',R:cfg.model==='multifinger'?'无名指':'右指',T:'拇指',I:'食指',M:'中指',P:'小指',Palm:'掌心',I_mid:'食指中节'};
     current.pads.forEach((p,i)=>{
       const box=document.createElement('div');box.className='pad';
       const h=document.createElement('strong');h.textContent=(data ? p.id : `${names[p.id]} / ${p.id}`);
@@ -86,22 +333,83 @@
       box.append(h,canvas,label);$('maps').append(box);
       const w=p.p_Pa[0].length, r=p.p_Pa.length, s=Math.min(24,Math.max(2,Math.floor(780/Math.max(w,r))));
       canvas.width=w*s;canvas.height=r*s;canvas.style.width=Math.min(220,250*w/r)+'px';
-      function select(e){
+      canvas.onpointerdown=e=>{
+        if(view3d){drag={x:e.clientX,y:e.clientY,yaw,pitch};canvas.setPointerCapture?.(e.pointerId);return;}
         const rect=canvas.getBoundingClientRect();
         const x=Math.floor(w*(e.clientX-rect.left)/rect.width), y=Math.floor(r*(e.clientY-rect.top)/rect.height);
         if (x>=0 && x<w && y>=0 && y<r){probe={i,x,y};inspect();}
-      }
-      canvas.onpointermove=canvas.onpointerdown=select;
+      };
+      canvas.onpointermove=e=>{
+        if(view3d){
+          if(!drag)return;
+          yaw=drag.yaw+(e.clientX-drag.x)*0.012;
+          pitch=Math.max(0.35,Math.min(1.25,drag.pitch+(e.clientY-drag.y)*0.01));
+          current.pads.forEach(paint);return;
+        }
+        const rect=canvas.getBoundingClientRect();
+        const x=Math.floor(w*(e.clientX-rect.left)/rect.width), y=Math.floor(r*(e.clientY-rect.top)/rect.height);
+        if (x>=0 && x<w && y>=0 && y<r){probe={i,x,y};inspect();}
+      };
+      canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;};
       maps.push({canvas,label,s,update:diagnostics()});
       if (!data && i===0 && cfg.model==='pinch' && scene!==5) $('maps').append($('cup').content.cloneNode(true));
     });
   }
   function inspect(){
+    if(view3d){txt('inspect','2.5D 立体地形模式：在任意压力图上按住拖动可旋转观测视角；高度对应压强（0–100+ kPa）。');return;}
     if(!probe)return;
     const {i,x,y}=probe,p=current.pads[i], v=p.p_Pa[y][x];
     txt('inspect',`${p.id} [${y}, ${x}]　${fmt(v/1000)} kPa　·　${fmt(v*p.pitch_mm**2/1000,3)} mN　·　格点边长 ${p.pitch_mm} mm`);
   }
+  function paint3D(p,i){
+    const {canvas,label}=maps[i], ctx=canvas.getContext('2d'), a=result.pads[i];
+    const W=canvas.width, H=canvas.height, rowsN=p.p_Pa.length, colsN=p.p_Pa[0].length;
+    ctx.fillStyle='#f4f7f5';ctx.fillRect(0,0,W,H);
+    const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+    const span=Math.max(rowsN,colsN);
+    const scale=Math.min(W,H)*0.94/span, zScale=Math.min(W,H)*0.52;
+    const ox=W*0.5, oy=H*0.64;
+    const proj=(gx,gy,gz)=>{
+      const x=gx-(colsN-1)/2, y=gy-(rowsN-1)/2;
+      const rx=x*cy-y*sy, ry=x*sy+y*cy;
+      return [ox+rx*scale, oy+ry*scale*sp-gz*zScale*cp, ry];
+    };
+    const hVal=v=>Math.min(1.25,Math.max(0,v/100000));
+    // Draw subtle ground plinth outline.
+    const corners=[proj(0,0,0),proj(colsN-1,0,0),proj(colsN-1,rowsN-1,0),proj(0,rowsN-1,0)];
+    ctx.beginPath();corners.forEach((pt,idx)=>idx?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));
+    ctx.closePath();ctx.fillStyle='#e5ece9';ctx.fill();ctx.strokeStyle='#adc0bc';ctx.lineWidth=1.5;ctx.stroke();
+
+    // Smooth vertex-interpolated 3D topographic surface mesh sorted back-to-front.
+    const quads=[];
+    for(let r=0;r<rowsN-1;r++)for(let c=0;c<colsN-1;c++){
+      const v00=p.p_Pa[r][c], v10=p.p_Pa[r][c+1], v11=p.p_Pa[r+1][c+1], v01=p.p_Pa[r+1][c];
+      const q0=proj(c,r,hVal(v00)), q1=proj(c+1,r,hVal(v10)),
+            q2=proj(c+1,r+1,hVal(v11)), q3=proj(c,r+1,hVal(v01));
+      const vAvg=(v00+v10+v11+v01)/4;
+      quads.push({depth:(q0[2]+q1[2]+q2[2]+q3[2])/4,v:vAvg,peak:Math.max(v00,v10,v11,v01),q:[q0,q1,q2,q3]});
+    }
+    quads.sort((u,v)=>u.depth-v.depth);
+    for(const cell of quads){
+      const col=cell.peak>=cfg.limit_Pa*0.9 ? '#d95432' : colors[Math.min(255,Math.round(255*cell.v/100000))];
+      ctx.beginPath();
+      ctx.moveTo(cell.q[0][0],cell.q[0][1]);ctx.lineTo(cell.q[1][0],cell.q[1][1]);
+      ctx.lineTo(cell.q[2][0],cell.q[2][1]);ctx.lineTo(cell.q[3][0],cell.q[3][1]);
+      ctx.closePath();ctx.fillStyle=col;ctx.fill();
+      ctx.strokeStyle=cell.v>4000?'rgba(16,46,56,0.22)':'rgba(140,165,160,0.18)';ctx.lineWidth=0.75;ctx.stroke();
+    }
+    if(a.cop_mm){
+      const gx=a.cop_mm[0]/p.pitch_mm-0.5, gy=a.cop_mm[1]/p.pitch_mm-0.5;
+      const base=proj(gx,gy,0), top=proj(gx,gy,hVal(a.peak_Pa)+0.18);
+      ctx.beginPath();ctx.moveTo(base[0],base[1]);ctx.lineTo(top[0],top[1]);
+      ctx.strokeStyle='#c05028';ctx.lineWidth=2.2;ctx.stroke();
+      ctx.beginPath();ctx.arc(top[0],top[1],5.5,0,Math.PI*2);
+      ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#14383b';ctx.lineWidth=2.2;ctx.stroke();
+    }
+    label.textContent=`${fmt(a.normal_N)} N · ${fmt(a.peak_Pa/1000,1)} kPa`;
+  }
   function paint(p,i){
+    if(view3d)return paint3D(p,i);
     const {canvas,label,s}=maps[i],ctx=canvas.getContext('2d'), a=result.pads[i];
     ctx.fillStyle='#fafbf8';ctx.fillRect(0,0,canvas.width,canvas.height);
     p.p_Pa.forEach((row,y)=>row.forEach((v,x)=>{
@@ -157,52 +465,160 @@
     txt('chartName',cfg.model==='observe'?'首面法向力':'单侧法向力');
     txt('limits',`单面限制 ${cfg.limit_N} N / ${fmt(cfg.limit_Pa/1000,1)} kPa`+(cfg.model==='observe'?'':`　·　目标系数 ${cfg.factor}`));
     if (data) {
-      $('scrub').value=index;txt('pos',`${index+1} / ${rows.length}`);
-      txt('meta',`${cfg.model}　μ = ${fmt(cfg.mu)}　载荷 ${fmt(result.load_N,3)} N`+
-        (firstBlock>=0 ? `　·　首个拦截在第 ${firstBlock+1} 帧` : '　·　无拦截帧'));
+      const startNo=Number.isSafeInteger(capture?.first_frame_no) && capture.first_frame_no>=1 ? capture.first_frame_no : 1;
+      const sessTag=capture?.session ? `会话 #${capture.session} ` : '';
+      $('scrub').value=index;
+      txt('pos',startNo>1 ? `${index+1} / ${rows.length}（${sessTag}第 ${startNo+index} 帧）` : `${index+1} / ${rows.length}`);
+      const blockText=firstBlock>=0 ? (startNo>1 ? `　·　首个拦截在片段第 ${firstBlock+1} 帧（会话第 ${startNo+firstBlock} 帧）` : `　·　首个拦截在第 ${firstBlock+1} 帧`) : '　·　无拦截帧';
+      txt('meta',`${cfg.model}　μ = ${fmt(cfg.mu)}　载荷 ${fmt(result.load_N,3)} N`+blockText);
     }else{
-      txt('ma',$('mass').value+' g');txt('muval',fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
-      if(!result.next_N)$('loop').checked=false;
-      $('loop').disabled=!result.next_N;$('q').disabled=$('loop').checked;
+      txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
+      txt('comval',$('com').value+' mm');
+      if(!result.next_N || scene===13)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13;$('q').disabled=$('loop').checked || scene===13;
+      $('mu').disabled=scene===13;
     }
+    const comOffset=data ? 0 : Number($('com').value);
+    drawPhysicsPanel(!data && scene===13 ? physSnap : null);
+    const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
+    const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
+    drawHandPanel(handReport);
+    const w=scene===13 && sandbox?.lastWrench ? sandbox.lastWrench : (handReport?.wrench ?? Wrench.fromPlanarFrame(current,result,cfg,{com_offset_mm:[0,comOffset,0]}));
+    txt('wStatus',wLabels[w.status]??w.status);
+    txt('wTorque',`${fmt(w.torque_residual_mag_Nmm,1)} N·mm`);
+    txt('wAxes',`${w.covered_axes} / 12`);
+    txt('wWeak',w.weakest_axis??'—');
+    txt('wMargin',w.min_inscribed_margin_N===null?'—':`${fmt(w.min_inscribed_margin_N)} N`);
+    $('wrenchCard').dataset.alert=w.status==='SLIP_RISK'||w.status==='TIPPING_RISK'?'danger':
+      w.status==='MARGINAL'||w.status==='FORCE_IMBALANCE'?'true':'false';
+
+    if(incReport){
+      const topPad=incReport.pads.reduce((a,b)=>b.peel_speed_mm_s>a.peel_speed_mm_s?b:a,incReport.pads[0]);
+      txt('iStage',iLabels[incReport.stage]??incReport.stage);
+      txt('iPeel',`${fmt(topPad?.peel_speed_mm_s,1)} mm/s`);
+      txt('iScore',`${fmt(incReport.score*100,0)}%`);
+      txt('iCore',`${fmt(topPad?.core_speed_mm_s,1)} mm/s`);
+      txt('iPad',incReport.peak_pad??topPad?.id??'—');
+      $('incipientCard').dataset.alert=incReport.stage==='MIGRATING'?'danger':
+        incReport.stage==='PRE_SLIP_CANDIDATE'?'true':'false';
+      sonify(result,w,incReport);
+    }
+
     current.pads.forEach(paint);inspect();chart();
     pads.forEach((p,i)=>maps[i].update(p,i));
-    if (rebuild || library.size) compare();
+    if (rebuild || library.size || crossBank.size) compare();
   }
   const value=r=>[r.pads[0].normal_N,r.required_N];
   function renderFrame(rebuild){
+    if(scene===13 && sandbox){
+      const out=sandbox.step();
+      current=out.frame;result=out.result;incReport=out.incipient;physSnap=out.physics;
+      t=out.t_ms;q=out.physics.normal_N;
+      if(clip.length<320)clip.push(current);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
-      slip:scene===6,pour:scene===7,drift:scene===8});
+      slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
+    if(scene===12 && $('tendonSpot').checked){
+      const mid=current.pads.find(p=>p.id==='I_mid') || current.pads[1];
+      if(mid){
+        const rMid=mid.p_Pa.length>>1, cMid=mid.p_Pa[0].length>>1;
+        const orig=mid.p_Pa.flat().reduce((s,v)=>s+v,0);
+        const target=104000;
+        const rest=orig-mid.p_Pa[rMid][cMid];
+        if(rest>1e-3 && orig>target){
+          const sc=(orig-target)/rest;
+          mid.p_Pa=mid.p_Pa.map((row,r)=>row.map((v,c)=>r===rMid&&c===cMid?target:v*sc));
+        }
+      }
+    }
     if(clip.length<320)clip.push(current);
     result=ctrl.step(current,t);
+    incReport=incipient.step(current,result);
     history.push(value(result));if(history.length>160)history.shift();draw(rebuild);
   }
   function play(on){playing=on;txt('play',on?'暂停':'播放');}
   function mode(){
     $('parameters').hidden=!!data;$('replay').hidden=!data;
     txt('source',data?'文件回放 · 本地运行':'合成信号 · 本地运行');
-    document.querySelectorAll('[data-scene]').forEach((b,i)=>b.setAttribute('aria-pressed',String(!data&&i===scene)));
+    document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(!data&&Number(b.dataset.scene)===scene)));
   }
   function init(){
-    data=rows=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
-    txt('massTitle',scene===7 ? '初始质量' : '杯子总质量');
+    data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
+    incipient.reset();incReport=null;sandbox=null;physSnap=null;
+    $('handControls').hidden=scene!==12;
+    $('physicsControls').hidden=scene!==13;
+    txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
+      scene===9 ? '拇指对向四指（分担比例 1 : 0.35 : 0.30 : 0.20 : 0.15），属于平行对向近似模型，不含一般三维力矩求解。' :
+      scene===10 ? '左指核心粘着不动，外缘压力环持续向上剥离。观察下方「初滑候选监测」在整体滑动前捕捉核心-边缘差分运动。' :
+      scene===11 ? '质心偏离接触中轴 30 mm：平面双指模型仍显示「保持（余量 +0.93 N）」，下方 3D 力旋量面板实时检出约 88.3 N·mm 倾覆力矩风险。' :
+      scene===12 ? '切换主流灵巧手参考构型（因时 RH56 / Allegro+uSkin / 帕西尼 / Shadow / 宇树 Dex3），勾选「注入中节局压」可复现欠驱动食指肌腱冲突。' :
+      scene===13 ? '闭环物理动力学沙盒：对比「无反馈定力（湿滑突变后滑脱）」与「Advisor + 初滑抢先补力（在宏观滑移前捕捉局部剥离并稳住杯体）」。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
-    cfg={model:scene===3?'tripod':'pinch',load_N:Number($('mass').value)*9.81/1000,mu:Number($('mu').value),
-      factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+    if(scene===13){
+      const wet=$('physWet').checked, slosh=$('physSlosh').checked;
+      sandbox=new Physics.Sandbox({
+        mode:$('physMode').value,
+        mass_kg:Number($('mass').value)/1000,
+        initial_N:3.8,
+        mu_s_init:0.55,
+        mu_s_after:wet?0.30:0.55,
+        mu_drop_at_ms:800,
+        mu_drop_span_ms:600,
+        advisor_mu:0.48,
+        pour_rate_kg_s:slosh?0.03:0,
+        slosh_accel_m_s2:slosh?0.9:0,
+        com_offset_mm:Number($('com').value)
+      });
+      cfg=sandbox.advisorCfg;ctrl=sandbox.advisor;mode();renderFrame(true);return;
+    }
+    cfg=scene===12
+      ? Hand.buildConfig($('handProfile').value,{load_N:Number($('mass').value)*9.81/1000,mu:Number($('mu').value)})
+      : {model:scene===3?'tripod':scene===9?'multifinger':'pinch',load_N:Number($('mass').value)*9.81/1000,mu:Number($('mu').value),
+        factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+    if(scene===9){
+      cfg.fingers=[{id:'T',side:'a',share:1},{id:'I',side:'b',share:0.35},{id:'M',side:'b',share:0.3},
+        {id:'R',side:'b',share:0.2},{id:'P',side:'b',share:0.15}];
+      cfg.contacts={T:{},I:{limit_N:4},M:{limit_N:4},R:{limit_N:3},P:{limit_N:2.2}};
+    }
     if(scene===8)cfg.motion_guard={speed_mm_s:10,dwell_ms:75,utilization:0.8};
     ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);
   }
   function preset(i){
-    scene=i;$('mu').value=i===1?0.4:i===8?0.44:0.6;$('mass').value=300;$('q').value=i===5?5:4;
+    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:0.6;$('mass').value=300;$('q').value=i===5?5:i===13?3.8:4;
+    $('com').value=i===11?30:0;
+    $('tendonSpot').checked=i===12;
     $('loop').checked=false;init();play(true);
   }
   function show(i,rebuild=false){
-    index=i;current=data.frames[i];result=rows[i];history=rows.slice(Math.max(0,i-159),i+1).map(value);draw(rebuild);
+    index=i;current=data.frames[i];result=rows[i];
+    incipient.reset();
+    for(let k=Math.max(0,i-3);k<=i;k++)incReport=incipient.step(data.frames[k],rows[k]);
+    history=rows.slice(Math.max(0,i-159),i+1).map(value);draw(rebuild);
   }
   $('scenes').onclick=e=>{if(e.target.dataset.scene!==undefined)preset(Number(e.target.dataset.scene));};
   for(const id of ['mass','mu','q'])$(id).oninput=init;
+  $('handProfile').onchange=init;
+  $('tendonSpot').onchange=init;
+  $('physMode').onchange=init;
+  $('physWet').onchange=init;
+  $('physSlosh').onchange=init;
+  $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
+  $('mode3d').onclick=()=>{
+    view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
+    txt('mode3d',view3d?'返回 2D 热力图':'2.5D 立体地形');
+    if(current){current.pads.forEach(paint);inspect();}
+  };
+  $('audio').onclick=()=>{
+    audioOn=!audioOn;$('audio').setAttribute('aria-pressed',String(audioOn));
+    txt('audio',audioOn?'提示音：开':'提示音：关');
+    if(audioOn && !audioCtx && typeof AudioContext!=='undefined'){
+      try {audioCtx=new AudioContext();} catch {audioCtx=null;}
+    }
+    if(audioOn && audioCtx?.state==='suspended')audioCtx.resume().catch(()=>{});
+  };
   $('loop').onchange=()=>{$('q').disabled=$('loop').checked;if($('loop').checked)play(true);};
   $('play').onclick=()=>{if(data&&!playing&&index===rows.length-1)show(0);play(!playing);};
   $('reset').onclick=()=>{if(data){play(false);show(0);}else preset(scene);};
@@ -215,7 +631,9 @@
     e.target.value='';play(false);
     try {
       if(file.size>10*1024*1024)throw new Error('文件超过 10 MiB');
-      const {recording:record,results}=Lab.open(Lab.parse(await file.text()));
+      const parsed=Lab.parse(await file.text());
+      const {recording:record,results}=Lab.open(parsed);
+      capture=parsed.capture??null;
       firstBlock=results.findIndex(r=>r.state==='BLOCK');$('event').disabled=firstBlock<0;
       data=record;cfg=data.config;rows=results;$('scrub').max=rows.length-1;
       $('warning').hidden=true;mode();show(0,true);
@@ -234,6 +652,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
+    if(scene===13){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

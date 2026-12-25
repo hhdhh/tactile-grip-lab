@@ -6,12 +6,12 @@
 <!-- STYLE -->
 </head><body><main>
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
-<div class="bar"><span id="source">合成信号 · 本地运行</span><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
+<div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button></nav>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
-<section class="board"><div class="row"><h2>接触压力场</h2><span id="dims"></span></div>
+<section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
 <div id="maps"></div>
 <div class="legend"><span>0</span><canvas id="key" width="256" height="12"></canvas><span>≥ 100 kPa</span><span>⊕ 压力中心</span></div>
 <div class="inspect" id="inspect">点选或悬停某个格点，查看原始压力和局部法向力。</div>
@@ -23,23 +23,66 @@
 <div class="numbers"><div>首面法向力 · N<output id="force"></output></div><div>单侧需求 · N<output id="goal"></output></div><div>最小摩擦余量 · N<output id="margin"></output></div><div>最高压力 · kPa<output id="peak"></output></div></div>
 <div id="parameters">
 <p id="scenario" hidden></p>
+<div id="handControls" hidden>
+<label>灵巧手参考构型 <select id="handProfile">
+<option value="inspire_rh56">因时 RH56 风格（6-DOF 五指+掌心）</option>
+<option value="allegro_uskin">Allegro + uSkin 风格（16-DOF 四指）</option>
+<option value="paxini_dexh13">帕西尼 DexH13 风格（13-DOF 四指+掌心）</option>
+<option value="shadow_5f">Shadow 五指风格（20-DOF 全驱动）</option>
+<option value="unitree_dex3">宇树 Dex3 风格（7-DOF 三指+掌心）</option>
+</select></label>
+<label class="check"><input type="checkbox" id="tendonSpot"> 注入中节局压（演示欠驱动肌腱冲突）</label>
+</div>
+<div id="physicsControls" hidden>
+<label>闭环控制策略 <select id="physMode">
+<option value="open_loop">无反馈（固定夹力 · 观察真实滑脱）</option>
+<option value="advisor_only">仅静态 Advisor（假设 μ = 0.48 恒定）</option>
+<option value="advisor_plus_incipient" selected>Advisor + 初滑抢先补力（抗湿滑突变）</option>
+</select></label>
+<label class="check"><input type="checkbox" id="physWet" checked> 0.8 s 后注入湿滑突变（μ: 0.55 → 0.30）</label>
+<label class="check"><input type="checkbox" id="physSlosh" checked> 注入加水增重与液体晃动加速度</label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
+<label>质心偏移（3D 倾覆） <output id="comval">0 mm</output><input id="com" type="range" min="0" max="40" step="1" value="0"></label>
 <label class="check"><input type="checkbox" id="loop"> 将建议反馈给虚拟夹爪</label>
 </div>
 <div id="replay" hidden><label>回放帧 <output id="pos"></output><input type="range" id="scrub" min="0" max="0" value="0" step="1"></label><p id="meta"></p><button id="event">首个拦截</button> <button id="exit">退出回放</button></div>
 <div class="actions"><button id="play">暂停</button><button id="reset">重置本组</button></div>
 </section></div>
 <section class="analysis">
-<div class="row"><h2>逐指受力</h2><span id="weak"></span></div>
+<div class="row"><h2>逐指受力与摩擦锥雷达</h2><span id="weak"></span></div>
 <div id="diagnostics"></div>
-<p class="note">箭头表示每个触面的切向合力方向，非单点剪切。边缘占比指最外圈承担的法向力比例。破折号表示数据不足。</p>
+<p class="note">右侧雷达显示各指切向合力相对库仑圆（虚线）与保守八边形内接摩擦锥（实线）的位置。边缘占比指最外圈承担的法向力比例。破折号表示数据不足。</p>
+<div class="phys-panel" id="physicsPanel" hidden>
+<div class="row"><h3>物理闭环粘滑动力学沙盒（Cattaneo-Mindlin 局部剥离 × 库仑粘滑）</h3><span class="pill" id="pState">—</span></div>
+<div class="phys-grid">
+<canvas id="physCanvas" width="600" height="320" aria-label="杯体实时物理滑移与弹性体剥离动态画布"></canvas>
+<div class="phys-meta">
+<dl><div><dt>真实滑移位移</dt><dd id="pSlip">0.00 mm</dd></div><div><dt>真实静摩擦 μ_s</dt><dd id="pMu">—</dd></div><div><dt>瞬时有效载荷 W_eff</dt><dd id="pLoad">—</dd></div><div><dt>初滑预警提前量</dt><dd id="pLead">—</dd></div><div><dt>电机实测 / 指令力</dt><dd id="pForce">—</dd></div><div><dt>弹性体剥离比例</dt><dd id="pPeel">—</dd></div></dl>
+<p class="note" id="pNote">集中参数 1D 粘滑与局部剥离研究仿真（含一阶电机滞后与液体晃动），用于对比开环定力与初滑抢先补力，非真机硬件标定验证。</p>
+</div></div></div>
+<div class="hand-panel" id="handPanel" hidden>
+<div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>
+<div class="hand-grid">
+<canvas id="handCanvas" width="640" height="540" aria-label="灵巧手解剖手形触觉压力与肌腱耦合图"></canvas>
+<div class="hand-meta"><div id="hConflict" class="note" hidden></div><div id="handActuators"></div><p class="note" id="hNote"></p></div>
+</div></div>
+<div class="intel" id="intel">
+<article class="intel-card" id="wrenchCard"><div class="row"><h3>3D 力旋量与倾覆分析</h3><span class="pill" id="wStatus">—</span></div>
+<dl><div><dt>残余倾覆力矩</dt><dd id="wTorque">—</dd></div><div><dt>6D 覆盖轴数</dt><dd id="wAxes">—</dd></div><div><dt>最薄弱方向</dt><dd id="wWeak">—</dd></div><div><dt>内接锥最小余量</dt><dd id="wMargin">—</dd></div></dl>
+<p class="note" id="wNote">基于 8 面内接摩擦锥投影到圆柱接触面（半径 35 mm）；拖动「质心偏移」可观察平面模型不可见的倾覆力矩。</p></article>
+<article class="intel-card" id="incipientCard"><div class="row"><h3>初滑候选监测（核心-边缘剥离）</h3><span class="pill" id="iStage">—</span></div>
+<dl><div><dt>峰值剥离速率</dt><dd id="iPeel">—</dd></div><div><dt>候选置信分值</dt><dd id="iScore">—</dd></div><div><dt>核心漂移速率</dt><dd id="iCore">—</dd></div><div><dt>观测触面</dt><dd id="iPad">—</dd></div></dl>
+<p class="note" id="iNote">通过外缘相对粘着核心的差分运动抑制整指平移与法向加压干扰。仅作初滑候选提示，非滑移真值。</p></article>
+</div>
 <div class="library">
-<div><h2>接触印迹比对</h2><p class="note">只比较相同布局下的压力分布，不参与力度决策。最多 12 个样本，同名更新，刷新清空。</p></div>
+<div><h2>接触印迹与跨传感器指纹比对</h2><p class="note">同时执行同布局 L1 比对与跨分辨率物理指纹比对（不参与力度决策）。最多 12 个同布局 / 32 个跨传感器样本。</p></div>
 <div class="form"><input id="tag" aria-label="样本名称" maxlength="48" placeholder="样本名，如空杯"><button id="learn">记住当前帧</button><button id="clearBank">清空样本</button></div>
 </div>
-<p id="match"></p><p id="matchError" role="alert"></p>
+<p id="match"></p><p id="crossMatch" class="note"></p><p id="matchError" role="alert"></p>
+<div class="pca-wrap" id="pcaWrap" hidden><div class="row"><h3>跨传感器触觉指纹 2D PCA 投影</h3><span id="pcaVar"></span></div><canvas id="pcaCanvas" width="760" height="210" aria-label="跨传感器触觉指纹 2D PCA 散点图"></canvas></div>
 </section>
 <footer><span id="limits"></span><span>离线研究演示 · 非真机控制器 · 不判定物体安全</span></footer>
 <details><summary>如何读图与复现实验</summary><p>选择「双指夹杯」后切到「摩擦下降」。同样的法向压力，摩擦余量更小。勾选虚拟反馈，观察青线如何靠近虚线。为便于对照，修改参数会重新开始计时。报警会取消反馈。示意箭头仅表示方向，不按比例。</p><p>热力图采用固定量程，深色表示高压力；超出色标的数值仍保留。⊕ 表示压力中心，不代表滑移。点按任一格读取数值。单侧需求不是发给电机的指令。仅法向模式不从质量猜测切向力。</p><p>合成信号每步 25 ms；回放按帧顺序显示，不复现原时钟。支持导入 JSON 或 JSONL，文件在本机处理。合成信号导出片段只保留本次实验的前 320 帧，单帧不能还原历史漂移。导入记录的导出片段保存标准化数值，不代替原始标定数据。不同面积或形状的触面按各自网格显示。自由抓持时不主动减力。</p></details>
