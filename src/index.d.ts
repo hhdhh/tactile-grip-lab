@@ -306,4 +306,14 @@ export namespace Thermal {
   export function runThermalBenchmark(): Record<string, unknown>;
 }
 
+export namespace Sim2Real {
+  export const REGIMES: Record<string, Record<string, unknown>>;
+  export const DISCLAIMER: string;
+  export function createRng(seed?: number): () => number;
+  export function wilsonCI95(successes: number, total: number): [number, number];
+  export function sampleHardwareDomain(regimeId: string, rng: () => number): Record<string, unknown>;
+  export function runSingleTrial(domain: Record<string, unknown>, policyId: string, seed: number): Record<string, unknown>;
+  export function runSim2RealSuite(opts?: { trialsPerRegime?: number; seed?: number }): Record<string, unknown>;
+}
+
 export function createPipeline(header: Record<string, unknown>, opts?: Record<string, unknown>): Pipeline.TactilePipeline;
