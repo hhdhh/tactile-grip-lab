@@ -519,7 +519,34 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
       return sig.includes('微滑颤振') ? {sig,freq:document.getElementById('tFreq')?.textContent} : null;
     })()`),3000,'micro-slip FFT chatter detection');
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics/compliance/manip pages');
+    // Verify Bimanual Handover & VLA Semantic Tokens preset (16): nominal release + slip abort!
+    await tab.evalJS(`document.querySelector('button[data-scene="16"]').click(); true`);
+    const bimanOk=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('bimanPanel');
+      const ph=document.getElementById('bPhase')?.textContent||'';
+      const tok=document.getElementById('vlaTokens')?.textContent||'';
+      if(!panel || panel.hidden || !ph.includes('允许放手') || !tok.includes('<DONOR_RELEASE_READY>'))return null;
+      return {ph,tok,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5000,'bimanual nominal handover secured');
+    assert.equal(bimanOk.overflow,false,'horizontal overflow in bimanual nominal handover');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-bimanual-handover-ok.png'),true);
+
+    await tab.evalJS(`(()=>{
+      const sel=document.getElementById('bimanMode');
+      sel.value='receiver_slip_abort';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    const bimanAbort=await waitFor(()=>tab.evalJS(`(()=>{
+      const ph=document.getElementById('bPhase')?.textContent||'';
+      const tok=document.getElementById('vlaTokens')?.textContent||'';
+      if(!ph.includes('中止') || !tok.includes('<HANDOVER:HANDOVER_ABORT_HOLD>'))return null;
+      return {ph,tok,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),4500,'bimanual receiver slip abort');
+    assert.equal(bimanAbort.overflow,false,'horizontal overflow in bimanual slip abort');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-bimanual-handover-abort.png'),true);
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics/compliance/manip/bimanual pages');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -552,6 +579,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         physics_open_state:openSlip.st,physics_closed_state:closedCatch.st,physics_closed_slip:closedCatch.sl,
         compliance_papercup:cupBuckle.cls,compliance_strawberry:berrySoft.cls,
         manip_pivot:manipState.st,manip_gait:manipState.gait,texture_chatter:slipFft.sig,
+        bimanual_ok:bimanOk.ph,bimanual_abort:bimanAbort.ph,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});

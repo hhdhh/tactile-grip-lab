@@ -34,21 +34,24 @@
 .library{border-top:1px solid #e2eae6;margin-top:16px;padding-top:15px}.form input{font:inherit;padding:7px 10px;width:146px;min-width:0;border:1px solid #cbd7d3;border-radius:4px;cursor:text}
 #match{margin-top:10px;color:#145f57;overflow-wrap:anywhere}#crossMatch{color:#265b63}#matchError{color:#9e4528}
 .pca-wrap{margin-top:12px;padding:12px 14px;background:#f6f8f6;border:1px solid #e2eae6;border-radius:6px}.pca-wrap h3{margin:0;font-size:14px;color:#14383b}#pcaCanvas{display:block;width:100%;height:190px;margin-top:8px}
-#handControls,#physicsControls,#complianceControls,#manipControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
-#handControls select,#physicsControls select,#complianceControls select,#manipControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
+#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
 #physicsControls .check,#complianceControls .check{margin-top:6px;font-size:13px}
-.phys-panel,.comp-panel,.manip-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
-.phys-panel h3,.comp-panel h3,.manip-panel h3{margin:0;font-size:15px;color:#12383b}
-.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
-.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
-.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
-.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
-.phys-grid,.comp-grid,.manip-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
-#physCanvas,#compCanvas,#manipCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
-.phys-meta dl,.comp-meta dl,.manip-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
-.phys-meta dt,.comp-meta dt,.manip-meta dt{font-size:12px;color:#506161}
-.phys-meta dd,.comp-meta dd,.manip-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
-@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid{grid-template-columns:1fr}}
+.phys-panel,.comp-panel,.manip-panel,.biman-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
+.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3{margin:0;font-size:15px;color:#12383b}
+.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
+.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
+.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
+.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
+.phys-grid,.comp-grid,.manip-grid,.biman-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
+#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
+.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt{font-size:12px;color:#506161}
+.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
+.token-box{margin-top:12px;padding:10px 12px;background:#edf3f1;border:1px solid #d4e0dc;border-radius:6px}
+.token-label{display:block;font-size:11px;font-weight:700;color:#275350;margin-bottom:4px}
+#vlaTokens{display:block;font:500 12px/1.55 Consolas,"SF Mono",monospace;color:#13383b;word-break:break-word}
+@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid{grid-template-columns:1fr}}
 .hand-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
 .hand-panel h3{margin:0;font-size:15px;color:#12383b}.hand-badges{display:flex;gap:8px;flex-wrap:wrap}
 .hand-grid{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
@@ -67,7 +70,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button><button data-scene="14">柔顺防压溃</button><button data-scene="15">手内旋转与纹理</button></nav>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button><button data-scene="14">柔顺防压溃</button><button data-scene="15">手内旋转与纹理</button><button data-scene="16">双手协同与交接</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -124,6 +127,13 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <option value="smooth">平滑静接触（低纹波基准）</option>
 </select></label>
 </div>
+<div id="bimanControls" hidden>
+<label>双手触觉交接场景 <select id="bimanMode">
+<option value="nominal_handover" selected>正常触觉交接（接手稳固后才允许放手）</option>
+<option value="receiver_slip_abort">接手打滑突变（交出方立即中止放手）</option>
+<option value="tension_fight">双臂水平拉扯冲突（检出内力对抗中止）</option>
+</select></label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -160,6 +170,14 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <div class="manip-meta">
 <dl><div><dt>当前倾角 / 目标</dt><dd id="mAngle">—</dd></div><div><dt>旋转走廊 [下限, 上限]</dt><dd id="mCorridor">—</dd></div><div><dt>角速度 / 线性下滑</dt><dd id="mVel">—</dd></div><div><dt>频谱主频 / 质心</dt><dd id="tFreq">—</dd></div><div><dt>平坦度 / 高频占比</dt><dd id="tSpec">—</dd></div><div><dt>五指换指步态评估</dt><dd id="mGait">—</dd></div></dl>
 <p class="note">旋转走廊保证法向力位于防滑下限与锁死上限之间；FFT 频谱仅刻画表面微振特征，不构成物体材质身份证明。</p>
+</div></div></div>
+<div class="biman-panel" id="bimanPanel" hidden>
+<div class="row"><h3>双臂/双手触觉安全交接 × 具身智能 VLA 语义词元</h3><span class="pill" id="bPhase">—</span></div>
+<div class="biman-grid">
+<canvas id="bimanCanvas" width="640" height="300" aria-label="双手触觉交接与载荷转移实时画布"></canvas>
+<div class="biman-meta">
+<dl><div><dt>交出方 A 载荷 / 夹力</dt><dd id="bDonor">—</dd></div><div><dt>接手方 B 载荷 / 夹力</dt><dd id="bRecv">—</dd></div><div><dt>水平拉扯内力</dt><dd id="bTension">—</dd></div><div><dt>交出方放手许可</dt><dd id="bRelease">—</dd></div></dl>
+<div class="token-box"><span class="token-label">VLA / LLM 触觉语义词元流</span><code id="vlaTokens">—</code><p class="note" id="vlaSummary"></p></div>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>
@@ -2710,7 +2728,336 @@ const Texture = (() => {
 if (typeof module !== 'undefined') module.exports = Texture;
 </script>
 <script>
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture */
+// Bimanual (dual-arm / dual-hand) tactile co-carrying & fail-closed object handover coordinator.
+// Zero-dependency pure JS. Read-only coordination & simulation — never commands actuators.
+'use strict';
+const Bimanual = (() => {
+  const DISCLAIMER = 'read_only_bimanual_tactile_coordinator_not_hardware_certified';
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  function handMetrics(h, limitPa) {
+    const N = Math.max(0, Number(h?.normal_N ?? 0));
+    const mu = Math.max(0.01, Number(h?.mu_low ?? 0.5));
+    const carry = Math.max(0, Number(h?.load_carry_N ?? 0));
+    const tx = Number(h?.tangent_x_N ?? 0);
+    const tangent = Math.hypot(tx, carry);
+    const capacity = 2 * mu * N;
+    const reserve = capacity - tangent;
+    const peakPa = Math.max(0, Number(h?.peak_Pa ?? 0));
+    const overpressure = peakPa >= limitPa;
+    return {
+      normal_N: Number(N.toFixed(3)),
+      load_carry_N: Number(carry.toFixed(3)),
+      tangent_x_N: Number(tx.toFixed(3)),
+      capacity_N: Number(capacity.toFixed(3)),
+      reserve_N: Number(reserve.toFixed(3)),
+      peak_kPa: Number((peakPa / 1000).toFixed(1)),
+      overpressure,
+      slip: Boolean(h?.slip),
+      buckling: Boolean(h?.buckling),
+      healthy: N >= 0.3 && reserve > 0 && !overpressure && !h?.slip && !h?.buckling
+    };
+  }
+
+  /**
+   * Evaluate dual-hand co-carrying load balance, horizontal internal tension conflict,
+   * and per-hand conservative friction reserve.
+   */
+  function evaluateCoCarry(leftRaw, rightRaw, opts = {}) {
+    const totalLoad = Math.max(0.1, Number(opts.total_load_N ?? 4.0));
+    const limitPa = Number(opts.limit_Pa ?? 120000);
+    const maxImbalance = Number(opts.max_imbalance ?? 0.35);
+    const maxTension = Number(opts.max_tension_N ?? 1.5);
+
+    const left = handMetrics(leftRaw, limitPa);
+    const right = handMetrics(rightRaw, limitPa);
+    const carriedSum = left.load_carry_N + right.load_carry_N;
+    const leftShare = carriedSum > 1e-6 ? left.load_carry_N / carriedSum : 0;
+    const rightShare = carriedSum > 1e-6 ? right.load_carry_N / carriedSum : 0;
+    const imbalance = Math.abs(leftShare - rightShare);
+
+    // Opposite horizontal shears indicate the two arms are fighting (pulling/crushing) the object.
+    const fighting = left.tangent_x_N * right.tangent_x_N < 0;
+    const internalTension = fighting ? Math.min(Math.abs(left.tangent_x_N), Math.abs(right.tangent_x_N)) : 0;
+
+    let status = 'CO_CARRY_BALANCED';
+    const reasons = [];
+    if (!left.healthy || !right.healthy || carriedSum < totalLoad * 0.85) {
+      status = 'HAND_AT_RISK';
+      if (!left.healthy) reasons.push('LEFT_HAND_UNSAFE');
+      if (!right.healthy) reasons.push('RIGHT_HAND_UNSAFE');
+      if (carriedSum < totalLoad * 0.85) reasons.push('INSUFFICIENT_TOTAL_SUPPORT');
+    } else if (internalTension > maxTension) {
+      status = 'INTERNAL_TENSION_CONFLICT';
+      reasons.push('OPPOSING_HORIZONTAL_SHEAR');
+    } else if (imbalance > maxImbalance) {
+      status = 'LOAD_IMBALANCE';
+      reasons.push('ASYMMETRIC_LOAD_SHARE');
+    }
+
+    return {
+      status,
+      reasons,
+      total_load_N: Number(totalLoad.toFixed(3)),
+      left_share: Number(leftShare.toFixed(3)),
+      right_share: Number(rightShare.toFixed(3)),
+      imbalance_ratio: Number(imbalance.toFixed(3)),
+      internal_tension_N: Number(internalTension.toFixed(3)),
+      left,
+      right,
+      disclaimer: DISCLAIMER
+    };
+  }
+
+  /**
+   * Fail-closed tactile handover coordinator (Donor -> Receiver).
+   * Donor is NEVER cleared to release until Receiver sustains full independent load
+   * support with conservative safety factor for `dwell_frames` consecutive ticks.
+   */
+  class HandoverCoordinator {
+    constructor(opts = {}) {
+      this.totalLoadN = Number(opts.total_load_N ?? 3.0);
+      this.factor = Number(opts.factor ?? 1.4);
+      this.limitPa = Number(opts.limit_Pa ?? 120000);
+      this.maxTensionN = Number(opts.max_tension_N ?? 1.5);
+      this.dwellFrames = Number(opts.dwell_frames ?? 3);
+      this.reset();
+    }
+
+    reset() {
+      this.phase = 'DONOR_HOLDING';
+      this.securedStreak = 0;
+      this.aborted = false;
+      this.abortReason = null;
+    }
+
+    step(donorRaw, receiverRaw, t_ms = 0) {
+      const donor = handMetrics(donorRaw, this.limitPa);
+      const receiver = handMetrics(receiverRaw, this.limitPa);
+      const fighting = donor.tangent_x_N * receiver.tangent_x_N < 0;
+      const tension = fighting ? Math.min(Math.abs(donor.tangent_x_N), Math.abs(receiver.tangent_x_N)) : 0;
+
+      const receiverHasContact = receiver.normal_N >= 0.3;
+      const receiverHasCapacity = receiver.capacity_N >= this.factor * this.totalLoadN;
+      const receiverCarriesFull = receiver.load_carry_N >= 0.85 * this.totalLoadN;
+      const receiverFault = receiver.slip || receiver.buckling || receiver.overpressure || receiver.reserve_N <= 0;
+
+      if (this.aborted) {
+        this.phase = 'HANDOVER_ABORT_HOLD';
+      } else if (receiverHasContact && (receiverFault || tension > this.maxTensionN)) {
+        this.aborted = true;
+        this.abortReason = receiver.slip ? 'RECEIVER_SLIP'
+          : receiver.buckling ? 'RECEIVER_BUCKLING'
+            : receiver.overpressure ? 'RECEIVER_OVERPRESSURE'
+              : tension > this.maxTensionN ? 'INTERNAL_TENSION_CONFLICT'
+                : 'RECEIVER_LOW_RESERVE';
+        this.securedStreak = 0;
+        this.phase = 'HANDOVER_ABORT_HOLD';
+      } else if (!receiverHasContact) {
+        this.securedStreak = 0;
+        this.phase = 'DONOR_HOLDING';
+      } else if (!receiverHasCapacity) {
+        this.securedStreak = 0;
+        this.phase = 'RECEIVER_CONTACT';
+      } else if (!receiverCarriesFull) {
+        this.securedStreak = 0;
+        this.phase = 'LOAD_TRANSFER';
+      } else {
+        this.securedStreak++;
+        this.phase = this.securedStreak >= this.dwellFrames ? 'RECEIVER_SECURED' : 'LOAD_TRANSFER';
+      }
+
+      const donor_may_release = !this.aborted && this.phase === 'RECEIVER_SECURED';
+      return {
+        t_ms,
+        phase: this.phase,
+        donor_may_release,
+        aborted: this.aborted,
+        abort_reason: this.abortReason,
+        secured_streak: this.securedStreak,
+        required_dwell: this.dwellFrames,
+        internal_tension_N: Number(tension.toFixed(3)),
+        donor_share: Number(clamp(donor.load_carry_N / this.totalLoadN, 0, 1.5).toFixed(3)),
+        receiver_share: Number(clamp(receiver.load_carry_N / this.totalLoadN, 0, 1.5).toFixed(3)),
+        donor,
+        receiver,
+        disclaimer: DISCLAIMER
+      };
+    }
+  }
+
+  /**
+   * Deterministic 40 Hz dual-hand handover simulator for testing & offline UI animation.
+   */
+  class HandoverSimulator {
+    constructor(opts = {}) {
+      this.cfg = {
+        total_load_N: opts.total_load_N ?? 3.0,
+        mu_donor: opts.mu_donor ?? 0.55,
+        mu_receiver: opts.mu_receiver ?? 0.55,
+        mode: opts.mode ?? 'nominal_handover', // 'nominal_handover' | 'receiver_slip_abort' | 'tension_fight'
+        dt_ms: opts.dt_ms ?? 25
+      };
+      this.coord = new HandoverCoordinator({ total_load_N: this.cfg.total_load_N, dwell_frames: 4 });
+      this.reset();
+    }
+
+    reset(override = null) {
+      if (override) this.cfg = { ...this.cfg, ...override };
+      this.coord = new HandoverCoordinator({ total_load_N: this.cfg.total_load_N, dwell_frames: 4 });
+      this.t_ms = 0;
+      this.donorN = 4.6;
+      this.recvN = 0;
+      this.transfer = 0; // 0 = donor carries 100%, 1 = receiver carries 100%
+    }
+
+    step() {
+      const c = this.cfg;
+      const t = this.t_ms / 1000;
+      let recvSlip = false;
+      let txDonor = 0, txRecv = 0;
+
+      if (!this.coord.aborted) {
+        if (t < 0.45) {
+          this.recvN = 0;
+          this.transfer = 0;
+        } else if (t < 1.0) {
+          const u = clamp((t - 0.45) / 0.55, 0, 1);
+          this.recvN = 4.8 * u;
+          this.transfer = 0.15 * u;
+        } else if (t < 2.2) {
+          const u = clamp((t - 1.0) / 1.2, 0, 1);
+          this.recvN = 4.8;
+          this.transfer = 0.15 + 0.85 * u;
+          if (c.mode === 'receiver_slip_abort' && t >= 1.45) {
+            recvSlip = true;
+          }
+          if (c.mode === 'tension_fight' && t >= 1.35) {
+            txDonor = -2.1;
+            txRecv = 2.1;
+          }
+        } else {
+          this.recvN = 4.8;
+          this.transfer = 1.0;
+          if (this.coord.phase === 'RECEIVER_SECURED') {
+            this.donorN = Math.max(0.4, this.donorN - 0.25);
+          }
+        }
+      } else {
+        // Fail-closed abort: donor immediately re-assumes full load & holds steady!
+        this.transfer = Math.max(0, this.transfer - 0.12);
+        this.donorN = 5.2;
+      }
+
+      const donorCarry = c.total_load_N * (1 - this.transfer);
+      const recvCarry = c.total_load_N * this.transfer;
+      const snap = this.coord.step(
+        { normal_N: this.donorN, load_carry_N: donorCarry, tangent_x_N: txDonor, mu_low: c.mu_donor, peak_Pa: this.donorN * 11500 },
+        { normal_N: this.recvN, load_carry_N: recvCarry, tangent_x_N: txRecv, mu_low: c.mu_receiver, peak_Pa: this.recvN * 11500, slip: recvSlip },
+        this.t_ms
+      );
+      this.t_ms += c.dt_ms;
+      return snap;
+    }
+  }
+
+  return { evaluateCoCarry, HandoverCoordinator, HandoverSimulator, DISCLAIMER };
+})();
+if (typeof module !== 'undefined') module.exports = Bimanual;
+</script>
+<script>
+// Deterministic Embodied-AI / VLA tactile semantic tokenizer & grounded bilingual summarizer.
+// Translates TactilePipeline outputs into compact discrete tokens + LLM-ready observations
+// without hallucinating object identity, material strength, or actuation commands.
+'use strict';
+const Semantic = (() => {
+  const DISCLAIMER = 'grounded_read_only_tactile_summary_next_N_null_never_means_release';
+  const fmt = (v, k = 1) => Number.isFinite(v) ? v.toFixed(k) : 'NA';
+
+  function tokenizeStep(input = {}) {
+    const result = input.result ?? null;
+    const analyses = input.analyses ?? {};
+    const risk = input.risk ?? null;
+    const bimanual = input.bimanual ?? null;
+    const texture = input.texture ?? null;
+
+    const tokens = [];
+    const state = result?.state ?? 'UNKNOWN';
+    tokens.push(`<STATE:${state}>`);
+    if (risk?.level) tokens.push(`<RISK:${risk.level}>`);
+
+    let maxUtil = 0, peakKpa = 0, firstN = null, weakPad = result?.critical_pad ?? null;
+    if (result?.pads?.length) {
+      firstN = result.pads[0].normal_N;
+      peakKpa = Math.max(...result.pads.map(p => p.peak_Pa)) / 1000;
+      const utils = result.pads.map(p => p.utilization).filter(Number.isFinite);
+      maxUtil = utils.length ? Math.max(...utils) : 0;
+      tokens.push(`<N:${fmt(firstN, 2)}N>`);
+      tokens.push(`<PEAK:${fmt(peakKpa, 0)}kPa>`);
+      if (utils.length) tokens.push(`<UTIL:${Math.round(maxUtil * 100)}%>`);
+      if (weakPad) tokens.push(`<WEAK:${weakPad}>`);
+    }
+
+    const w = analyses.wrench;
+    if (w) tokens.push(`<3D:${w.status}_${w.covered_axes}/12>`);
+    const inc = analyses.incipient;
+    if (inc) tokens.push(`<PEEL:${inc.stage}>`);
+    const comp = analyses.compliance;
+    if (comp && comp.material_class !== 'INSUFFICIENT_DATA') {
+      tokens.push(`<COMP:${comp.material_class}>`);
+    }
+    const h = analyses.hand;
+    if (h) {
+      tokens.push(`<HAND:${h.profile.id}:${h.grasp_taxonomy}>`);
+      if (h.tendon_conflicts?.length) tokens.push(`<TENDON_CONFLICT:${h.tendon_conflicts.length}>`);
+    }
+    if (bimanual?.phase) {
+      tokens.push(`<HANDOVER:${bimanual.phase}>`);
+      if (bimanual.donor_may_release) tokens.push('<DONOR_RELEASE_READY>');
+    } else if (bimanual?.status) {
+      tokens.push(`<BIMANUAL:${bimanual.status}>`);
+    }
+    if (texture?.ready) {
+      tokens.push(`<TEX:${texture.signature}_${fmt(texture.dominant_freq_Hz, 1)}Hz>`);
+    }
+
+    const zhParts = [
+      `状态=${state}${risk?.level ? `（融合风险 ${risk.level}）` : ''}`,
+      firstN !== null ? `首面法向力 ${fmt(firstN, 2)} N，峰压 ${fmt(peakKpa, 1)} kPa` : null,
+      w ? `3D 力旋量 ${w.status}（${w.covered_axes}/12 轴，残余力矩 ${fmt(w.torque_residual_mag_Nmm, 1)} N·mm）` : null,
+      inc && inc.stage !== 'STABLE' ? `初滑候选 ${inc.stage}（非真值）` : null,
+      comp && comp.material_class !== 'INSUFFICIENT_DATA' ? `柔顺辨识 ${comp.material_class}` : null,
+      h?.tendon_conflicts?.length ? `欠驱动肌腱冲突 ${h.tendon_conflicts.length} 处` : null,
+      bimanual?.phase ? `双手交接 ${bimanual.phase}（交出方可放手=${bimanual.donor_may_release ? '是' : '否'}）` : null,
+      texture?.ready ? `微振频谱 ${texture.signature}（主频 ${fmt(texture.dominant_freq_Hz, 1)} Hz）` : null
+    ].filter(Boolean);
+
+    const enParts = [
+      `state=${state}${risk?.level ? ` (fused_risk=${risk.level})` : ''}`,
+      firstN !== null ? `normal=${fmt(firstN, 2)}N peak=${fmt(peakKpa, 1)}kPa` : null,
+      w ? `wrench=${w.status}(${w.covered_axes}/12, torque=${fmt(w.torque_residual_mag_Nmm, 1)}Nmm)` : null,
+      inc && inc.stage !== 'STABLE' ? `incipient=${inc.stage}(candidate_only)` : null,
+      comp && comp.material_class !== 'INSUFFICIENT_DATA' ? `compliance=${comp.material_class}` : null,
+      h?.tendon_conflicts?.length ? `tendon_conflicts=${h.tendon_conflicts.length}` : null,
+      bimanual?.phase ? `handover=${bimanual.phase}(donor_may_release=${bimanual.donor_may_release})` : null,
+      texture?.ready ? `texture=${texture.signature}(${fmt(texture.dominant_freq_Hz, 1)}Hz)` : null
+    ].filter(Boolean);
+
+    return {
+      tokens,
+      token_string: tokens.join(' '),
+      summary_zh: `${zhParts.join('；')}。只读触觉观察，空建议不代表松手。`,
+      summary_en: `${enParts.join('; ')}. Read-only tactile observation; null advice never means release.`,
+      disclaimer: DISCLAIMER
+    };
+  }
+
+  return { tokenizeStep, DISCLAIMER };
+})();
+if (typeof module !== 'undefined') module.exports = Semantic;
+</script>
+<script>
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -2742,6 +3089,7 @@ if (typeof module !== 'undefined') module.exports = Texture;
   let incReport=null, sandbox=null, physSnap=null;
   let compAnalyzer=null, compReport=null, compGT=null, compTrace=[], compDepth=0.35;
   let pivotSim=null, pivotSnap=null, texSpec=null, gaitSnap=null;
+  let bimanSim=null, bimanSnap=null;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -2755,6 +3103,70 @@ if (typeof module !== 'undefined') module.exports = Texture;
     THIN_SHELL_OR_BRITTLE:'高刚度脆壳/点接触',YIELD_OR_BUCKLING_CANDIDATE:'⚠ 检出屈曲/压溃前兆'};
   const mLabels={HOLDING:'准备中',PIVOTING:'走廊内受控旋转',ARRESTED_AT_TARGET:'已精准制动到位',LOCKED_STATIC:'夹力过高锁死',LINEAR_SLIP_DROP:'⚠ 低于下限滑落'};
   const tLabels={SMOOTH_STATIC:'平滑静接触',PERIODIC_TEXTURE:'周期性纹理',BROADBAND_ROUGH:'宽带粗糙表面',MICRO_SLIP_CHATTER:'⚠ 高频微滑颤振'};
+  const bLabels={DONOR_HOLDING:'交出方独持',RECEIVER_CONTACT:'接手方初触建立',LOAD_TRANSFER:'双臂平滑转移载荷',
+    RECEIVER_SECURED:'接手稳固，允许放手',HANDOVER_ABORT_HOLD:'⚠ 交接中止 · 禁止放手'};
+
+  function drawBimanPanel(b,w){
+    const panel=$('bimanPanel');
+    if(!b){panel.hidden=true;return;}
+    panel.hidden=false;
+    txt('bPhase',bLabels[b.phase]??b.phase);
+    panel.dataset.alert=b.aborted?'danger':b.phase==='LOAD_TRANSFER'||b.phase==='RECEIVER_CONTACT'?'true':'false';
+    txt('bDonor',`${Math.round(b.donor_share*100)}% · ${fmt(b.donor.normal_N,2)} N`);
+    txt('bRecv',`${Math.round(b.receiver_share*100)}% · ${fmt(b.receiver.normal_N,2)} N`);
+    txt('bTension',`${fmt(b.internal_tension_N,2)} N`);
+    txt('bRelease',b.donor_may_release?'已通过稳固驻留校验，可放手':b.aborted?`已锁死禁止放手（${b.abort_reason}）`:`禁止放手（驻留 ${b.secured_streak}/${b.required_dwell}）`);
+    const sem=Semantic.tokenizeStep({result,analyses:{wrench:w,incipient:incReport},bimanual:b});
+    txt('vlaTokens',sem.token_string);
+    txt('vlaSummary',sem.summary_zh);
+
+    const cv=$('bimanCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    const cy=124;
+    // Object bar in the middle
+    ctx.fillStyle='#e5f1ef';ctx.strokeStyle='#396062';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.roundRect(170,cy-32,300,64,12);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#244b4d';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText(`被交接物体 · 总重 ${fmt(b.donor.load_carry_N+b.receiver.load_carry_N,2)} N`,320,cy+5);
+
+    // Hand A (Donor - left) & Hand B (Receiver - right)
+    const dGap=b.donor_may_release ? 18 : 0;
+    const rGap=b.receiver.normal_N<0.3 ? 34 : 0;
+    const drawHandBox=(x,col,title,nVal,share,fault)=>{
+      ctx.fillStyle=fault?'#c9412b':col;
+      ctx.beginPath();ctx.roundRect(x,cy-44-dGap*0,72,18,5);ctx.fill();
+      ctx.beginPath();ctx.roundRect(x,cy+26,72,18,5);ctx.fill();
+      ctx.fillStyle='#173436';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText(title,x+36,cy-56);
+      ctx.font='12px Consolas, monospace';ctx.fillStyle='#4f6766';
+      ctx.fillText(`N=${fmt(nVal,2)}N (${Math.round(share*100)}%)`,x+36,cy+66);
+    };
+    drawHandBox(188-dGap,'#157c74','交出方 Hand A',b.donor.normal_N,b.donor_share,false);
+    drawHandBox(380+rGap,'#2b6d9e','接手方 Hand B',b.receiver.normal_N,b.receiver_share,b.aborted);
+
+    // Load-transfer progress bar at bottom
+    const bx=54,by=214,bw=532,bh=22;
+    ctx.fillStyle='#e8efed';ctx.beginPath();ctx.roundRect(bx,by,bw,bh,6);ctx.fill();
+    const dW=bw*Math.min(1,b.donor_share), rW=bw*Math.min(1,b.receiver_share);
+    ctx.fillStyle='#157c74';ctx.fillRect(bx,by,dW,bh);
+    ctx.fillStyle=b.aborted?'#c9412b':'#2b6d9e';ctx.fillRect(bx+bw-rW,by,rW,bh);
+    ctx.strokeStyle='#c0cecb';ctx.strokeRect(bx,by,bw,bh);
+    ctx.font='11px Consolas, monospace';ctx.fillStyle='#3d5656';ctx.textAlign='left';
+    ctx.fillText(`Hand A 承担 ${Math.round(b.donor_share*100)}%`,bx,by-6);
+    ctx.textAlign='right';ctx.fillText(`Hand B 承担 ${Math.round(b.receiver_share*100)}%`,bx+bw,by-6);
+
+    // Status banner
+    ctx.textAlign='center';
+    if(b.aborted){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(120,252,400,34,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';
+      ctx.fillText(`安全中止交接 [${b.abort_reason}] · 交出方保持稳握`,320,274);
+    } else if(b.donor_may_release){
+      ctx.fillStyle='rgba(21,124,116,0.92)';ctx.beginPath();ctx.roundRect(130,252,380,34,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';
+      ctx.fillText('接手方已通过安全系数与驻留校验 · 交出方可放手',320,274);
+    }
+  }
 
   function drawManipPanel(pSnap,spec,gait){
     const panel=$('manipPanel');
@@ -3394,9 +3806,9 @@ if (typeof module !== 'undefined') module.exports = Texture;
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15;
-      $('mu').disabled=scene===13 || scene===14 || scene===15;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -3406,6 +3818,7 @@ if (typeof module !== 'undefined') module.exports = Texture;
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
     const w=scene===13 && sandbox?.lastWrench ? sandbox.lastWrench : (handReport?.wrench ?? Wrench.fromPlanarFrame(current,result,cfg,{com_offset_mm:[0,comOffset,0]}));
+    drawBimanPanel(!data && scene===16 ? bimanSnap : null, w);
     txt('wStatus',wLabels[w.status]??w.status);
     txt('wTorque',`${fmt(w.torque_residual_mag_Nmm,1)} N·mm`);
     txt('wAxes',`${w.covered_axes} / 12`);
@@ -3468,6 +3881,17 @@ if (typeof module !== 'undefined') module.exports = Texture;
       texSpec=Texture.analyzeWindow(sig,40);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===16 && bimanSim){
+      bimanSnap=bimanSim.step();
+      t=bimanSnap.t_ms;q=Math.max(0.5,bimanSnap.donor.normal_N);
+      const donorLoad=Math.max(0.1,bimanSnap.donor.load_carry_N);
+      current=Lab.frame({...cfg,load_N:donorLoad},t,q,{});
+      current.load_N=donorLoad;
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -3498,11 +3922,12 @@ if (typeof module !== 'undefined') module.exports = Texture;
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
     $('manipControls').hidden=scene!==15;
+    $('bimanControls').hidden=scene!==16;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -3513,7 +3938,14 @@ if (typeof module !== 'undefined') module.exports = Texture;
       scene===13 ? '闭环物理动力学沙盒：对比「无反馈定力（湿滑突变后滑脱）」与「Advisor + 初滑抢先补力（在宏观滑移前捕捉局部剥离并稳住杯体）」。' :
       scene===14 ? '柔顺物体防压溃实验：切换薄壁纸杯、熟透草莓、空蛋壳与金属罐，观察力-形变曲线上的屈曲失稳点，并对比有无防压溃停夹保护。' :
       scene===15 ? '手内灵巧操作与频谱纹理：在防滑下限与锁死上限之间实现受控重力旋转，并实时用零依赖 Hann-FFT 区分周期纹路、粗糙表面与高频微滑颤振。' :
+      scene===16 ? '双手触觉交接状态机：接手方必须独立承担满载并连续通过驻留校验才允许交出方放手；若中途接手打滑或双臂拉扯，立即中止交接并锁死稳握，同时实时输出具身智能 VLA 触觉语义词元。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===16){
+      const totalLoad=Number($('mass').value)*9.81/1000;
+      bimanSim=new Bimanual.HandoverSimulator({mode:$('bimanMode').value,total_load_N:totalLoad});
+      cfg={model:'pinch',load_N:totalLoad,mu:0.55,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===15){
       const mKg=Number($('mass').value)/1000;
       pivotSim=new Manipulation.PivotSimulator({mode:$('pivotMode').value,mass_kg:mKg,theta_init_deg:68,target_deg:20});
@@ -3561,7 +3993,7 @@ if (typeof module !== 'undefined') module.exports = Texture;
     ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);
   }
   function preset(i){
-    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:i===14?0.55:i===15?0.5:0.6;$('mass').value=i===14?180:i===15?250:300;$('q').value=i===5?5:i===13?3.8:4;
+    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:i===14||i===16?0.55:i===15?0.5:0.6;$('mass').value=i===14?180:i===15?250:300;$('q').value=i===5?5:i===13?3.8:4;
     $('com').value=i===11?30:0;
     $('tendonSpot').checked=i===12;
     $('loop').checked=false;init();play(true);
@@ -3588,6 +4020,7 @@ if (typeof module !== 'undefined') module.exports = Texture;
   $('compEncoder').onchange=init;
   $('pivotMode').onchange=init;
   $('texKind').onchange=init;
+  $('bimanMode').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -3641,7 +4074,7 @@ if (typeof module !== 'undefined') module.exports = Texture;
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

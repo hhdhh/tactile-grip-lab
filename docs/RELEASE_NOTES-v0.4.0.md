@@ -40,7 +40,12 @@
 ### 7. 手内灵巧操作规划、FFT 触觉微振频谱与一键健康审计
 - **手内重力旋转走廊与多指步态重抓规划**（`src/manipulation.js`）：计算受控重力旋转的安全法向力走廊 $[N_{\min,\mathrm{slide}}, N_{\max,\mathrm{pivot}}]$（几何不可行时 fail-closed 返回 `null`），并在多指灵巧手上评估单指抬离后剩余手指的 3D 力封闭与摩擦余量，禁止抬离唯一对向拇指并排序安全换指候选。
 - **零依赖 Hann-FFT 触觉微振与表面纹理频谱分析**（`src/texture.js`）：去直流加 Hann 窗计算单边功率谱、主频、频谱质心、Wiener 平坦度与高频占比，区分平滑静接触、周期条纹、宽带粗糙与高频微滑颤振（不冒充材质身份）；已在离线实验台集成「手内旋转与纹理」预设（`demo.html`）。
-- **一键全仓架构与零依赖安全审计**（`tools/audit.js`、`node tools/tactile.js audit`）：自动核验零第三方依赖、回环仅 `GET` 安全约束、离线 CSP 无外链、`demo.html` 构建同步、102 文件打包清单与 14 个核心引擎加载状态。
+- **一键全仓架构与零依赖安全审计**（`tools/audit.js`、`node tools/tactile.js audit`）：自动核验零第三方依赖、回环仅 `GET` 安全约束、离线 CSP 无外链、`demo.html` 构建同步、108 文件打包清单与 16 个核心引擎加载状态。
+
+### 8. 双臂触觉协同交接、VLA 触觉语义词元化与只读 MCP 服务
+- **双手触觉协同与 fail-closed 交接状态机**（`src/bimanual.js`、`demo.html` 预设「双手协同与交接」）：支持双臂共搬载荷均衡与水平对抗拉扯检测（`INTERNAL_TENSION_CONFLICT`）；交接时要求接手方独立承担满载且连续通过稳固驻留校验后才许可交出方放手，若中途接手打滑或双臂拉扯，立即锁存 `HANDOVER_ABORT_HOLD` 禁止放手。
+- **具身智能 VLA / LLM 触觉语义词元化器**（`src/semantic.js`）：将全栈触觉分析结果确定性地转换为紧凑离散词元（`<STATE:...> <3D:...> <HANDOVER:...>`）与中英文双语接地摘要，严禁编造物体身份并始终声明「空建议不代表松手」。
+- **零依赖只读 MCP JSON-RPC 2.0 服务端**（`bridges/mcp_tactile_server.py`）：纯 Python 标准库 stdio MCP 服务，暴露 `tactile_framework_info`、`tactile_doctor`、`tactile_annotate_recording` 与 `tactile_audit_repo` 4 个只读工具，便于任意 AI Agent 安全接入。
 
 ## 关键边界（未变）
 

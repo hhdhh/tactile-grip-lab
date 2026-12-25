@@ -1,4 +1,4 @@
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -30,6 +30,7 @@
   let incReport=null, sandbox=null, physSnap=null;
   let compAnalyzer=null, compReport=null, compGT=null, compTrace=[], compDepth=0.35;
   let pivotSim=null, pivotSnap=null, texSpec=null, gaitSnap=null;
+  let bimanSim=null, bimanSnap=null;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -43,6 +44,70 @@
     THIN_SHELL_OR_BRITTLE:'高刚度脆壳/点接触',YIELD_OR_BUCKLING_CANDIDATE:'⚠ 检出屈曲/压溃前兆'};
   const mLabels={HOLDING:'准备中',PIVOTING:'走廊内受控旋转',ARRESTED_AT_TARGET:'已精准制动到位',LOCKED_STATIC:'夹力过高锁死',LINEAR_SLIP_DROP:'⚠ 低于下限滑落'};
   const tLabels={SMOOTH_STATIC:'平滑静接触',PERIODIC_TEXTURE:'周期性纹理',BROADBAND_ROUGH:'宽带粗糙表面',MICRO_SLIP_CHATTER:'⚠ 高频微滑颤振'};
+  const bLabels={DONOR_HOLDING:'交出方独持',RECEIVER_CONTACT:'接手方初触建立',LOAD_TRANSFER:'双臂平滑转移载荷',
+    RECEIVER_SECURED:'接手稳固，允许放手',HANDOVER_ABORT_HOLD:'⚠ 交接中止 · 禁止放手'};
+
+  function drawBimanPanel(b,w){
+    const panel=$('bimanPanel');
+    if(!b){panel.hidden=true;return;}
+    panel.hidden=false;
+    txt('bPhase',bLabels[b.phase]??b.phase);
+    panel.dataset.alert=b.aborted?'danger':b.phase==='LOAD_TRANSFER'||b.phase==='RECEIVER_CONTACT'?'true':'false';
+    txt('bDonor',`${Math.round(b.donor_share*100)}% · ${fmt(b.donor.normal_N,2)} N`);
+    txt('bRecv',`${Math.round(b.receiver_share*100)}% · ${fmt(b.receiver.normal_N,2)} N`);
+    txt('bTension',`${fmt(b.internal_tension_N,2)} N`);
+    txt('bRelease',b.donor_may_release?'已通过稳固驻留校验，可放手':b.aborted?`已锁死禁止放手（${b.abort_reason}）`:`禁止放手（驻留 ${b.secured_streak}/${b.required_dwell}）`);
+    const sem=Semantic.tokenizeStep({result,analyses:{wrench:w,incipient:incReport},bimanual:b});
+    txt('vlaTokens',sem.token_string);
+    txt('vlaSummary',sem.summary_zh);
+
+    const cv=$('bimanCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    const cy=124;
+    // Object bar in the middle
+    ctx.fillStyle='#e5f1ef';ctx.strokeStyle='#396062';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.roundRect(170,cy-32,300,64,12);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#244b4d';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText(`被交接物体 · 总重 ${fmt(b.donor.load_carry_N+b.receiver.load_carry_N,2)} N`,320,cy+5);
+
+    // Hand A (Donor - left) & Hand B (Receiver - right)
+    const dGap=b.donor_may_release ? 18 : 0;
+    const rGap=b.receiver.normal_N<0.3 ? 34 : 0;
+    const drawHandBox=(x,col,title,nVal,share,fault)=>{
+      ctx.fillStyle=fault?'#c9412b':col;
+      ctx.beginPath();ctx.roundRect(x,cy-44-dGap*0,72,18,5);ctx.fill();
+      ctx.beginPath();ctx.roundRect(x,cy+26,72,18,5);ctx.fill();
+      ctx.fillStyle='#173436';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText(title,x+36,cy-56);
+      ctx.font='12px Consolas, monospace';ctx.fillStyle='#4f6766';
+      ctx.fillText(`N=${fmt(nVal,2)}N (${Math.round(share*100)}%)`,x+36,cy+66);
+    };
+    drawHandBox(188-dGap,'#157c74','交出方 Hand A',b.donor.normal_N,b.donor_share,false);
+    drawHandBox(380+rGap,'#2b6d9e','接手方 Hand B',b.receiver.normal_N,b.receiver_share,b.aborted);
+
+    // Load-transfer progress bar at bottom
+    const bx=54,by=214,bw=532,bh=22;
+    ctx.fillStyle='#e8efed';ctx.beginPath();ctx.roundRect(bx,by,bw,bh,6);ctx.fill();
+    const dW=bw*Math.min(1,b.donor_share), rW=bw*Math.min(1,b.receiver_share);
+    ctx.fillStyle='#157c74';ctx.fillRect(bx,by,dW,bh);
+    ctx.fillStyle=b.aborted?'#c9412b':'#2b6d9e';ctx.fillRect(bx+bw-rW,by,rW,bh);
+    ctx.strokeStyle='#c0cecb';ctx.strokeRect(bx,by,bw,bh);
+    ctx.font='11px Consolas, monospace';ctx.fillStyle='#3d5656';ctx.textAlign='left';
+    ctx.fillText(`Hand A 承担 ${Math.round(b.donor_share*100)}%`,bx,by-6);
+    ctx.textAlign='right';ctx.fillText(`Hand B 承担 ${Math.round(b.receiver_share*100)}%`,bx+bw,by-6);
+
+    // Status banner
+    ctx.textAlign='center';
+    if(b.aborted){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(120,252,400,34,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';
+      ctx.fillText(`安全中止交接 [${b.abort_reason}] · 交出方保持稳握`,320,274);
+    } else if(b.donor_may_release){
+      ctx.fillStyle='rgba(21,124,116,0.92)';ctx.beginPath();ctx.roundRect(130,252,380,34,6);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';
+      ctx.fillText('接手方已通过安全系数与驻留校验 · 交出方可放手',320,274);
+    }
+  }
 
   function drawManipPanel(pSnap,spec,gait){
     const panel=$('manipPanel');
@@ -682,9 +747,9 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15;
-      $('mu').disabled=scene===13 || scene===14 || scene===15;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -694,6 +759,7 @@
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
     const w=scene===13 && sandbox?.lastWrench ? sandbox.lastWrench : (handReport?.wrench ?? Wrench.fromPlanarFrame(current,result,cfg,{com_offset_mm:[0,comOffset,0]}));
+    drawBimanPanel(!data && scene===16 ? bimanSnap : null, w);
     txt('wStatus',wLabels[w.status]??w.status);
     txt('wTorque',`${fmt(w.torque_residual_mag_Nmm,1)} N·mm`);
     txt('wAxes',`${w.covered_axes} / 12`);
@@ -756,6 +822,17 @@
       texSpec=Texture.analyzeWindow(sig,40);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===16 && bimanSim){
+      bimanSnap=bimanSim.step();
+      t=bimanSnap.t_ms;q=Math.max(0.5,bimanSnap.donor.normal_N);
+      const donorLoad=Math.max(0.1,bimanSnap.donor.load_carry_N);
+      current=Lab.frame({...cfg,load_N:donorLoad},t,q,{});
+      current.load_N=donorLoad;
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -786,11 +863,12 @@
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
     $('manipControls').hidden=scene!==15;
+    $('bimanControls').hidden=scene!==16;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -801,7 +879,14 @@
       scene===13 ? '闭环物理动力学沙盒：对比「无反馈定力（湿滑突变后滑脱）」与「Advisor + 初滑抢先补力（在宏观滑移前捕捉局部剥离并稳住杯体）」。' :
       scene===14 ? '柔顺物体防压溃实验：切换薄壁纸杯、熟透草莓、空蛋壳与金属罐，观察力-形变曲线上的屈曲失稳点，并对比有无防压溃停夹保护。' :
       scene===15 ? '手内灵巧操作与频谱纹理：在防滑下限与锁死上限之间实现受控重力旋转，并实时用零依赖 Hann-FFT 区分周期纹路、粗糙表面与高频微滑颤振。' :
+      scene===16 ? '双手触觉交接状态机：接手方必须独立承担满载并连续通过驻留校验才允许交出方放手；若中途接手打滑或双臂拉扯，立即中止交接并锁死稳握，同时实时输出具身智能 VLA 触觉语义词元。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===16){
+      const totalLoad=Number($('mass').value)*9.81/1000;
+      bimanSim=new Bimanual.HandoverSimulator({mode:$('bimanMode').value,total_load_N:totalLoad});
+      cfg={model:'pinch',load_N:totalLoad,mu:0.55,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===15){
       const mKg=Number($('mass').value)/1000;
       pivotSim=new Manipulation.PivotSimulator({mode:$('pivotMode').value,mass_kg:mKg,theta_init_deg:68,target_deg:20});
@@ -849,7 +934,7 @@
     ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);
   }
   function preset(i){
-    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:i===14?0.55:i===15?0.5:0.6;$('mass').value=i===14?180:i===15?250:300;$('q').value=i===5?5:i===13?3.8:4;
+    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:i===14||i===16?0.55:i===15?0.5:0.6;$('mass').value=i===14?180:i===15?250:300;$('q').value=i===5?5:i===13?3.8:4;
     $('com').value=i===11?30:0;
     $('tendonSpot').checked=i===12;
     $('loop').checked=false;init();play(true);
@@ -876,6 +961,7 @@
   $('compEncoder').onchange=init;
   $('pivotMode').onchange=init;
   $('texKind').onchange=init;
+  $('bimanMode').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -929,7 +1015,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

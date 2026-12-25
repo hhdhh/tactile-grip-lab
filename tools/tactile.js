@@ -42,7 +42,7 @@ function printInfo(asJson) {
     zero_dependencies: true,
     read_only_research_prototype: true,
     models: ['observe', 'pinch', 'tripod', 'multifinger'],
-    engines: ['grip', 'input', 'lab', 'monitor', 'wrench', 'incipient', 'fingerprint', 'hand', 'physics', 'compliance', 'pipeline', 'manipulation', 'texture'],
+    engines: ['grip', 'input', 'lab', 'monitor', 'wrench', 'incipient', 'fingerprint', 'hand', 'physics', 'compliance', 'pipeline', 'manipulation', 'texture', 'bimanual', 'semantic'],
     hand_profiles: Hand.listProfiles().map(p => ({ id: p.id, short: p.short, dof: p.dof, underactuated: p.underactuated })),
     compliance_objects: Compliance.listObjects().map(o => ({ id: o.id, short: o.short, k_N_mm: o.k_N_mm, buckle_mm: o.buckle_mm })),
     commands: ['info', ...Object.keys(COMMANDS)]
