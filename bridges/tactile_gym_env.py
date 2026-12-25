@@ -24,11 +24,13 @@ DISCLAIMER = 'simulation_gym_bridge_not_hardware_certified'
 class TactileGymEnv:
     """Gymnasium v1.0-style environment: reset(seed) -> (obs, info), step(action) -> 5-tuple."""
 
-    def __init__(self, env_id='wet_slip_catch', options=None):
+    def __init__(self, env_id='wet_slip_catch', options=None, shield=False):
         if env_id not in ENVS:
             raise ValueError(f'Unknown env_id {env_id!r}; expected one of {ENVS}')
         self.env_id = env_id
-        self.options = options or {}
+        self.options = dict(options or {})
+        if shield:
+            self.options['shield'] = True
         self.obs_names = []
         self.action_spec = {}
         self._proc = subprocess.Popen(

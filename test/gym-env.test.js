@@ -40,3 +40,31 @@ test('Python TactileGymEnv beats blind baseline across all 4 tasks via zero-dep 
     );
   }
 });
+
+test('Safe-RL Shielded mode (options.shield=true) prevents hostile mid-air release drops in wet_slip_catch & soapy_mu_lift', () => {
+  for (const envId of ['wet_slip_catch', 'soapy_mu_lift']) {
+    const hostileAct = envId === 'wet_slip_catch' ? [-0.5] : [0.5];
+    // Unshielded hostile agent drops the object
+    const raw = new GymSession();
+    raw.reset(envId, 11, { shield: false });
+    let rawOut;
+    for (let i = 0; i < 100; i++) {
+      rawOut = raw.step(hostileAct);
+      if (rawOut.terminated || rawOut.truncated) break;
+    }
+    assert.equal(rawOut.info.dropped, true, `${envId}: unshielded hostile policy should drop`);
+
+    // Shielded hostile agent is projected onto CBF safe envelope -> 0 drops!
+    const safe = new GymSession();
+    safe.reset(envId, 11, { shield: true });
+    let safeOut, interventions = 0;
+    for (let i = 0; i < 100; i++) {
+      safeOut = safe.step(hostileAct);
+      if (safeOut.info.shield?.intervened) interventions += 1;
+      if (safeOut.terminated || safeOut.truncated) break;
+    }
+    assert.equal(safeOut.info.dropped, false, `${envId}: shielded policy must never drop`);
+    assert.equal(safeOut.info.success, true, `${envId}: shielded policy must succeed`);
+    assert.ok(interventions > 20, `${envId}: shield must log interventions`);
+  }
+});

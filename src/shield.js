@@ -51,6 +51,7 @@ const Shield = (() => {
       if (ctx.array_health_status === 'DEGRADED_OBSERVE_ONLY') hardVetoes.push('ARRAY_DEGRADED');
       if (ctx.handover_abort === true) hardVetoes.push('HANDOVER_ABORT_HOLD');
       if (ctx.wedging_lock === true) hardVetoes.push('ASSEMBLY_WEDGING_LOCK');
+      if (ctx.thermal_hazard === true) hardVetoes.push('THERMAL_BURN_HAZARD');
 
       if (hardVetoes.length) {
         this.vetoed += 1;

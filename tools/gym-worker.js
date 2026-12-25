@@ -9,6 +9,7 @@ const Physics = require('../src/physics');
 const Assembly = require('../src/assembly');
 const Estimator = require('../src/estimator');
 const Cable = require('../src/cable');
+const Shield = require('../src/shield');
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DISCLAIMER = 'simulation_gym_bridge_not_hardware_certified';
@@ -49,7 +50,10 @@ class GymSession {
         duration_ms: 2500
       });
       const out = sb.step();
-      this.state = { sb, prevZ: out.physics.z_mm, maxSteps: options.max_steps ?? 100 };
+      const shield = options.shield === true
+        ? new Shield.TactileSafetyShield({ limit_N: 9.5, limit_Pa: 135000, rate_N_s: 12.0 })
+        : null;
+      this.state = { sb, prevZ: out.physics.z_mm, lastPhys: out.physics, shield, maxSteps: options.max_steps ?? 100 };
       const p = out.physics;
       return {
         obs: [p.normal_N, p.effective_load_N, p.peel_fraction, p.peel_shift_mm, p.z_mm, p.vz_mm_s, p.shear_ratio],
@@ -83,7 +87,10 @@ class GymSession {
         true_mu: clamp(0.24 + seededOffset(seed, 0.02), 0.19, 0.28)
       });
       const first = sim.step();
-      this.state = { sim, prevSlip: first.slip_mm, maxSteps: options.max_steps ?? 80 };
+      const shield = options.shield === true
+        ? new Shield.TactileSafetyShield({ limit_N: 14.0, limit_Pa: 135000, rate_N_s: 12.0 })
+        : null;
+      this.state = { sim, prevSlip: first.slip_mm, lastRecN: first.estimate.recommended_normal_N, shield, maxSteps: options.max_steps ?? 80 };
       const e = first.estimate;
       return {
         obs: [first.normal_N, first.shear_per_side_N, first.torque_Nmm, first.incipient_peel ? 1 : 0, e.mu_mean, e.mu_safe, e.mass_hat_kg, first.slip_mm],
@@ -115,12 +122,31 @@ class GymSession {
     this.steps += 1;
 
     if (this.envId === 'wet_slip_catch') {
-      const { sb, maxSteps } = this.state;
+      const { sb, maxSteps, shield, lastPhys } = this.state;
       const dF = clamp(Number.isFinite(act[0]) ? act[0] : 0, -0.5, 1.5);
-      sb.cmd_N = clamp(sb.cmd_N + dF, 2.0, 11.0);
+      let nextCmd = clamp(sb.cmd_N + dF, 2.0, 11.0);
+      let shieldOut = null;
+      if (shield) {
+        const lp = lastPhys || {};
+        const urgent = (lp.peel_fraction ?? 0) > 0.08 || (lp.shear_ratio ?? 0) > 0.72 || (lp.z_mm ?? 0) > 0.1;
+        const reqN = urgent ? Math.min(9.0, Math.max(sb.cmd_N + 0.3, (lp.effective_load_N ?? 3.5) / 0.44)) : Math.max(3.8, (lp.effective_load_N ?? 3.2) / 0.85);
+        shieldOut = shield.filter(sb.cmd_N + dF, {
+          phase: 'free',
+          current_N: sb.cmd_N,
+          required_N: reqN,
+          peak_Pa: sb.cmd_N * 11200,
+          limit_N: 9.5,
+          limit_Pa: 135000,
+          rate_N_s: 12.0,
+          dt_ms: 25
+        });
+        nextCmd = shieldOut.safe_N !== null ? shieldOut.safe_N : sb.cmd_N;
+      }
+      sb.cmd_N = nextCmd;
       sb.cfg.initial_N = sb.cmd_N;
       const out = sb.step();
       const p = out.physics;
+      this.state.lastPhys = p;
       const dSlip = Math.max(0, p.z_mm - this.state.prevZ);
       this.state.prevZ = p.z_mm;
       const marginPen = 0.25 * Math.max(0, p.shear_ratio - 0.78);
@@ -132,7 +158,7 @@ class GymSession {
         reward,
         terminated,
         truncated,
-        info: { t_ms: out.t_ms, dropped: p.dropped, max_slip_mm: p.max_slip_mm, contact_state: p.contact_state, success: !p.dropped && truncated }
+        info: { t_ms: out.t_ms, dropped: p.dropped, max_slip_mm: p.max_slip_mm, contact_state: p.contact_state, success: !p.dropped && truncated, ...(shieldOut ? { shield: shieldOut } : {}) }
       };
     }
 
@@ -171,11 +197,26 @@ class GymSession {
     }
 
     if (this.envId === 'soapy_mu_lift') {
-      const { sim, maxSteps } = this.state;
-      const targetN = clamp(Number.isFinite(act[0]) ? act[0] : sim.normal_N, 2.0, 16.0);
+      const { sim, maxSteps, shield, lastRecN } = this.state;
+      let targetN = clamp(Number.isFinite(act[0]) ? act[0] : sim.normal_N, 2.0, 16.0);
+      let shieldOut = null;
+      if (shield) {
+        shieldOut = shield.filter(Number.isFinite(act[0]) ? act[0] : sim.normal_N, {
+          phase: 'free',
+          current_N: sim.normal_N,
+          required_N: Math.min(13.5, lastRecN ?? sim.normal_N),
+          peak_Pa: sim.normal_N * 8500,
+          limit_N: 14.0,
+          limit_Pa: 135000,
+          rate_N_s: 14.0,
+          dt_ms: sim.cfg.dt_ms
+        });
+        targetN = shieldOut.safe_N !== null ? shieldOut.safe_N : sim.normal_N;
+      }
       const maxDelta = sim.cfg.slew_N_per_s * (sim.cfg.dt_ms / 1000);
       sim.normal_N = clamp(sim.normal_N + clamp(targetN - sim.normal_N, -maxDelta * 0.25, maxDelta), 2.0, 16.0);
       const out = sim.step();
+      this.state.lastRecN = out.estimate.recommended_normal_N;
       const dSlip = Math.max(0, out.slip_mm - this.state.prevSlip);
       this.state.prevSlip = out.slip_mm;
       const reward = Number((0.45 - 1.5 * dSlip - 0.012 * out.normal_N - (out.dropped ? 30 : 0)).toFixed(4));
@@ -187,7 +228,7 @@ class GymSession {
         reward,
         terminated,
         truncated,
-        info: { dropped: out.dropped, slip_mm: out.slip_mm, mu_safe: e.mu_safe, recommended_normal_N: e.recommended_normal_N, success: !out.dropped && truncated && out.slip_mm < 3.0 }
+        info: { dropped: out.dropped, slip_mm: out.slip_mm, mu_safe: e.mu_safe, recommended_normal_N: e.recommended_normal_N, success: !out.dropped && truncated && out.slip_mm < 3.0, ...(shieldOut ? { shield: shieldOut } : {}) }
       };
     }
 

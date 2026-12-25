@@ -286,4 +286,24 @@ export namespace Shield {
   export function runAdversarialBenchmark(): Record<string, unknown>;
 }
 
+export namespace Thermal {
+  export const MATERIALS: Record<string, Record<string, unknown>>;
+  export const DISCLAIMER: string;
+  export function listMaterials(): Record<string, unknown>[];
+  export function getMaterial(id: string): Record<string, unknown> | null;
+  export function classifyEffusivity(eHat: number): string;
+  export class ThermalContactEstimator {
+    constructor(opts?: Record<string, unknown>);
+    reset(): void;
+    update(obs?: Record<string, unknown>): Record<string, unknown>;
+  }
+  export class ThermalContactSimulator {
+    constructor(opts?: Record<string, unknown>);
+    reset(): void;
+    step(): Record<string, unknown>;
+    run(steps?: number): Record<string, unknown>;
+  }
+  export function runThermalBenchmark(): Record<string, unknown>;
+}
+
 export function createPipeline(header: Record<string, unknown>, opts?: Record<string, unknown>): Pipeline.TactilePipeline;

@@ -8,9 +8,9 @@ const { runReleaseCheck, formatMarkdown } = require('../tools/release-check');
 
 const root = path.resolve(__dirname, '..');
 
-test('src/index.js exports frozen unified namespace for all 22 core engines and matches src/index.d.ts', () => {
+test('src/index.js exports frozen unified namespace for all 23 core engines and matches src/index.d.ts', () => {
   assert.equal(Object.isFrozen(SDK), true);
-  assert.equal(SDK.ENGINES.length, 22);
+  assert.equal(SDK.ENGINES.length, 23);
   const dts = fs.readFileSync(path.join(root, 'src/index.d.ts'), 'utf8');
 
   for (const name of SDK.ENGINES) {
@@ -27,7 +27,7 @@ test('src/index.js exports frozen unified namespace for all 22 core engines and 
 test('release-check verifies all 8 local release gates cleanly in --skip-tests mode', () => {
   const report = runReleaseCheck({ skipTests: true, stressFrames: 40 });
   assert.equal(report.ok, true, JSON.stringify(report, null, 2));
-  assert.equal(report.checks.sdk_and_types.engines_exported, 22);
+  assert.equal(report.checks.sdk_and_types.engines_exported, 23);
   assert.equal(report.checks.arena.challenges, 8);
   assert.equal(report.checks.sweep.groups, 2250);
   assert.equal(report.checks.adversarial_shield.ok, true);
