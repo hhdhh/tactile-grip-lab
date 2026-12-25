@@ -1,4 +1,4 @@
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -35,6 +35,7 @@
   let vtSim=null, vtSnap=null, vtTrace=[];
   let asmSim=null, asmSnap=null, asmTrace=[];
   let estSim=null, estSnap=null, estTrace=[];
+  let cableSim=null, cableSnap=null, cableTrace=[];
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -57,6 +58,126 @@
     SEATED:'已完全插装到位',JAMMING_RISK:'⚠ Whitney 卡滞风险',WEDGING_LOCK:'⚠ 几何楔紧自锁（停插）'};
   const estLabels={PRIOR_ONLY:'先验初始化',PROBING:'在线探索收敛中',IDENTIFIED:'参数已收敛稳握',
     LOW_FRICTION_ALERT:'⚠ 检出低摩擦 · 已收紧 μ_safe',ECCENTRIC_COM_WARN:'⚠ 检出偏心质心载荷'};
+  const cableLabels={CENTERED_SLIDE:'居中平滑随动',DRIFT_STEER:'偏心纠偏导引中',
+    SNAG_STOP:'⚠ 线结卡滞 · 急停防拉断',PLUG_REACHED:'已检出连接器插头（安全停滑）',LOST_CABLE:'⚠ 线缆脱出指面（失踪）'};
+
+  function drawCablePanel(snap){
+    const panel=$('cablePanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const e=snap.eval, p=e.pose;
+    const stText=snap.completed?'已完成 S 弯触觉随动布线'
+      :snap.cable_damaged?'⚠ 盲拉过载 · 线缆拉伤风险'
+      :(cableLabels[e.state]??e.state);
+    txt('cbState',stText);
+    panel.dataset.alert=(snap.lost||snap.cable_damaged||e.state==='SNAG_STOP')?'danger':
+      (e.state==='DRIFT_STEER'||e.state==='PLUG_REACHED')?'true':'false';
+    txt('cbProgress',`${fmt(snap.s_mm,1)} / ${snap.target_length_mm} mm`);
+    txt('cbOffset',p.detected?`${p.offset_mm>=0?'+':''}${fmt(p.offset_mm,2)} mm（峰 ${fmt(snap.max_abs_offset_mm,1)} mm）`:'已脱离指面');
+    txt('cbAngle',p.detected?`${p.angle_deg>=0?'+':''}${fmt(p.angle_deg,1)}°`:'—');
+    txt('cbWidth',p.detected?`${fmt(p.width_mm,1)} mm · 线性 ${Math.round(p.linearity*100)}%`:'—');
+    txt('cbTension',`${fmt(e.tension_N,2)} N（峰 ${fmt(snap.max_tension_N,1)} N）`);
+    txt('cbHint',e.stop_sliding?'已停止滑移（只读停滑锁存）':
+      `Δy ${e.hints.steer_y_mm>=0?'+':''}${fmt(e.hints.steer_y_mm,2)} mm · Δθ ${e.hints.steer_pitch_deg>=0?'+':''}${fmt(e.hints.steer_pitch_deg,1)}°`);
+
+    const cv=$('cableCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+
+    // Left half: S-curve flexible cable path + gripper trajectory + snag/plug marker
+    const lx=26, ly=38, lw=326, lh=214;
+    ctx.strokeStyle='#dce5e2';ctx.strokeRect(lx,ly,lw,lh);
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('柔性线缆轨迹 × 夹爪随动跟踪',lx+lw/2,22);
+    const sx=s=>lx+14+(s/snap.target_length_mm)*(lw-28);
+    const sy=y=>ly+lh/2+(y/26)*(lh*0.42);
+
+    // Cable reference curve
+    ctx.beginPath();
+    for(let s=0;s<=snap.target_length_mm;s+=3){
+      const pt=cableSim.cablePath(s);
+      if(s)ctx.lineTo(sx(s),sy(pt.y_mm)); else ctx.moveTo(sx(s),sy(pt.y_mm));
+    }
+    ctx.strokeStyle='#9ab5b2';ctx.lineWidth=6;ctx.lineCap='round';ctx.stroke();
+    ctx.strokeStyle='#2c5d63';ctx.lineWidth=2.5;ctx.stroke();
+
+    // Snag or Plug landmark on curve
+    if(snap.scenario==='knot_snag_guard'){
+      const pt=cableSim.cablePath(cableSim.cfg.snag_at_mm);
+      ctx.beginPath();ctx.arc(sx(cableSim.cfg.snag_at_mm),sy(pt.y_mm),8,0,Math.PI*2);
+      ctx.fillStyle='#c9412b';ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';
+      ctx.fillText('结',sx(cableSim.cfg.snag_at_mm),sy(pt.y_mm)+3.5);
+    } else if(snap.scenario==='plug_endpoint_detect'){
+      const pt=cableSim.cablePath(cableSim.cfg.plug_at_mm);
+      ctx.fillStyle='#d98a26';ctx.fillRect(sx(cableSim.cfg.plug_at_mm)-6,sy(pt.y_mm)-10,16,20);
+      ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.fillText('插',sx(cableSim.cfg.plug_at_mm)+2,sy(pt.y_mm)+3);
+    }
+
+    // Gripper trace
+    if(cableTrace.length>1){
+      ctx.beginPath();
+      cableTrace.forEach((pt,i)=>{if(i)ctx.lineTo(sx(pt.s),sy(pt.gy));else ctx.moveTo(sx(pt.s),sy(pt.gy));});
+      ctx.strokeStyle=(snap.lost||snap.cable_damaged)?'#c9412b':'#136961';ctx.lineWidth=2.4;ctx.stroke();
+    }
+    // Current gripper box
+    const gx=sx(snap.s_mm), gy=sy(snap.grip_y_mm);
+    ctx.save();ctx.translate(gx,gy);ctx.rotate((snap.grip_pitch_deg*Math.PI)/180);
+    ctx.fillStyle=(snap.lost||snap.cable_damaged)?'rgba(201,65,43,0.28)':'rgba(21,124,116,0.28)';
+    ctx.strokeStyle=(snap.lost||snap.cable_damaged)?'#c9412b':'#136961';ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.roundRect(-14,-11,28,22,4);ctx.fill();ctx.stroke();
+    ctx.restore();
+
+    // Right half: Tactile fingertip imprint + PCA principal cable axis overlay
+    const rx=374, ry=38, rw=244, rh=214;
+    ctx.strokeStyle='#dce5e2';ctx.strokeRect(rx,ry,rw,rh);
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('指腹触觉脊线 × 2D PCA 主轴',rx+rw/2,22);
+    const grid=snap.pad.p_Pa, Hc=grid.length, Wc=grid[0].length;
+    const cw=(rw-16)/Wc, ch=(rh-16)/Hc;
+    for(let r=0;r<Hc;r++)for(let c=0;c<Wc;c++){
+      const v=grid[r][c];
+      ctx.fillStyle=colors[Math.min(255,Math.round(255*v/55000))];
+      ctx.fillRect(rx+8+c*cw,ry+8+r*ch,cw-0.6,ch-0.6);
+    }
+    // Pad centerline reference
+    ctx.save();ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(20,56,59,0.4)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(rx+8,ry+rh/2);ctx.lineTo(rx+rw-8,ry+rh/2);ctx.stroke();ctx.restore();
+
+    // PCA axis overlay on fingertip pad
+    if(p.detected){
+      const px=rx+8+(p.centroid_mm[0]/(Wc*snap.pad.pitch_mm))*(rw-16);
+      const py=ry+8+(p.centroid_mm[1]/(Hc*snap.pad.pitch_mm))*(rh-16);
+      const rad=(p.angle_deg*Math.PI)/180, len=74;
+      ctx.strokeStyle='#c9412b';ctx.lineWidth=3;
+      ctx.beginPath();
+      ctx.moveTo(px-Math.cos(rad)*len,py-Math.sin(rad)*len);
+      ctx.lineTo(px+Math.cos(rad)*len,py+Math.sin(rad)*len);ctx.stroke();
+      ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+      ctx.strokeStyle='#142e32';ctx.lineWidth=2;ctx.stroke();
+    }
+
+    // Outcome badge
+    if(snap.completed){
+      ctx.fillStyle='rgba(21,124,116,0.92)';ctx.beginPath();ctx.roundRect(lx+48,262,230,26,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+      ctx.fillText('触觉 PCA 居中随动已走完全程',lx+163,279);
+    } else if(snap.lost){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(lx+48,262,230,26,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+      ctx.fillText('盲拉未随动 · 线缆已脱出指面',lx+163,279);
+    } else if(snap.snag_protected){
+      ctx.fillStyle='rgba(21,124,116,0.92)';ctx.beginPath();ctx.roundRect(lx+48,262,230,26,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+      ctx.fillText('检出线结卡滞 · 已安全急停防拉断',lx+163,279);
+    } else if(snap.cable_damaged){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(lx+48,262,230,26,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+      ctx.fillText(`盲拉强拽 · 张力过载 ${fmt(snap.max_tension_N,1)} N`,lx+163,279);
+    } else if(snap.plug_detected){
+      ctx.fillStyle='rgba(21,124,116,0.92)';ctx.beginPath();ctx.roundRect(lx+48,262,230,26,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+      ctx.fillText('检出连接器插头宽脊 · 精准停滑',lx+163,279);
+    }
+  }
 
   function drawEstPanel(snap){
     const panel=$('estPanel');
@@ -1043,9 +1164,9 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -1055,6 +1176,7 @@
     drawVtPanel(!data && scene===18 ? vtSnap : null);
     drawAsmPanel(!data && scene===19 ? asmSnap : null);
     drawEstPanel(!data && scene===20 ? estSnap : null);
+    drawCablePanel(!data && scene===21 ? cableSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -1184,6 +1306,23 @@
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===21 && cableSim){
+      cableSnap=cableSim.step();
+      t=cableSnap.t_ms;q=cableSnap.grip_N;
+      cableTrace.push({s:cableSnap.s_mm,gy:cableSnap.grip_y_mm});
+      if(cableTrace.length>160)cableTrace.shift();
+      current={
+        t_ms:t,phase:'free',slip:false,load_N:Math.max(0.1,cableSnap.eval.tension_N),
+        pads:[
+          {...cableSnap.pad,id:'L',shear_N:[cableSnap.eval.tension_N/2,0.2]},
+          {...cableSnap.pad,id:'R',shear_N:[cableSnap.eval.tension_N/2,0.2]}
+        ]
+      };
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -1214,7 +1353,7 @@
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -1224,6 +1363,7 @@
     $('vtControls').hidden=scene!==18;
     $('asmControls').hidden=scene!==19;
     $('estControls').hidden=scene!==20;
+    $('cableControls').hidden=scene!==21;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -1239,7 +1379,13 @@
       scene===18 ? '视触跨模态信息滤波：0.8–2.4 s 相机完全遮挡时，触觉权重平滑接管至 >98% 保持亚毫米跟踪；相机过期幻觉时触发马氏距离冲突告警并自动降权。' :
       scene===19 ? '工业精密轴孔插装：对比「盲推位置控制（斜入孔口触发几何楔紧自锁、轴向力飙升 >20 N）」与「触觉柔顺对准（检出倒角偏载与倾角力矩自动纠偏并轻柔到位）」。' :
       scene===20 ? '未知物体在线物理辨识：抓取未知肥皂湿滑玻璃/油膜金属/偏心水瓶时，1D 贝叶斯滤波融合静粘着下界与初滑剥离上界，实时收窄 P(μ) 并使用保守分位数 μ_safe ≤ μ₀ 自适应增力防止滑脱。' :
+      scene===21 ? '柔性线缆（DLO）触觉随动：利用指腹压力场 2D 空间矩（PCA）实时提取线缆横向偏心与倾角，对比「触觉 PCA 随动（沿 S 弯居中布线并在打结/插头处安全急停）」与「盲拉直线（偏出指面脱线或过载拉伤）」。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===21){
+      cableSim=new Cable.CableFollowSimulator({scenario:$('cableScenario').value,mode:$('cableMode').value});
+      cfg={model:'observe',limit_N:8,limit_Pa:120000};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===20){
       estSim=new Estimator.UnknownObjectSimulator({archetype:$('estObject').value,mode:$('estMode').value});
       const arch=Estimator.getArchetype($('estObject').value);
@@ -1342,6 +1488,8 @@
   $('asmMode').onchange=init;
   $('estObject').onchange=init;
   $('estMode').onchange=init;
+  $('cableScenario').onchange=init;
+  $('cableMode').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -1395,7 +1543,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

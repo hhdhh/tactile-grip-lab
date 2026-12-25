@@ -644,7 +644,31 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(estDrop.overflow,false,'horizontal overflow in estimator static drop');
     if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-estimator-static-drop.png'),true);
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 21 offline presets');
+    // Verify DLO Cable Tactile Following preset (21): tactile PD completes S-curve vs blind pull loses cable!
+    await tab.evalJS(`document.querySelector('button[data-scene="21"]').click(); true`);
+    const cableFollow=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('cablePanel');
+      const st=document.getElementById('cbState')?.textContent||'';
+      if(!panel || panel.hidden || !st.includes('完成 S 弯'))return null;
+      return {st,prog:document.getElementById('cbProgress')?.textContent,off:document.getElementById('cbOffset')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),6500,'cable tactile PD completes S-curve');
+    assert.equal(cableFollow.overflow,false,'horizontal overflow in cable follow');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-cable-follow.png'),true);
+
+    await tab.evalJS(`(()=>{
+      const sel=document.getElementById('cableMode');
+      sel.value='blind_straight_pull';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    const cableLost=await waitFor(()=>tab.evalJS(`(()=>{
+      const st=document.getElementById('cbState')?.textContent||'';
+      return st.includes('脱出指面') ? {st,prog:document.getElementById('cbProgress')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth} : null;
+    })()`),5000,'cable blind pull loses wire');
+    assert.equal(cableLost.overflow,false,'horizontal overflow in cable blind lost');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-cable-blind-lost.png'),true);
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 22 offline presets');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -682,6 +706,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         vt_occluded:vtOcc.st,vt_conflict:vtConflict.st,
         assembly_seated:asmSeat.ph,assembly_wedged:asmWedge.ph,
         estimator_adaptive:estAdapt.st,estimator_static_drop:estDrop.st,
+        cable_follow:cableFollow.st,cable_blind_lost:cableLost.st,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});
