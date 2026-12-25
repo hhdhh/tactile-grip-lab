@@ -316,4 +316,25 @@ export namespace Sim2Real {
   export function runSim2RealSuite(opts?: { trialsPerRegime?: number; seed?: number }): Record<string, unknown>;
 }
 
+export namespace Exploration {
+  export const N_BINS: number;
+  export const BIN_DEG: number;
+  export const SHAPES: Record<string, Record<string, unknown>>;
+  export const DISCLAIMER: string;
+  export function listShapes(): Record<string, unknown>[];
+  export function getShape(id: string): Record<string, unknown> | null;
+  export function sampleTrueContour(shapeId: string): number[];
+  export class TactileShapeBelief {
+    constructor(opts?: Record<string, unknown>);
+    reset(): void;
+    observe(binIdx: number, radiusMm: number, opts?: Record<string, unknown>): Record<string, unknown>;
+    selectNextTouch(curBin?: number): Record<string, unknown>;
+    recommendAntipodalGrasp(): Record<string, unknown> | null;
+    evaluateAgainst(trueContour: number[]): Record<string, unknown>;
+    snapshot(): Record<string, unknown>;
+  }
+  export function runExplorationEpisode(shapeId: string, strategy: string, opts?: Record<string, unknown>): Record<string, unknown>;
+  export function runExplorationBenchmark(opts?: { touches?: number; seed?: number }): Record<string, unknown>;
+}
+
 export function createPipeline(header: Record<string, unknown>, opts?: Record<string, unknown>): Pipeline.TactilePipeline;

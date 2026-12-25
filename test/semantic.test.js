@@ -28,7 +28,8 @@ test('Semantic.tokenizeStep produces grounded VLA tokens and bilingual summaries
     estimator: { status: 'LOW_FRICTION_ALERT', mu_safe: 0.18 },
     cable: { state: 'SNAG_STOP', tension_N: 4.8 },
     shield: { status: 'VETOED', reasons: ['BUCKLING_LATCHED'] },
-    thermal: { material_bracket: 'CERAMIC_GLASS', effusivity_hat: 1500, finger_temp_C: 25.9 }
+    thermal: { material_bracket: 'CERAMIC_GLASS', effusivity_hat: 1500, finger_temp_C: 25.9 },
+    exploration: { next_best_touch: { angle_deg: 180 }, uncertainty_reduction_pct: 91.6 }
   });
   assert.ok(out.tokens.includes('<STATE:BLOCK>'));
   assert.ok(out.tokens.includes('<RISK:HALT_ADVICE>'));
@@ -41,7 +42,8 @@ test('Semantic.tokenizeStep produces grounded VLA tokens and bilingual summaries
   assert.ok(out.tokens.includes('<CABLE:SNAG_STOP_T4.8N>'));
   assert.ok(out.tokens.includes('<SHIELD:VETOED>'));
   assert.ok(out.tokens.includes('<THERM:CERAMIC_GLASS_E1500>'));
-  assert.ok(out.summary_zh.includes('空建议不代表松手') && out.summary_zh.includes('线缆随动') && out.summary_zh.includes('安全护盾 VETOED') && out.summary_zh.includes('热触觉 CERAMIC_GLASS'));
-  assert.ok(out.summary_en.includes('null advice never means release') && out.summary_en.includes('cable=SNAG_STOP') && out.summary_en.includes('shield=VETOED') && out.summary_en.includes('thermal=CERAMIC_GLASS'));
+  assert.ok(out.tokens.includes('<EXPLORE:NBV_180deg_U92%>'));
+  assert.ok(out.summary_zh.includes('空建议不代表松手') && out.summary_zh.includes('线缆随动') && out.summary_zh.includes('安全护盾 VETOED') && out.summary_zh.includes('热触觉 CERAMIC_GLASS') && out.summary_zh.includes('主动触探建议 180°'));
+  assert.ok(out.summary_en.includes('null advice never means release') && out.summary_en.includes('cable=SNAG_STOP') && out.summary_en.includes('shield=VETOED') && out.summary_en.includes('thermal=CERAMIC_GLASS') && out.summary_en.includes('explore_nbv=180deg'));
   assert.equal(out.disclaimer, Semantic.DISCLAIMER);
 });
