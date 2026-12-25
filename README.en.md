@@ -1,6 +1,6 @@
 # Tactile Grip Lab · A framework for robotic tactile perception and feedback
 
-[简体中文](README.md) · **English**　|　[Design](docs/DESIGN.md) · [Legacy PDF (v0.2.0)](docs/Tactile-Grip-Lab.pdf) · [Frame specification](docs/PROTOCOL.md) · [Validation](docs/VALIDATION.md) · [v0.3.0 release notes](docs/RELEASE_NOTES-v0.3.0.md) · [MIT](LICENSE)
+[简体中文](README.md) · **English**　|　[Design](docs/DESIGN.md) · [RL & VLA Guide](docs/RL_VLA_GUIDE.md) · [Legacy PDF (v0.2.0)](docs/Tactile-Grip-Lab.pdf) · [Frame specification](docs/PROTOCOL.md) · [Validation](docs/VALIDATION.md) · [v0.3.0 release notes](docs/RELEASE_NOTES-v0.3.0.md) · [MIT](LICENSE)
 
 A gripper holds a glass while someone pours water into it. The glass gets heavier, but the pressure maps on the fingertips may barely change. Should the gripper squeeze harder? What if one finger is already pressing on a narrow patch near the rim?
 
@@ -89,6 +89,7 @@ python3 bridges/protocol_codecs.py --demo inspire-modbus --frames 5 | node tools
 python3 bridges/protocol_codecs.py --demo xela-can --frames 5 | node tools/stream.js
 python3 bridges/sim_bridge.py --sim-demo paper-cup --frames 10 | node tools/stream.js
 python3 bridges/tactile_gym_env.py --demo
+python3 bridges/tactile_train.py --env all --iters 22
 python3 bridges/sdk_adapter.py --profile uskin --frames 5 | node tools/stream.js
 node tools/verify-browser.js
 node tools/package.js --check
@@ -101,7 +102,7 @@ Use `Lab.open(record)` from `src/lab.js` for converted frames and results, or cr
 
 The CLI emits one JSON object per frame. The image is a numerical 16-bit grayscale PNG, **10 Pa per code**, row zero at the top. Load it without converting to 8-bit. The JSON file retains pitch, time, shear and full precision. Rebuild the standalone viewer after source changes with `node tools/build.js`.
 
-`node tools/package.js --check` verifies the 133-file archive allowlist, and `node tools/package.js --out <new-path.zip>` creates a local ZIP without `.git` (avoid overwriting prior release archives). The package script is a local archive helper. It does not publish anything.
+`node tools/package.js --check` verifies the 136-file archive allowlist, and `node tools/package.js --out <new-path.zip>` creates a local ZIP without `.git` (avoid overwriting prior release archives). The package script is a local archive helper. It does not publish anything.
 
 ## What it estimates
 

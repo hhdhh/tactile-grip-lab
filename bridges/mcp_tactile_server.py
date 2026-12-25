@@ -75,6 +75,17 @@ TOOLS = [
             'additionalProperties': False,
         },
     },
+    {
+        'name': 'tactile_gym_benchmark',
+        'description': 'Run the 4-task Python Gymnasium tactile RL benchmark (blind vs tactile baseline) and return JSON scores.',
+        'inputSchema': {
+            'type': 'object',
+            'properties': {
+                'seed': {'type': 'integer', 'description': 'Deterministic seed (default 42)'},
+            },
+            'additionalProperties': False,
+        },
+    },
 ]
 
 
@@ -126,6 +137,19 @@ def call_tool(name, arguments):
     if name == 'tactile_stress_profile':
         frames = max(20, min(2000, int(args.get('frames', 100))))
         return _run_node(['tools/stress.js', '--frames', str(frames), '--json'])
+    if name == 'tactile_gym_benchmark':
+        seed = int(args.get('seed', 42))
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, 'bridges', 'tactile_gym_env.py'), '--demo', '--seed', str(seed), '--json'],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError((proc.stderr or proc.stdout or f'exit {proc.returncode}').strip())
+        return proc.stdout.strip()
     raise ValueError(f'unknown tool: {name}')
 
 

@@ -16,8 +16,11 @@ const DISCLAIMER = 'simulation_gym_bridge_not_hardware_certified';
 const ENVS = ['wet_slip_catch', 'peg_in_hole', 'soapy_mu_lift', 'cable_follow'];
 
 function seededOffset(seed, span) {
-  const x = Math.sin(Number(seed || 0) * 12.9898 + 78.233) * 43758.5453;
-  return ((x - Math.floor(x)) * 2 - 1) * span;
+  let t = (Math.trunc(Number(seed || 0)) + 0x6D2B79F5) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  const u = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  return (u * 2 - 1) * span;
 }
 
 class GymSession {
@@ -120,7 +123,8 @@ class GymSession {
       const p = out.physics;
       const dSlip = Math.max(0, p.z_mm - this.state.prevZ);
       this.state.prevZ = p.z_mm;
-      const reward = Number((0.4 - 1.2 * dSlip - 0.015 * p.normal_N - (p.dropped ? 30 : 0)).toFixed(4));
+      const marginPen = 0.25 * Math.max(0, p.shear_ratio - 0.78);
+      const reward = Number((0.4 - 1.2 * dSlip - 0.015 * p.normal_N - marginPen - (p.dropped ? 30 : 0)).toFixed(4));
       const terminated = Boolean(p.dropped);
       const truncated = !terminated && this.steps >= maxSteps;
       return {
