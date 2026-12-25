@@ -21,6 +21,7 @@ const COMMANDS = {
   sim2real:  { script: 'sim2real-bench.js', desc: '运行 Sim-to-Real 硬件扰动域随机化压测（支持 --latex / --html）' },
   explore:   { script: 'explore-bench.js',  desc: '运行主动触觉轮廓重建与信息增益 NBV 触探评测（支持 --html）' },
   stress:    { script: 'stress.js',         desc: '运行纳秒级吞吐量与 p50/p95/p99 实时延迟压力评测' },
+  'stream-bench': { script: 'stream-bench.js', desc: '压测本机回环实时工作台 HTTP/SSE 延迟抖动与只读安全守卫' },
   report:    { script: 'report.js',         desc: '生成离线自包含 CSP 安全 SVG 研究报告' },
   showcase:  { script: 'showcase.js',       desc: '生成自包含无脚本 SVG 全景架构与策略竞技场展示页' },
   'paper-bundle': { script: 'paper-bundle.js', desc: '一键导出可复现论文研究产物包（4 份 SVG 报告 + LaTeX 表格 + SHA-256 清单）' },
