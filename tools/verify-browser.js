@@ -569,7 +569,30 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
       return st.includes('强制降级') ? {st,repair:document.getElementById('hlRepair')?.textContent} : null;
     })()`),3000,'sensor health severe degraded fail-closed');
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics/compliance/manip/bimanual/health pages');
+    // Verify Visuo-Tactile Occlusion & Conflict Fusion preset (18)!
+    await tab.evalJS(`document.querySelector('button[data-scene="18"]').click(); true`);
+    const vtOcc=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('vtPanel');
+      const st=document.getElementById('vtStatus')?.textContent||'';
+      if(!panel || panel.hidden || !st.includes('触觉平滑主导'))return null;
+      return {st,w:document.getElementById('vtWeight')?.textContent,
+        overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5000,'visuo-tactile occlusion takeover');
+    assert.equal(vtOcc.overflow,false,'horizontal overflow in visuo-tactile studio');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-visuotactile-occlusion.png'),true);
+
+    await tab.evalJS(`(()=>{
+      const sel=document.getElementById('vtMode');
+      sel.value='stale_vision_conflict';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    const vtConflict=await waitFor(()=>tab.evalJS(`(()=>{
+      const st=document.getElementById('vtStatus')?.textContent||'';
+      return st.includes('冲突') ? {st,maha:document.getElementById('vtMaha')?.textContent} : null;
+    })()`),4500,'visuo-tactile Mahalanobis conflict');
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics/compliance/manip/bimanual/health/vt pages');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -604,6 +627,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         manip_pivot:manipState.st,manip_gait:manipState.gait,texture_chatter:slipFft.sig,
         bimanual_ok:bimanOk.ph,bimanual_abort:bimanAbort.ph,
         health_repair:healthRepair.st,health_degraded:healthDegraded.st,
+        vt_occluded:vtOcc.st,vt_conflict:vtConflict.st,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});

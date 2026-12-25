@@ -16,6 +16,7 @@ const COMMANDS = {
   benchmark: { script: 'benchmark.js',      desc: '运行 6 场景 × 3 策略软件消融对比评测' },
   arena:     { script: 'arena.js',          desc: '运行 5 大闭环物理/结构/交接任务策略竞技场排行榜' },
   report:    { script: 'report.js',         desc: '生成离线自包含 CSP 安全 SVG 研究报告' },
+  showcase:  { script: 'showcase.js',       desc: '生成自包含无脚本 SVG 全景架构与策略竞技场展示页' },
   export:    { script: 'export-dataset.js', desc: '导出标准 NumPy v1.0 (.npy) 张量与 RLDS JSONL 数据集' },
   annotate:  { script: 'annotate.js',       desc: '通过 TactilePipeline 自动标注事件并生成多轨 SVG 时间轴报告' },
   audit:     { script: 'audit.js',          desc: '一键审计零依赖、回环只读安全、CSP 与 14 核心引擎健康状态' },
@@ -43,7 +44,7 @@ function printInfo(asJson) {
     zero_dependencies: true,
     read_only_research_prototype: true,
     models: ['observe', 'pinch', 'tripod', 'multifinger'],
-    engines: ['grip', 'input', 'lab', 'monitor', 'wrench', 'incipient', 'fingerprint', 'hand', 'physics', 'compliance', 'pipeline', 'manipulation', 'texture', 'bimanual', 'semantic', 'health'],
+    engines: ['grip', 'input', 'lab', 'monitor', 'wrench', 'incipient', 'fingerprint', 'hand', 'physics', 'compliance', 'pipeline', 'manipulation', 'texture', 'bimanual', 'semantic', 'health', 'visuotactile'],
     hand_profiles: Hand.listProfiles().map(p => ({ id: p.id, short: p.short, dof: p.dof, underactuated: p.underactuated })),
     compliance_objects: Compliance.listObjects().map(o => ({ id: o.id, short: o.short, k_N_mm: o.k_N_mm, buckle_mm: o.buckle_mm })),
     commands: ['info', ...Object.keys(COMMANDS)]

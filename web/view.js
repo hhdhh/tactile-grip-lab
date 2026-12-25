@@ -1,4 +1,4 @@
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -32,6 +32,7 @@
   let pivotSim=null, pivotSnap=null, texSpec=null, gaitSnap=null;
   let bimanSim=null, bimanSnap=null;
   let healthSnap=null;
+  let vtSim=null, vtSnap=null, vtTrace=[];
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -48,6 +49,79 @@
   const bLabels={DONOR_HOLDING:'交出方独持',RECEIVER_CONTACT:'接手方初触建立',LOAD_TRANSFER:'双臂平滑转移载荷',
     RECEIVER_SECURED:'接手稳固，允许放手',HANDOVER_ABORT_HOLD:'⚠ 交接中止 · 禁止放手'};
   const hlLabels={HEALTHY:'阵列健康 (HEALTHY)',REPAIRABLE_WITH_WARNINGS:'局部坏点可修复（附告警）',DEGRADED_OBSERVE_ONLY:'⚠ 严重损坏 · 强制降级只观察'};
+  const vtLabels={FUSED_NOMINAL:'视触双模态正常融合',TACTILE_DOMINANT_OCCLUDED:'相机遮挡 · 触觉平滑主导',
+    VISION_TACTILE_CONFLICT:'⚠ 视触跨模态冲突（视觉已降权）',VISION_ONLY_APPROACH:'纯视觉接近段',TACTILE_ONLY:'纯触觉段',NO_OBSERVATION:'无观测'};
+
+  function drawVtPanel(snap){
+    const panel=$('vtPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const f=snap.fused;
+    txt('vtStatus',vtLabels[f.status]??f.status);
+    panel.dataset.alert=f.conflict?'danger':snap.vision.occluded?'true':'false';
+    txt('vtPose',`${fmt(f.z_mm,2)} mm / ${fmt(f.tilt_deg,1)}°`);
+    txt('vtSigma',f.sigma_z_mm===null?'—':`±${fmt(f.sigma_z_mm,2)} mm`);
+    txt('vtWeight',`视觉 ${Math.round(f.vision_weight*100)}% · 触觉 ${Math.round(f.tactile_weight*100)}%`);
+    txt('vtVisErr',`${fmt(snap.vision_err_mm,2)} mm`+(snap.vision.occluded?'（遮挡）':''));
+    txt('vtFusErr',`${fmt(snap.fused_err_mm,2)} mm`);
+    txt('vtMaha',f.mahalanobis_d===null?'—':`${fmt(f.mahalanobis_d,2)} σ`+(f.conflict?' ⚠冲突':''));
+
+    const cv=$('vtCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+
+    // Top Modality Authority Bar
+    const bx=48,by=22,bw=560,bh=18;
+    ctx.fillStyle='#e8efed';ctx.fillRect(bx,by,bw,bh);
+    const vW=bw*f.vision_weight, tW=bw*f.tactile_weight;
+    ctx.fillStyle=f.conflict?'#c9412b':'#df8a27';ctx.fillRect(bx,by,vW,bh);
+    ctx.fillStyle='#157c74';ctx.fillRect(bx+bw-tW,by,tW,bh);
+    ctx.strokeStyle='#bfd0cd';ctx.strokeRect(bx,by,bw,bh);
+    ctx.font='600 11px Consolas, monospace';ctx.fillStyle='#3d5656';ctx.textAlign='left';
+    ctx.fillText(`视觉权重 ${Math.round(f.vision_weight*100)}%`,bx,by-5);
+    ctx.textAlign='right';ctx.fillText(`触觉权重 ${Math.round(f.tactile_weight*100)}%`,bx+bw,by-5);
+
+    // Trajectory Plot: Ground Truth vs Vision-Only vs Visuo-Tactile Fused (±2σ band)
+    const gx=48,gy=56,gw=560,gh=210,maxZ=18;
+    ctx.strokeStyle='#dce5e2';ctx.strokeRect(gx,gy,gw,gh);
+    const py=z=>gy+gh/2-Math.max(-1,Math.min(1,z/maxZ))*(gh/2-10);
+    ctx.font='10px Consolas, monospace';ctx.fillStyle='#607776';ctx.textAlign='right';
+    for(const z of [-12,0,12]){
+      const y=py(z);ctx.fillText(`${z}mm`,gx-5,y+3);
+      ctx.beginPath();ctx.moveTo(gx,y);ctx.lineTo(gx+gw,y);ctx.strokeStyle='#eef2f0';ctx.stroke();
+    }
+    if(vtTrace.length>1){
+      const px=i=>gx+(i/(Math.max(1,vtTrace.length-1)))*gw;
+      // Shade occlusion spans
+      vtTrace.forEach((pt,i)=>{
+        if(pt.occ){
+          ctx.fillStyle='rgba(223,138,39,0.12)';
+          ctx.fillRect(px(i),gy,gw/vtTrace.length+1,gh);
+        }
+      });
+      // Fused ±2σ confidence band
+      ctx.beginPath();
+      vtTrace.forEach((pt,i)=>{const y=py(pt.fz+2*pt.sig);if(i)ctx.lineTo(px(i),y);else ctx.moveTo(px(i),y);});
+      for(let i=vtTrace.length-1;i>=0;i--)ctx.lineTo(px(i),py(vtTrace[i].fz-2*vtTrace[i].sig));
+      ctx.closePath();ctx.fillStyle='rgba(21,124,116,0.18)';ctx.fill();
+
+      // Vision-only noisy line
+      ctx.beginPath();
+      vtTrace.forEach((pt,i)=>{const y=py(pt.vz);if(i)ctx.lineTo(px(i),y);else ctx.moveTo(px(i),y);});
+      ctx.strokeStyle=f.conflict?'#c9412b':'rgba(217,132,38,0.85)';ctx.lineWidth=1.6;ctx.stroke();
+
+      // Ground-truth dashed line
+      ctx.save();ctx.setLineDash([5,4]);ctx.beginPath();
+      vtTrace.forEach((pt,i)=>{const y=py(pt.gt);if(i)ctx.lineTo(px(i),y);else ctx.moveTo(px(i),y);});
+      ctx.strokeStyle='#1b3638';ctx.lineWidth=1.8;ctx.stroke();ctx.restore();
+
+      // Fused posterior solid teal line
+      ctx.beginPath();
+      vtTrace.forEach((pt,i)=>{const y=py(pt.fz);if(i)ctx.lineTo(px(i),y);else ctx.moveTo(px(i),y);});
+      ctx.strokeStyle='#12756c';ctx.lineWidth=2.6;ctx.stroke();
+    }
+    ctx.textAlign='left';ctx.font='11px sans-serif';ctx.fillStyle='#506666';
+    ctx.fillText('虚线: 真值   橙/红线: 仅视觉   青色粗线+阴影: 视触融合后验 (±2σ)',gx,gy+gh+18);
+  }
 
   function drawHealthPanel(rep,rawPad){
     const panel=$('healthPanel');
@@ -791,15 +865,16 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
     drawCompliancePanel(!data && scene===14 ? compReport : null, !data && scene===14 ? compGT : null);
     drawManipPanel(!data && scene===15 ? pivotSnap : null, !data && scene===15 ? texSpec : null, !data && scene===15 ? gaitSnap : null);
     drawHealthPanel(!data && scene===17 ? healthSnap : null, !data && scene===17 ? current.pads[0] : null);
+    drawVtPanel(!data && scene===18 ? vtSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -894,6 +969,17 @@
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===18 && vtSim){
+      vtSnap=vtSim.step();
+      t=vtSnap.t_ms;
+      vtTrace.push({gt:vtSnap.ground_truth.z_mm,vz:vtSnap.vision.z_mm,fz:vtSnap.fused.z_mm,sig:vtSnap.fused.sigma_z_mm??1,occ:vtSnap.vision.occluded});
+      if(vtTrace.length>120)vtTrace.shift();
+      current=Lab.frame(cfg,t,q,{});
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -924,13 +1010,14 @@
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
     $('manipControls').hidden=scene!==15;
     $('bimanControls').hidden=scene!==16;
     $('healthControls').hidden=scene!==17;
+    $('vtControls').hidden=scene!==18;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -943,7 +1030,13 @@
       scene===15 ? '手内灵巧操作与频谱纹理：在防滑下限与锁死上限之间实现受控重力旋转，并实时用零依赖 Hann-FFT 区分周期纹路、粗糙表面与高频微滑颤振。' :
       scene===16 ? '双手触觉交接状态机：接手方必须独立承担满载并连续通过驻留校验才允许交出方放手；若中途接手打滑或双臂拉扯，立即中止交接并锁死稳握，同时实时输出具身智能 VLA 触觉语义词元。' :
       scene===17 ? '触觉阵列健康自检与坏点修复：对比原始坏点/热零漂阵列与保守邻域修复估计场，观察 CoP 与法向力误差校正；当坏点超过 15% 时按 fail-closed 禁止修复。' :
+      scene===18 ? '视触跨模态信息滤波：0.8–2.4 s 相机完全遮挡时，触觉权重平滑接管至 >98% 保持亚毫米跟踪；相机过期幻觉时触发马氏距离冲突告警并自动降权。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===18){
+      vtSim=new VisuoTactile.OcclusionSimulator({mode:$('vtMode').value});
+      cfg={model:'pinch',load_N:Number($('mass').value)*9.81/1000,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===16){
       const totalLoad=Number($('mass').value)*9.81/1000;
       bimanSim=new Bimanual.HandoverSimulator({mode:$('bimanMode').value,total_load_N:totalLoad});
@@ -1026,6 +1119,7 @@
   $('texKind').onchange=init;
   $('bimanMode').onchange=init;
   $('healthFaultMode').onchange=init;
+  $('vtMode').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -1079,7 +1173,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);
