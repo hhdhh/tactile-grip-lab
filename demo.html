@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Tactile Grip Lab · 触觉抓握实验台</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#172c30;font:14px/1.55 "Helvetica Neue",Arial,"Noto Sans CJK SC",sans-serif}main{width:min(1176px,94%);margin:auto;padding:20px 0 36px}header,.brand,.bar,.row,.heading,.legend,footer,nav,.actions,.check{display:flex;align-items:center;gap:12px}header,.heading,.row,footer{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid #d7deda}.brand{font:bold 21px Georgia;letter-spacing:-.6px}.bar,footer,.row span,.legend,#clock,#meta,.inspect,details,.glass span{font-size:13px;color:#506161}.heading{margin:20px 0 12px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-1px}h2{font-size:17px}button{font:inherit;font-weight:500;border-radius:5px;padding:7px 14px;cursor:pointer;border:1px solid #d7deda;background:#fff;color:#1d3335}button:hover{border-color:#517b79}button:focus-visible,input:focus-visible{outline:3px solid #c97b4d;outline-offset:2px}button[aria-pressed=true],#play{background:#143f41;border-color:#143f41;color:white}.scene-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.scene-tabs button{padding:4px 10px;font-size:12px;border-radius:999px;background:#eef3f1;border-color:#d2deda;color:#274749}.scene-tabs button[aria-pressed=true]{background:#143f41;border-color:#143f41;color:#fff}nav{gap:4px;flex-wrap:wrap;margin-bottom:16px}nav button{background:transparent;padding:4px 8px;font-size:12.5px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}section{border:1px solid #eaeaea;border-radius:10px;background:white;padding:22px;min-width:0}.controls{display:flex;flex-direction:column;gap:16px}.decision{background:#e8f3ee;color:#18554c;border-radius:6px;padding:13px 16px;min-height:96px}.decision strong{font-size:20px}.decision p{margin-top:3px;font-size:13px}.decision[data-state=BLOCK],#warning{color:#8b3224;background:#fbeae5}.decision[data-state=RAISE],.decision[data-state=TRIM]{color:#764714;background:#fff1d9}.decision[data-state=OBSERVE]{background:#eef1f4;color:#354b65}#warning{padding:12px;margin-bottom:15px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:#516163;font-size:13px;border-bottom:1px solid #e3e6e5;padding-bottom:12px}output,#clock,.reading,.glass span{font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-variant-numeric:tabular-nums}.numbers output{font-size:27px;line-height:1.35;display:block;color:#142e32;letter-spacing:-1px}label{display:block;font-size:14px}label output{float:right;font-weight:bold;color:#11615c}input{accent-color:#166e69;cursor:pointer}input[type=range]{margin:6px 0 13px;width:100%;display:block}input[type=checkbox]{width:17px;height:17px;margin:0}.actions{margin-top:auto}.actions button{flex:1}#maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));justify-items:center;align-items:center;gap:14px;margin:17px 0 14px;padding:12px 10px;background:#f8faf8;border-radius:6px}.pad,.glass{min-width:0;width:100%;text-align:center}.glass{max-width:230px}.glass svg{display:block;width:100%}.pad canvas{display:block;cursor:crosshair;margin:8px auto;max-width:100%;border-radius:3px}.pad strong{font-size:14px}.reading{font-size:12px;display:block;overflow-wrap:anywhere}.legend{justify-content:center;gap:8px;flex-wrap:wrap}#key{width:min(42%,245px);height:10px;border-radius:2px}.inspect{text-align:center;margin-top:8px;min-height:23px}.chart-title{margin-top:14px;padding-top:13px;border-top:1px solid #e3e6e5}.row i,.row b{display:inline-block;width:17px;vertical-align:middle;border-top:2px solid #136961}.row b{border-top:2px dashed #b94a23}#plot{display:block;width:100%;height:106px;margin-top:5px}footer{margin:14px 0;flex-wrap:wrap}details{border-top:1px solid #d7deda;padding-top:13px}summary{cursor:pointer;color:#223c3e;font-weight:600}details p,#meta{margin:10px 0}#replay{overflow-wrap:anywhere}[hidden]{display:none!important}
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#172c30;font:14px/1.55 "Helvetica Neue",Arial,"Noto Sans CJK SC",sans-serif}main{width:min(1176px,94%);margin:auto;padding:20px 0 36px}header,.brand,.bar,.row,.heading,.legend,footer,nav,.actions,.check{display:flex;align-items:center;gap:12px}header,.heading,.row,footer{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid #d7deda}.brand{font:bold 21px Georgia;letter-spacing:-.6px}.bar,footer,.row span,.legend,#clock,#meta,.inspect,details,.glass span{font-size:13px;color:#506161}.heading{margin:20px 0 12px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-1px}h2{font-size:17px}button{font:inherit;font-weight:500;border-radius:5px;padding:7px 14px;cursor:pointer;border:1px solid #d7deda;background:#fff;color:#1d3335}button:hover{border-color:#517b79}button:focus-visible,input:focus-visible{outline:3px solid #c97b4d;outline-offset:2px}button[aria-pressed=true],#play{background:#143f41;border-color:#143f41;color:white}.scene-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.scene-tabs button{padding:4px 10px;font-size:12px;border-radius:999px;background:#eef3f1;border-color:#d2deda;color:#274749}.scene-tabs button[aria-pressed=true]{background:#143f41;border-color:#143f41;color:#fff}nav{gap:4px;flex-wrap:wrap;margin-bottom:16px}nav button{background:transparent;padding:4px 7px;font-size:12px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}section{border:1px solid #eaeaea;border-radius:10px;background:white;padding:22px;min-width:0}.controls{display:flex;flex-direction:column;gap:16px}.decision{background:#e8f3ee;color:#18554c;border-radius:6px;padding:13px 16px;min-height:96px}.decision strong{font-size:20px}.decision p{margin-top:3px;font-size:13px}.decision[data-state=BLOCK],#warning{color:#8b3224;background:#fbeae5}.decision[data-state=RAISE],.decision[data-state=TRIM]{color:#764714;background:#fff1d9}.decision[data-state=OBSERVE]{background:#eef1f4;color:#354b65}#warning{padding:12px;margin-bottom:15px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:#516163;font-size:13px;border-bottom:1px solid #e3e6e5;padding-bottom:12px}output,#clock,.reading,.glass span{font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-variant-numeric:tabular-nums}.numbers output{font-size:27px;line-height:1.35;display:block;color:#142e32;letter-spacing:-1px}label{display:block;font-size:14px}label output{float:right;font-weight:bold;color:#11615c}input{accent-color:#166e69;cursor:pointer}input[type=range]{margin:6px 0 13px;width:100%;display:block}input[type=checkbox]{width:17px;height:17px;margin:0}.actions{margin-top:auto}.actions button{flex:1}#maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));justify-items:center;align-items:center;gap:14px;margin:17px 0 14px;padding:12px 10px;background:#f8faf8;border-radius:6px}.pad,.glass{min-width:0;width:100%;text-align:center}.glass{max-width:230px}.glass svg{display:block;width:100%}.pad canvas{display:block;cursor:crosshair;margin:8px auto;max-width:100%;border-radius:3px}.pad strong{font-size:14px}.reading{font-size:12px;display:block;overflow-wrap:anywhere}.legend{justify-content:center;gap:8px;flex-wrap:wrap}#key{width:min(42%,245px);height:10px;border-radius:2px}.inspect{text-align:center;margin-top:8px;min-height:23px}.chart-title{margin-top:14px;padding-top:13px;border-top:1px solid #e3e6e5}.row i,.row b{display:inline-block;width:17px;vertical-align:middle;border-top:2px solid #136961}.row b{border-top:2px dashed #b94a23}#plot{display:block;width:100%;height:106px;margin-top:5px}footer{margin:14px 0;flex-wrap:wrap}details{border-top:1px solid #d7deda;padding-top:13px}summary{cursor:pointer;color:#223c3e;font-weight:600}details p,#meta{margin:10px 0}#replay{overflow-wrap:anywhere}[hidden]{display:none!important}
 @media(max-width:920px){.layout{grid-template-columns:1fr}.bar{flex-wrap:wrap}.bar span{display:none}.controls{display:grid;grid-template-columns:1fr 1fr}.actions{grid-column:1/3}.decision{grid-column:1/3}.numbers{border:0}.row{flex-wrap:wrap}}
 @media(max-width:580px){main{width:94%;padding-top:14px}section{padding:13px}header,footer{align-items:start;flex-direction:column}.bar span{display:block}button{font-size:13px;padding:6px 9px}.bar,nav{gap:5px}#maps{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 6px}.glass{display:none}#maps.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{display:flex}.row span,.inspect,.reading,.legend{font-size:11px}.heading{flex-wrap:wrap;gap:5px}.numbers{padding-bottom:0}.actions{width:100%}#source{font-size:11px}.legend{gap:5px}.row{gap:4px}.tri .reading{font-size:10px}.tri .pad strong{font-size:12px}}
 @media(min-width:581px){#maps.pair,#maps.tri{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -34,24 +34,24 @@
 .library{border-top:1px solid #e2eae6;margin-top:16px;padding-top:15px}.form input{font:inherit;padding:7px 10px;width:146px;min-width:0;border:1px solid #cbd7d3;border-radius:4px;cursor:text}
 #match{margin-top:10px;color:#145f57;overflow-wrap:anywhere}#crossMatch{color:#265b63}#matchError{color:#9e4528}
 .pca-wrap{margin-top:12px;padding:12px 14px;background:#f6f8f6;border:1px solid #e2eae6;border-radius:6px}.pca-wrap h3{margin:0;font-size:14px;color:#14383b}#pcaCanvas{display:block;width:100%;height:190px;margin-top:8px}
-#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls,#healthControls,#vtControls,#asmControls,#estControls,#cableControls,#shieldControls,#thermalControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
-#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select,#healthControls select,#vtControls select,#asmControls select,#estControls select,#cableControls select,#shieldControls select,#thermalControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
+#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls,#healthControls,#vtControls,#asmControls,#estControls,#cableControls,#shieldControls,#thermalControls,#exploreControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select,#healthControls select,#vtControls select,#asmControls select,#estControls select,#cableControls select,#shieldControls select,#thermalControls select,#exploreControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
 #physicsControls .check,#complianceControls .check{margin-top:6px;font-size:13px}
-.phys-panel,.comp-panel,.manip-panel,.biman-panel,.health-panel,.vt-panel,.asm-panel,.est-panel,.cable-panel,.shield-panel,.thermal-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
-.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3,.health-panel h3,.vt-panel h3,.asm-panel h3,.est-panel h3,.cable-panel h3,.shield-panel h3,.thermal-panel h3{margin:0;font-size:15px;color:#12383b}
-.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true],.health-panel[data-alert=true],.vt-panel[data-alert=true],.asm-panel[data-alert=true],.est-panel[data-alert=true],.cable-panel[data-alert=true],.shield-panel[data-alert=true],.thermal-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
-.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger],.health-panel[data-alert=danger],.vt-panel[data-alert=danger],.asm-panel[data-alert=danger],.est-panel[data-alert=danger],.cable-panel[data-alert=danger],.shield-panel[data-alert=danger],.thermal-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
-.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill,.health-panel[data-alert=true] .pill,.vt-panel[data-alert=true] .pill,.asm-panel[data-alert=true] .pill,.est-panel[data-alert=true] .pill,.cable-panel[data-alert=true] .pill,.shield-panel[data-alert=true] .pill,.thermal-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
-.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill,.health-panel[data-alert=danger] .pill,.vt-panel[data-alert=danger] .pill,.asm-panel[data-alert=danger] .pill,.est-panel[data-alert=danger] .pill,.cable-panel[data-alert=danger] .pill,.shield-panel[data-alert=danger] .pill,.thermal-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
-.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
-#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas,#healthCanvas,#vtCanvas,#asmCanvas,#estCanvas,#cableCanvas,#shieldCanvas,#thermalCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
-.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl,.health-meta dl,.vt-meta dl,.asm-meta dl,.est-meta dl,.cable-meta dl,.shield-meta dl,.thermal-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
-.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt,.health-meta dt,.vt-meta dt,.asm-meta dt,.est-meta dt,.cable-meta dt,.shield-meta dt,.thermal-meta dt{font-size:12px;color:#506161}
-.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd,.health-meta dd,.vt-meta dd,.asm-meta dd,.est-meta dd,.cable-meta dd,.shield-meta dd,.thermal-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
+.phys-panel,.comp-panel,.manip-panel,.biman-panel,.health-panel,.vt-panel,.asm-panel,.est-panel,.cable-panel,.shield-panel,.thermal-panel,.explore-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
+.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3,.health-panel h3,.vt-panel h3,.asm-panel h3,.est-panel h3,.cable-panel h3,.shield-panel h3,.thermal-panel h3,.explore-panel h3{margin:0;font-size:15px;color:#12383b}
+.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true],.health-panel[data-alert=true],.vt-panel[data-alert=true],.asm-panel[data-alert=true],.est-panel[data-alert=true],.cable-panel[data-alert=true],.shield-panel[data-alert=true],.thermal-panel[data-alert=true],.explore-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
+.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger],.health-panel[data-alert=danger],.vt-panel[data-alert=danger],.asm-panel[data-alert=danger],.est-panel[data-alert=danger],.cable-panel[data-alert=danger],.shield-panel[data-alert=danger],.thermal-panel[data-alert=danger],.explore-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
+.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill,.health-panel[data-alert=true] .pill,.vt-panel[data-alert=true] .pill,.asm-panel[data-alert=true] .pill,.est-panel[data-alert=true] .pill,.cable-panel[data-alert=true] .pill,.shield-panel[data-alert=true] .pill,.thermal-panel[data-alert=true] .pill,.explore-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
+.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill,.health-panel[data-alert=danger] .pill,.vt-panel[data-alert=danger] .pill,.asm-panel[data-alert=danger] .pill,.est-panel[data-alert=danger] .pill,.cable-panel[data-alert=danger] .pill,.shield-panel[data-alert=danger] .pill,.thermal-panel[data-alert=danger] .pill,.explore-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
+.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid,.explore-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
+#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas,#healthCanvas,#vtCanvas,#asmCanvas,#estCanvas,#cableCanvas,#shieldCanvas,#thermalCanvas,#exploreCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
+.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl,.health-meta dl,.vt-meta dl,.asm-meta dl,.est-meta dl,.cable-meta dl,.shield-meta dl,.thermal-meta dl,.explore-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt,.health-meta dt,.vt-meta dt,.asm-meta dt,.est-meta dt,.cable-meta dt,.shield-meta dt,.thermal-meta dt,.explore-meta dt{font-size:12px;color:#506161}
+.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd,.health-meta dd,.vt-meta dd,.asm-meta dd,.est-meta dd,.cable-meta dd,.shield-meta dd,.thermal-meta dd,.explore-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
 .token-box{margin-top:12px;padding:10px 12px;background:#edf3f1;border:1px solid #d4e0dc;border-radius:6px}
 .token-label{display:block;font-size:11px;font-weight:700;color:#275350;margin-bottom:4px}
-#vlaTokens,#shTokens{display:block;font:500 12px/1.55 Consolas,"SF Mono",monospace;color:#13383b;word-break:break-word}
-@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid{grid-template-columns:1fr}}
+#vlaTokens,#shTokens,#exTokens{display:block;font:500 12px/1.55 Consolas,"SF Mono",monospace;color:#13383b;word-break:break-word}
+@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid,.explore-grid{grid-template-columns:1fr}}
 .hand-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
 .hand-panel h3{margin:0;font-size:15px;color:#12383b}.hand-badges{display:flex;gap:8px;flex-wrap:wrap}
 .hand-grid{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
@@ -70,8 +70,8 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (24)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (7)</button></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体在线辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button><button data-scene="22" data-grp="frontier">VLA 安全护盾</button><button data-scene="23" data-grp="frontier">热触觉材质与防烫</button></nav>
+<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (25)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (8)</button></div>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button><button data-scene="22" data-grp="frontier">VLA 安全护盾</button><button data-scene="23" data-grp="frontier">热触觉防烫</button><button data-scene="24" data-grp="frontier">主动触觉探索</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -195,6 +195,19 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <option value="body_temp_ambiguous">同温物体（33.4°C · 无温差诚实拒识）</option>
 </select></label>
 </div>
+<div id="exploreControls" hidden>
+<label>隐藏目标几何体 <select id="exploreShape">
+<option value="mug_with_handle" selected>带把手马克杯（60° 突出把手避让）</option>
+<option value="elliptic_bottle">扁椭洗发水瓶（发现 90°/270° 窄轴）</option>
+<option value="rounded_box">圆角方盒（避开四棱尖角）</option>
+<option value="cylinder_cup">圆柱玻璃杯（轴对称 R=35 mm 基线）</option>
+</select></label>
+<label>主动触探策略 <select id="exploreStrategy">
+<option value="gp_nbv_active" selected>环形 GP 信息增益 NBV（最快收敛）</option>
+<option value="random_probe">随机盲触基线（对比收敛速度）</option>
+<option value="sequential_arc">顺序弧扫描基线（局部覆盖慢）</option>
+</select></label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -295,6 +308,14 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <div class="thermal-meta">
 <dl><div><dt>指腹实测温度 T_f</dt><dd id="thTemp">—</dd></div><div><dt>瞬态热流密度 q(t)</dt><dd id="thFlux">—</dd></div><div><dt>估计蓄热系数 ê</dt><dd id="thEff">—</dd></div><div><dt>95% 候选区间</dt><dd id="thConf">—</dd></div><div><dt>CBF 护盾防烫联动</dt><dd id="thShield">—</dd></div><div><dt>接触时长 / 物体温度</dt><dd id="thTime">—</dd></div></dl>
 <p class="note" id="thNote">基于半无限双体接触热传导模型（e = √(kρc_p)）输出候选热蓄积档位；温差不足时诚实拒识，检出高温立即联动 CBF 护盾硬否决（非材料成分或防烫安全认证）。</p>
+</div></div></div>
+<div class="explore-panel" id="explorePanel" hidden>
+<div class="row"><h3>主动触觉探索与轮廓重建（环形 GP 贝叶斯后验 × 信息增益 NBV）</h3><span class="pill" id="exStatus">—</span></div>
+<div class="explore-grid">
+<canvas id="exploreCanvas" width="640" height="300" aria-label="极坐标隐藏物体轮廓重建与不确定性收敛曲线画布"></canvas>
+<div class="explore-meta">
+<dl><div><dt>已执行触探次数</dt><dd id="exTouches">—</dd></div><div><dt>轮廓重建 RMSE</dt><dd id="exRmse">—</dd></div><div><dt>后验不确定性收敛</dt><dd id="exUnc">—</dd></div><div><dt>下一点 NBV 建议</dt><dd id="exNext">—</dd></div><div><dt>推荐安全对向抓握轴</dt><dd id="exGrasp">—</dd></div><div><dt>边缘/把手避让扇区</dt><dd id="exKeepOut">—</dd></div></dl>
+<div class="token-box"><span class="token-label">主动触探 VLA 语义词元</span><code id="exTokens">—</code></div>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>
@@ -5239,7 +5260,334 @@ const Thermal = (() => {
 if (typeof module !== 'undefined') module.exports = Thermal;
 </script>
 <script>
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal */
+// Active Tactile Exploration, Circular GP Surface Reconstruction & Information-Gain Next-Best-Touch (NBV).
+// Reconstructs unknown 2D/3D radial contours in blind/occluded environments via exact 36-bin
+// periodic Gaussian-Process Kalman updates, prioritizes high-uncertainty / high-curvature sectors,
+// respects fragile/edge keep-out sectors, and recommends safe antipodal grasp axes (read-only).
+// DISCLAIMER: Read-only active tactile perception research engine — never drives actuators.
+'use strict';
+const Exploration = (() => {
+  const DISCLAIMER = 'read_only_active_tactile_exploration_nbv_not_hardware_certified';
+  const N_BINS = 36; // 10-degree angular resolution
+  const BIN_DEG = 360 / N_BINS;
+
+  const angDiffDeg = (a, b) => {
+    let d = ((a - b + 540) % 360) - 180;
+    return Math.abs(d);
+  };
+
+  function createRng(seed = 2026) {
+    let a = (Math.trunc(Number(seed)) + 0x6D2B79F5) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const SHAPES = Object.freeze({
+    cylinder_cup: Object.freeze({
+      id: 'cylinder_cup',
+      short: '圆柱玻璃杯',
+      radiusAtDeg: () => 35.0,
+      fragile_sectors: [],
+      note: '轴对称圆柱体（R=35 mm），任意对向夹角均稳定'
+    }),
+    elliptic_bottle: Object.freeze({
+      id: 'elliptic_bottle',
+      short: '扁椭洗发水瓶',
+      radiusAtDeg: deg => {
+        const th = (deg * Math.PI) / 180;
+        const a = 45.0, b = 25.0;
+        return (a * b) / Math.hypot(b * Math.cos(th), a * Math.sin(th));
+      },
+      fragile_sectors: [],
+      note: '长短轴比 1.8:1，主动触探应发现短轴（90°/270°，宽 50 mm）作为最佳对向抓握面'
+    }),
+    rounded_box: Object.freeze({
+      id: 'rounded_box',
+      short: '圆角方盒',
+      radiusAtDeg: deg => {
+        const th = (deg * Math.PI) / 180;
+        const a = 38.0, b = 29.0;
+        return Math.pow(Math.pow(Math.abs(Math.cos(th)) / a, 4) + Math.pow(Math.abs(Math.sin(th)) / b, 4), -0.25);
+      },
+      fragile_sectors: [],
+      note: '四棱角曲率集中，应避开尖角、选择平坦宽面进行抓握'
+    }),
+    mug_with_handle: Object.freeze({
+      id: 'mug_with_handle',
+      short: '带把手马克杯',
+      radiusAtDeg: deg => {
+        const d = angDiffDeg(deg, 60);
+        return 35.0 + 18.0 * Math.exp(-0.5 * (d / 16) ** 2);
+      },
+      fragile_sectors: [5, 6, 7], // 50..70 deg protruding handle zone
+      note: '60° 处存在局部突出把手（+18 mm），信息增益触探可精准定位并规划避开把手的安全抓握轴'
+    })
+  });
+
+  function listShapes() {
+    return Object.values(SHAPES).map(s => ({ id: s.id, short: s.short, note: s.note }));
+  }
+
+  function getShape(id) {
+    return SHAPES[id] || null;
+  }
+
+  function sampleTrueContour(shapeId) {
+    const sh = SHAPES[shapeId] || SHAPES.mug_with_handle;
+    return Array.from({ length: N_BINS }, (_, i) => Number(sh.radiusAtDeg(i * BIN_DEG).toFixed(3)));
+  }
+
+  class TactileShapeBelief {
+    constructor(opts = {}) {
+      this.priorMean = Number(opts.prior_mean_mm ?? 36.0);
+      this.priorStd = Number(opts.prior_std_mm ?? 14.0);
+      this.lengthscaleRad = Number(opts.lengthscale_rad ?? 0.55);
+      this.obsStd = Number(opts.obs_std_mm ?? 0.65);
+      this.reset();
+    }
+
+    reset() {
+      this.mean = new Array(N_BINS).fill(this.priorMean);
+      const s2 = this.priorStd * this.priorStd;
+      const l2 = this.lengthscaleRad * this.lengthscaleRad;
+      this.cov = Array.from({ length: N_BINS }, (_, i) =>
+        Array.from({ length: N_BINS }, (_, j) => {
+          const dRad = (angDiffDeg(i * BIN_DEG, j * BIN_DEG) * Math.PI) / 180;
+          const sinHalf = Math.sin(dRad / 2);
+          return s2 * Math.exp((-2 * sinHalf * sinHalf) / l2) + (i === j ? 1e-4 : 0);
+        })
+      );
+      this.visited = new Set();
+      this.keepOut = new Set();
+      this.touches = [];
+      this.initialMeanStd = this.meanPosteriorStd();
+    }
+
+    meanPosteriorStd() {
+      let s = 0;
+      for (let i = 0; i < N_BINS; i++) s += Math.sqrt(Math.max(1e-6, this.cov[i][i]));
+      return s / N_BINS;
+    }
+
+    observe(binIdx, radiusMm, opts = {}) {
+      const idx = ((Math.trunc(binIdx) % N_BINS) + N_BINS) % N_BINS;
+      if (!Number.isFinite(radiusMm) || radiusMm <= 0) return this.snapshot();
+      const obsVar = Math.pow(Number(opts.obs_std_mm ?? this.obsStd), 2);
+      const S = this.cov;
+      const denom = S[idx][idx] + obsVar;
+      const k = new Array(N_BINS);
+      for (let i = 0; i < N_BINS; i++) k[i] = S[i][idx] / denom;
+      const innov = radiusMm - this.mean[idx];
+      for (let i = 0; i < N_BINS; i++) this.mean[i] += k[i] * innov;
+
+      const rowIdx = S[idx].slice();
+      for (let i = 0; i < N_BINS; i++) {
+        const ki = k[i];
+        for (let j = 0; j < N_BINS; j++) S[i][j] -= ki * rowIdx[j];
+        if (S[i][i] < 1e-4) S[i][i] = 1e-4;
+      }
+
+      this.visited.add(idx);
+      if (opts.high_pressure_or_edge === true || Number(opts.peak_Pa ?? 0) > 105000) {
+        this.keepOut.add(idx);
+      }
+      this.touches.push({
+        bin: idx,
+        angle_deg: idx * BIN_DEG,
+        radius_mm: Number(radiusMm.toFixed(2)),
+        keep_out: this.keepOut.has(idx)
+      });
+      return this.snapshot();
+    }
+
+    selectNextTouch(curBin = 0) {
+      let bestBin = 0;
+      let bestScore = -Infinity;
+      for (let i = 0; i < N_BINS; i++) {
+        const std = Math.sqrt(Math.max(1e-6, this.cov[i][i]));
+        const prev = this.mean[(i - 1 + N_BINS) % N_BINS];
+        const next = this.mean[(i + 1) % N_BINS];
+        const curv = Math.abs(next - 2 * this.mean[i] + prev);
+        const travelDeg = angDiffDeg(i * BIN_DEG, curBin * BIN_DEG);
+        // Information-gain acquisition: posterior uncertainty amplified by local curvature surprise
+        const visitedPenalty = this.visited.has(i) ? 0.25 : 1.0;
+        const score = visitedPenalty * std * (1 + 0.35 * Math.min(4.0, curv)) - 0.002 * travelDeg;
+        if (score > bestScore) {
+          bestScore = score;
+          bestBin = i;
+        }
+      }
+      return {
+        bin: bestBin,
+        angle_deg: bestBin * BIN_DEG,
+        expected_std_mm: Number(Math.sqrt(Math.max(1e-6, this.cov[bestBin][bestBin])).toFixed(2)),
+        acquisition_score: Number(bestScore.toFixed(3))
+      };
+    }
+
+    recommendAntipodalGrasp() {
+      let best = null;
+      for (let i = 0; i < N_BINS / 2; i++) {
+        const j = i + N_BINS / 2;
+        if (this.keepOut.has(i) || this.keepOut.has(j)) continue;
+        // Also avoid immediate neighbors of keepOut sectors when alternatives exist
+        const nearKeepOut = this.keepOut.has((i + 1) % N_BINS) || this.keepOut.has((i - 1 + N_BINS) % N_BINS)
+          || this.keepOut.has((j + 1) % N_BINS) || this.keepOut.has((j - 1 + N_BINS) % N_BINS);
+        const width = this.mean[i] + this.mean[j];
+        const stdSum = Math.sqrt(Math.max(1e-6, this.cov[i][i])) + Math.sqrt(Math.max(1e-6, this.cov[j][j]));
+        const curvI = Math.abs(this.mean[(i + 1) % N_BINS] - 2 * this.mean[i] + this.mean[(i - 1 + N_BINS) % N_BINS]);
+        const curvJ = Math.abs(this.mean[(j + 1) % N_BINS] - 2 * this.mean[j] + this.mean[(j - 1 + N_BINS) % N_BINS]);
+        // Prefer compact span, flat low-curvature opposing surfaces, and high certainty
+        const cost = width * 0.45 + (curvI + curvJ) * 3.5 + stdSum * 2.2 + (nearKeepOut ? 18 : 0);
+        if (!best || cost < best.cost) {
+          best = {
+            axis_deg: [i * BIN_DEG, j * BIN_DEG],
+            estimated_span_mm: Number(width.toFixed(1)),
+            uncertainty_mm: Number((stdSum / 2).toFixed(2)),
+            curvature_sum: Number((curvI + curvJ).toFixed(2)),
+            cost: Number(cost.toFixed(2))
+          };
+        }
+      }
+      return best;
+    }
+
+    evaluateAgainst(trueContour) {
+      let sq = 0, maxErr = 0;
+      for (let i = 0; i < N_BINS; i++) {
+        const e = Math.abs(this.mean[i] - trueContour[i]);
+        sq += e * e;
+        if (e > maxErr) maxErr = e;
+      }
+      const rmse = Math.sqrt(sq / N_BINS);
+      const curStd = this.meanPosteriorStd();
+      const uncReduction = Math.max(0, (1 - curStd / Math.max(1e-6, this.initialMeanStd)) * 100);
+      return {
+        rmse_mm: Number(rmse.toFixed(2)),
+        max_error_mm: Number(maxErr.toFixed(2)),
+        mean_std_mm: Number(curStd.toFixed(2)),
+        uncertainty_reduction_pct: Number(uncReduction.toFixed(1))
+      };
+    }
+
+    snapshot() {
+      const curStd = this.meanPosteriorStd();
+      return {
+        touches_count: this.touches.length,
+        mean_mm: this.mean.map(v => Number(v.toFixed(2))),
+        std_mm: this.cov.map((row, i) => Number(Math.sqrt(Math.max(1e-6, row[i])).toFixed(2))),
+        keep_out_bins: [...this.keepOut],
+        uncertainty_reduction_pct: Number((Math.max(0, 1 - curStd / Math.max(1e-6, this.initialMeanStd)) * 100).toFixed(1)),
+        next_best_touch: this.selectNextTouch(this.touches.length ? this.touches[this.touches.length - 1].bin : 0),
+        recommended_grasp: this.recommendAntipodalGrasp(),
+        disclaimer: DISCLAIMER
+      };
+    }
+  }
+
+  function runExplorationEpisode(shapeId, strategy, opts = {}) {
+    const touches = Number(opts.touches ?? 12);
+    const seed = Number(opts.seed ?? 2026);
+    const rng = createRng(seed);
+    const sh = SHAPES[shapeId] || SHAPES.mug_with_handle;
+    const trueContour = sampleTrueContour(sh.id);
+    const belief = new TactileShapeBelief();
+    let curBin = 0;
+
+    for (let step = 0; step < touches; step++) {
+      let targetBin;
+      if (strategy === 'gp_nbv_active') {
+        targetBin = step === 0 ? 0 : belief.selectNextTouch(curBin).bin;
+      } else if (strategy === 'sequential_arc') {
+        targetBin = step % N_BINS;
+      } else {
+        // random_probe
+        targetBin = Math.floor(rng() * N_BINS);
+      }
+      curBin = targetBin;
+      // Deterministic tiny measurement noise (+/- 0.45 mm)
+      const noise = (rng() * 2 - 1) * 0.45;
+      const rObs = trueContour[targetBin] + noise;
+      const isFragile = sh.fragile_sectors.includes(targetBin);
+      belief.observe(targetBin, rObs, { high_pressure_or_edge: isFragile });
+    }
+
+    const metrics = belief.evaluateAgainst(trueContour);
+    const snap = belief.snapshot();
+    return {
+      shape: sh.id,
+      shape_zh: sh.short,
+      strategy,
+      touches,
+      true_contour_mm: trueContour,
+      mean_mm: snap.mean_mm,
+      std_mm: snap.std_mm,
+      touch_history: belief.touches,
+      recommended_grasp: snap.recommended_grasp,
+      ...metrics,
+      disclaimer: DISCLAIMER
+    };
+  }
+
+  function runExplorationBenchmark(opts = {}) {
+    const touches = Number(opts.touches ?? 12);
+    const seed = Number(opts.seed ?? 2026);
+    const shapeIds = Object.keys(SHAPES);
+    const strategies = ['sequential_arc', 'random_probe', 'gp_nbv_active'];
+    const shapesOut = shapeIds.map((shId, idx) => {
+      const byStrat = {};
+      for (const st of strategies) {
+        byStrat[st] = runExplorationEpisode(shId, st, { touches, seed: seed + idx * 101 });
+      }
+      return {
+        id: shId,
+        short: SHAPES[shId].short,
+        results: byStrat
+      };
+    });
+
+    const summary = {};
+    for (const st of strategies) {
+      const rmses = shapesOut.map(s => s.results[st].rmse_mm);
+      const reds = shapesOut.map(s => s.results[st].uncertainty_reduction_pct);
+      summary[st] = {
+        mean_rmse_mm: Number((rmses.reduce((a, b) => a + b, 0) / rmses.length).toFixed(2)),
+        mean_uncertainty_reduction_pct: Number((reds.reduce((a, b) => a + b, 0) / reds.length).toFixed(1))
+      };
+    }
+
+    return {
+      benchmark: 'Active Tactile Exploration & Circular GP Surface Reconstruction Benchmark',
+      touches_budget: touches,
+      seed,
+      shapes: shapesOut,
+      summary,
+      disclaimer: DISCLAIMER
+    };
+  }
+
+  return {
+    N_BINS,
+    BIN_DEG,
+    SHAPES,
+    listShapes,
+    getShape,
+    sampleTrueContour,
+    TactileShapeBelief,
+    runExplorationEpisode,
+    runExplorationBenchmark,
+    DISCLAIMER
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = Exploration;
+</script>
+<script>
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal, Exploration */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -5279,6 +5627,7 @@ if (typeof module !== 'undefined') module.exports = Thermal;
   let cableSim=null, cableSnap=null, cableTrace=[];
   let shieldSim=null, shieldSnap=null, shieldTrace=[];
   let thermSim=null, thermSnap=null, thermTrace=[], thermShieldOut=null;
+  let expSim=null, expSnap=null, expTrace=[];
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -5477,6 +5826,92 @@ if (typeof module !== 'undefined') module.exports = Thermal;
       ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
       ctx.fillText('温差 < 2.5°C · 诚实拒识',rx+rw/2,ry+115);
     }
+  }
+
+  function drawExplorePanel(snap){
+    const panel=$('explorePanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const done=snap.touches_done>=snap.budget;
+    txt('exStatus',done?`探索完成 · RMSE ${fmt(snap.rmse_mm,2)} mm（收敛 ${snap.uncertainty_reduction_pct}%）`:`主动触探采样中 (${snap.touches_done}/${snap.budget})`);
+    panel.dataset.alert=snap.rmse_mm>2.0&&done?'true':'false';
+    txt('exTouches',`${snap.touches_done} / ${snap.budget} 次接触`);
+    txt('exRmse',`${fmt(snap.rmse_mm,2)} mm（峰误 ${fmt(snap.max_error_mm,2)} mm）`);
+    txt('exUnc',`${snap.uncertainty_reduction_pct}%（σ=${fmt(snap.mean_std_mm,2)} mm）`);
+    txt('exNext',snap.next_best_touch?`${snap.next_best_touch.angle_deg}°（σ=${snap.next_best_touch.expected_std_mm} mm）`:'—');
+    const g=snap.recommended_grasp;
+    txt('exGrasp',g?`${g.axis_deg[0]}° / ${g.axis_deg[1]}°（跨度 ${g.estimated_span_mm} mm）`:'评估中');
+    txt('exKeepOut',snap.keep_out_bins.length?snap.keep_out_bins.map(b=>`${b*10}°`).join(', '):'无禁触扇区');
+    const sem=Semantic.tokenizeStep({result,exploration:snap});
+    txt('exTokens',sem.token_string);
+
+    const cv=$('exploreCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+
+    // Left half: Polar Contour Reconstruction
+    const cx=160, cy=158, scale=2.1;
+    ctx.fillStyle='#506666';ctx.font='600 12.5px sans-serif';ctx.textAlign='center';
+    ctx.fillText(`极坐标轮廓重建：${snap.shape_zh}`,cx,20);
+    for(const r of [25,35,50]){
+      ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);
+      ctx.strokeStyle='#e6eeeb';ctx.lineWidth=1;ctx.stroke();
+    }
+    const drawPoly=(arr,fill,stroke,lw,dash=[])=>{
+      ctx.save();ctx.setLineDash(dash);ctx.beginPath();
+      arr.forEach((r,i)=>{
+        const rad=(i*10*Math.PI)/180;
+        const x=cx+r*scale*Math.cos(rad), y=cy-r*scale*Math.sin(rad);
+        if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+      });
+      ctx.closePath();
+      if(fill){ctx.fillStyle=fill;ctx.fill();}
+      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}
+      ctx.restore();
+    };
+    const hi=snap.mean_mm.map((m,i)=>Math.min(62,m+2*snap.std_mm[i]));
+    drawPoly(hi,'rgba(20,122,114,0.14)',null,0);
+    drawPoly(snap.true_contour_mm,null,'#607778',1.6,[4,3]);
+    drawPoly(snap.mean_mm,'rgba(20,122,114,0.12)','#147a72',2.4);
+
+    // Recommended antipodal grasp axis (golden dashed)
+    if(g){
+      const r1=(g.axis_deg[0]*Math.PI)/180, r2=(g.axis_deg[1]*Math.PI)/180;
+      ctx.save();ctx.setLineDash([5,3]);ctx.strokeStyle='#d98a26';ctx.lineWidth=2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx+55*scale*Math.cos(r1),cy-55*scale*Math.sin(r1));
+      ctx.lineTo(cx+55*scale*Math.cos(r2),cy-55*scale*Math.sin(r2));
+      ctx.stroke();ctx.restore();
+    }
+    // Touch dots
+    for(const pt of snap.touches){
+      const rad=(pt.angle_deg*Math.PI)/180;
+      const x=cx+pt.radius_mm*scale*Math.cos(rad), y=cy-pt.radius_mm*scale*Math.sin(rad);
+      ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);
+      ctx.fillStyle=pt.keep_out?'#c9412b':'#106e66';ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke();
+    }
+
+    // Right half: Touch-by-touch RMSE & Uncertainty convergence chart
+    const gx=352, gy=38, gw=264, gh=218;
+    ctx.strokeStyle='#cfd9d6';ctx.strokeRect(gx,gy,gw,gh);
+    ctx.fillStyle='#506666';ctx.font='600 12.5px sans-serif';ctx.textAlign='center';
+    ctx.fillText('重建误差 RMSE (青) vs 后验标准差 σ (橙)',gx+gw/2,20);
+    const maxV=15;
+    const tx=k=>gx+((k-1)/Math.max(1,snap.budget-1))*gw;
+    const ty=v=>gy+gh-(Math.min(maxV,Math.max(0,v))/maxV)*gh;
+    for(const v of [0,5,10,15]){
+      const y=ty(v);ctx.strokeStyle='#e8efec';ctx.beginPath();ctx.moveTo(gx,y);ctx.lineTo(gx+gw,y);ctx.stroke();
+      ctx.fillStyle='#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='right';
+      ctx.fillText(`${v}mm`,gx-5,y+3.5);
+    }
+    if(expTrace.length>1){
+      ctx.save();ctx.setLineDash([4,3]);ctx.strokeStyle='#d98a26';ctx.lineWidth=2;
+      ctx.beginPath();expTrace.forEach((pt,k)=>{const x=tx(pt.k),y=ty(pt.std);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();ctx.restore();
+      ctx.strokeStyle='#147a72';ctx.lineWidth=2.6;
+      ctx.beginPath();expTrace.forEach((pt,k)=>{const x=tx(pt.k),y=ty(pt.rmse);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();
+    }
+    ctx.fillStyle='#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='center';
+    for(const k of [1,4,8,12])ctx.fillText(`#${k}`,tx(k),gy+gh+15);
   }
 
   function drawCablePanel(snap){
@@ -6582,9 +7017,9 @@ if (typeof module !== 'undefined') module.exports = Thermal;
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -6597,6 +7032,7 @@ if (typeof module !== 'undefined') module.exports = Thermal;
     drawCablePanel(!data && scene===21 ? cableSnap : null);
     drawShieldPanel(!data && scene===22 ? shieldSnap : null);
     drawThermalPanel(!data && scene===23 ? thermSnap : null, !data && scene===23 ? thermShieldOut : null);
+    drawExplorePanel(!data && scene===24 ? expSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -6795,6 +7231,36 @@ if (typeof module !== 'undefined') module.exports = Thermal;
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===24 && expSim){
+      if(expSim.done>=expSim.budget){if(rebuild)draw(true);return;}
+      expSim.ticks+=1;
+      // Advance 1 tactile touch every 5 animation ticks (125 ms) so user watches smooth convergence
+      if(rebuild || expSim.ticks%5===0){
+        const st=expSim.strategy, k=expSim.done;
+        let targetBin=0;
+        if(st==='gp_nbv_active')targetBin=k===0?0:expSim.belief.selectNextTouch(expSim.curBin).bin;
+        else if(st==='sequential_arc')targetBin=k%Exploration.N_BINS;
+        else targetBin=Math.floor(expSim.rng()*Exploration.N_BINS);
+        expSim.curBin=targetBin;
+        const noise=(expSim.rng()*2-1)*0.45;
+        const rObs=expSim.trueContour[targetBin]+noise;
+        const isFragile=expSim.shape.fragile_sectors.includes(targetBin);
+        expSim.belief.observe(targetBin,rObs,{high_pressure_or_edge:isFragile});
+        expSim.done+=1;
+        const metrics=expSim.belief.evaluateAgainst(expSim.trueContour);
+        const snap=expSim.belief.snapshot();
+        expTrace.push({k:expSim.done,rmse:metrics.rmse_mm,std:metrics.mean_std_mm});
+        expSnap={...snap,...metrics,touches_done:expSim.done,budget:expSim.budget,shape_zh:expSim.shape.short,true_contour_mm:expSim.trueContour,touches:expSim.belief.touches};
+        t=expSim.done*25;
+        q=isFragile?5.8:4.0;
+        current=Lab.frame(cfg,t,q,{spot:isFragile});
+        if(clip.length<320)clip.push(current);
+        result=ctrl.step(current,t);
+        incReport=incipient.step(current,result);
+        history.push(value(result));if(history.length>160)history.shift();draw(rebuild);
+      }
+      return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -6825,7 +7291,7 @@ if (typeof module !== 'undefined') module.exports = Thermal;
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;expSim=null;expSnap=null;expTrace=[];
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -6838,6 +7304,7 @@ if (typeof module !== 'undefined') module.exports = Thermal;
     $('cableControls').hidden=scene!==21;
     $('shieldControls').hidden=scene!==22;
     $('thermalControls').hidden=scene!==23;
+    $('exploreControls').hidden=scene!==24;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -6856,7 +7323,16 @@ if (typeof module !== 'undefined') module.exports = Thermal;
       scene===21 ? '柔性线缆（DLO）触觉随动：利用指腹压力场 2D 空间矩（PCA）实时提取线缆横向偏心与倾角，对比「触觉 PCA 随动（沿 S 弯居中布线并在打结/插头处安全急停）」与「盲拉直线（偏出指面脱线或过载拉伤）」。' :
       scene===22 ? '确定性触觉 CBF 安全护盾：在神经 VLA 策略发出空中误放（0.3 N）、过压尖峰（14.5 N）、剧烈抖动与无视屈曲/肌腱硬否决 4 类幻觉时，实时将输出投影回安全包络并强制执行 safe_N: null 停动。' :
       scene===23 ? '瞬态热触觉材质辨识与防烫：加热指腹（34°C）触碰不同热蓄积系数物体时，依据双体瞬态导热模型推断候选材质档位；无温差时诚实拒识，遇 72°C 热咖啡杯立即触发高温警报并联动 CBF 护盾硬否决。' :
+      scene===24 ? '主动触觉探索与轮廓重建：无视觉环境下用环形高斯过程实时融合 12 次盲触采样，对比「GP 信息增益 NBV」与「随机/顺序扫描」的轮廓误差与不确定性收敛速度，自动避开马克杯把手并推荐安全对向抓握轴。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===24){
+      const shId=$('exploreShape').value;
+      const shape=Exploration.getShape(shId);
+      const makeRng=seed=>{let a=(seed+0x6D2B79F5)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let u=Math.imul(a^(a>>>15),1|a);u^=u+Math.imul(u^(u>>>7),61|u);return((u^(u>>>14))>>>0)/4294967296;};};
+      expSim={shape,strategy:$('exploreStrategy').value,trueContour:Exploration.sampleTrueContour(shId),belief:new Exploration.TactileShapeBelief(),rng:makeRng(2026),curBin:0,done:0,budget:12,ticks:0};
+      cfg={model:'pinch',load_N:2.943,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===23){
       thermSim=new Thermal.ThermalContactSimulator({scenario:$('thermalScenario').value});
       cfg={model:'pinch',load_N:2.943,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
@@ -6984,6 +7460,8 @@ if (typeof module !== 'undefined') module.exports = Thermal;
   $('cableMode').onchange=init;
   $('shieldMode').onchange=init;
   $('thermalScenario').onchange=init;
+  $('exploreShape').onchange=init;
+  $('exploreStrategy').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -7037,7 +7515,7 @@ if (typeof module !== 'undefined') module.exports = Thermal;
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

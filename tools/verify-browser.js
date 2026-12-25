@@ -727,7 +727,20 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(thHot.overflow,false,'horizontal overflow in thermal hot hazard');
     if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-thermal-hot.png'),true);
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 24 offline presets');
+    // Verify Active Tactile Exploration preset (24): GP-NBV converges to RMSE < 1.0 mm on mug_with_handle!
+    await tab.evalJS(`document.querySelector('button[data-scene="24"]').click(); true`);
+    const expDone=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('explorePanel');
+      const st=document.getElementById('exStatus')?.textContent||'';
+      const rmse=parseFloat(document.getElementById('exRmse')?.textContent||'99');
+      const grasp=document.getElementById('exGrasp')?.textContent||'';
+      if(!panel || panel.hidden || !st.includes('探索完成') || !(rmse<1.0))return null;
+      return {st,rmse,grasp,unc:document.getElementById('exUnc')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5000,'active exploration preset GP-NBV completes');
+    assert.equal(expDone.overflow,false,'horizontal overflow in active exploration preset');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-explore-nbv.png'),true);
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 25 offline presets');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -768,6 +781,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         cable_follow:cableFollow.st,cable_blind_lost:cableLost.st,
         shield_safe:shSafe.comp,shield_unshielded:shRaw.comp,
         thermal_aluminum:thAl.br,thermal_hot:thHot.br,
+        explore_nbv_rmse:expDone.rmse,explore_nbv_grasp:expDone.grasp,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});

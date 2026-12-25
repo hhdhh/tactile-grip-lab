@@ -1,4 +1,4 @@
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal, Exploration */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -38,6 +38,7 @@
   let cableSim=null, cableSnap=null, cableTrace=[];
   let shieldSim=null, shieldSnap=null, shieldTrace=[];
   let thermSim=null, thermSnap=null, thermTrace=[], thermShieldOut=null;
+  let expSim=null, expSnap=null, expTrace=[];
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -236,6 +237,92 @@
       ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
       ctx.fillText('温差 < 2.5°C · 诚实拒识',rx+rw/2,ry+115);
     }
+  }
+
+  function drawExplorePanel(snap){
+    const panel=$('explorePanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const done=snap.touches_done>=snap.budget;
+    txt('exStatus',done?`探索完成 · RMSE ${fmt(snap.rmse_mm,2)} mm（收敛 ${snap.uncertainty_reduction_pct}%）`:`主动触探采样中 (${snap.touches_done}/${snap.budget})`);
+    panel.dataset.alert=snap.rmse_mm>2.0&&done?'true':'false';
+    txt('exTouches',`${snap.touches_done} / ${snap.budget} 次接触`);
+    txt('exRmse',`${fmt(snap.rmse_mm,2)} mm（峰误 ${fmt(snap.max_error_mm,2)} mm）`);
+    txt('exUnc',`${snap.uncertainty_reduction_pct}%（σ=${fmt(snap.mean_std_mm,2)} mm）`);
+    txt('exNext',snap.next_best_touch?`${snap.next_best_touch.angle_deg}°（σ=${snap.next_best_touch.expected_std_mm} mm）`:'—');
+    const g=snap.recommended_grasp;
+    txt('exGrasp',g?`${g.axis_deg[0]}° / ${g.axis_deg[1]}°（跨度 ${g.estimated_span_mm} mm）`:'评估中');
+    txt('exKeepOut',snap.keep_out_bins.length?snap.keep_out_bins.map(b=>`${b*10}°`).join(', '):'无禁触扇区');
+    const sem=Semantic.tokenizeStep({result,exploration:snap});
+    txt('exTokens',sem.token_string);
+
+    const cv=$('exploreCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+
+    // Left half: Polar Contour Reconstruction
+    const cx=160, cy=158, scale=2.1;
+    ctx.fillStyle='#506666';ctx.font='600 12.5px sans-serif';ctx.textAlign='center';
+    ctx.fillText(`极坐标轮廓重建：${snap.shape_zh}`,cx,20);
+    for(const r of [25,35,50]){
+      ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);
+      ctx.strokeStyle='#e6eeeb';ctx.lineWidth=1;ctx.stroke();
+    }
+    const drawPoly=(arr,fill,stroke,lw,dash=[])=>{
+      ctx.save();ctx.setLineDash(dash);ctx.beginPath();
+      arr.forEach((r,i)=>{
+        const rad=(i*10*Math.PI)/180;
+        const x=cx+r*scale*Math.cos(rad), y=cy-r*scale*Math.sin(rad);
+        if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+      });
+      ctx.closePath();
+      if(fill){ctx.fillStyle=fill;ctx.fill();}
+      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}
+      ctx.restore();
+    };
+    const hi=snap.mean_mm.map((m,i)=>Math.min(62,m+2*snap.std_mm[i]));
+    drawPoly(hi,'rgba(20,122,114,0.14)',null,0);
+    drawPoly(snap.true_contour_mm,null,'#607778',1.6,[4,3]);
+    drawPoly(snap.mean_mm,'rgba(20,122,114,0.12)','#147a72',2.4);
+
+    // Recommended antipodal grasp axis (golden dashed)
+    if(g){
+      const r1=(g.axis_deg[0]*Math.PI)/180, r2=(g.axis_deg[1]*Math.PI)/180;
+      ctx.save();ctx.setLineDash([5,3]);ctx.strokeStyle='#d98a26';ctx.lineWidth=2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx+55*scale*Math.cos(r1),cy-55*scale*Math.sin(r1));
+      ctx.lineTo(cx+55*scale*Math.cos(r2),cy-55*scale*Math.sin(r2));
+      ctx.stroke();ctx.restore();
+    }
+    // Touch dots
+    for(const pt of snap.touches){
+      const rad=(pt.angle_deg*Math.PI)/180;
+      const x=cx+pt.radius_mm*scale*Math.cos(rad), y=cy-pt.radius_mm*scale*Math.sin(rad);
+      ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);
+      ctx.fillStyle=pt.keep_out?'#c9412b':'#106e66';ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke();
+    }
+
+    // Right half: Touch-by-touch RMSE & Uncertainty convergence chart
+    const gx=352, gy=38, gw=264, gh=218;
+    ctx.strokeStyle='#cfd9d6';ctx.strokeRect(gx,gy,gw,gh);
+    ctx.fillStyle='#506666';ctx.font='600 12.5px sans-serif';ctx.textAlign='center';
+    ctx.fillText('重建误差 RMSE (青) vs 后验标准差 σ (橙)',gx+gw/2,20);
+    const maxV=15;
+    const tx=k=>gx+((k-1)/Math.max(1,snap.budget-1))*gw;
+    const ty=v=>gy+gh-(Math.min(maxV,Math.max(0,v))/maxV)*gh;
+    for(const v of [0,5,10,15]){
+      const y=ty(v);ctx.strokeStyle='#e8efec';ctx.beginPath();ctx.moveTo(gx,y);ctx.lineTo(gx+gw,y);ctx.stroke();
+      ctx.fillStyle='#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='right';
+      ctx.fillText(`${v}mm`,gx-5,y+3.5);
+    }
+    if(expTrace.length>1){
+      ctx.save();ctx.setLineDash([4,3]);ctx.strokeStyle='#d98a26';ctx.lineWidth=2;
+      ctx.beginPath();expTrace.forEach((pt,k)=>{const x=tx(pt.k),y=ty(pt.std);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();ctx.restore();
+      ctx.strokeStyle='#147a72';ctx.lineWidth=2.6;
+      ctx.beginPath();expTrace.forEach((pt,k)=>{const x=tx(pt.k),y=ty(pt.rmse);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();
+    }
+    ctx.fillStyle='#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='center';
+    for(const k of [1,4,8,12])ctx.fillText(`#${k}`,tx(k),gy+gh+15);
   }
 
   function drawCablePanel(snap){
@@ -1341,9 +1428,9 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -1356,6 +1443,7 @@
     drawCablePanel(!data && scene===21 ? cableSnap : null);
     drawShieldPanel(!data && scene===22 ? shieldSnap : null);
     drawThermalPanel(!data && scene===23 ? thermSnap : null, !data && scene===23 ? thermShieldOut : null);
+    drawExplorePanel(!data && scene===24 ? expSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -1554,6 +1642,36 @@
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===24 && expSim){
+      if(expSim.done>=expSim.budget){if(rebuild)draw(true);return;}
+      expSim.ticks+=1;
+      // Advance 1 tactile touch every 5 animation ticks (125 ms) so user watches smooth convergence
+      if(rebuild || expSim.ticks%5===0){
+        const st=expSim.strategy, k=expSim.done;
+        let targetBin=0;
+        if(st==='gp_nbv_active')targetBin=k===0?0:expSim.belief.selectNextTouch(expSim.curBin).bin;
+        else if(st==='sequential_arc')targetBin=k%Exploration.N_BINS;
+        else targetBin=Math.floor(expSim.rng()*Exploration.N_BINS);
+        expSim.curBin=targetBin;
+        const noise=(expSim.rng()*2-1)*0.45;
+        const rObs=expSim.trueContour[targetBin]+noise;
+        const isFragile=expSim.shape.fragile_sectors.includes(targetBin);
+        expSim.belief.observe(targetBin,rObs,{high_pressure_or_edge:isFragile});
+        expSim.done+=1;
+        const metrics=expSim.belief.evaluateAgainst(expSim.trueContour);
+        const snap=expSim.belief.snapshot();
+        expTrace.push({k:expSim.done,rmse:metrics.rmse_mm,std:metrics.mean_std_mm});
+        expSnap={...snap,...metrics,touches_done:expSim.done,budget:expSim.budget,shape_zh:expSim.shape.short,true_contour_mm:expSim.trueContour,touches:expSim.belief.touches};
+        t=expSim.done*25;
+        q=isFragile?5.8:4.0;
+        current=Lab.frame(cfg,t,q,{spot:isFragile});
+        if(clip.length<320)clip.push(current);
+        result=ctrl.step(current,t);
+        incReport=incipient.step(current,result);
+        history.push(value(result));if(history.length>160)history.shift();draw(rebuild);
+      }
+      return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -1584,7 +1702,7 @@
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;expSim=null;expSnap=null;expTrace=[];
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -1597,6 +1715,7 @@
     $('cableControls').hidden=scene!==21;
     $('shieldControls').hidden=scene!==22;
     $('thermalControls').hidden=scene!==23;
+    $('exploreControls').hidden=scene!==24;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -1615,7 +1734,16 @@
       scene===21 ? '柔性线缆（DLO）触觉随动：利用指腹压力场 2D 空间矩（PCA）实时提取线缆横向偏心与倾角，对比「触觉 PCA 随动（沿 S 弯居中布线并在打结/插头处安全急停）」与「盲拉直线（偏出指面脱线或过载拉伤）」。' :
       scene===22 ? '确定性触觉 CBF 安全护盾：在神经 VLA 策略发出空中误放（0.3 N）、过压尖峰（14.5 N）、剧烈抖动与无视屈曲/肌腱硬否决 4 类幻觉时，实时将输出投影回安全包络并强制执行 safe_N: null 停动。' :
       scene===23 ? '瞬态热触觉材质辨识与防烫：加热指腹（34°C）触碰不同热蓄积系数物体时，依据双体瞬态导热模型推断候选材质档位；无温差时诚实拒识，遇 72°C 热咖啡杯立即触发高温警报并联动 CBF 护盾硬否决。' :
+      scene===24 ? '主动触觉探索与轮廓重建：无视觉环境下用环形高斯过程实时融合 12 次盲触采样，对比「GP 信息增益 NBV」与「随机/顺序扫描」的轮廓误差与不确定性收敛速度，自动避开马克杯把手并推荐安全对向抓握轴。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===24){
+      const shId=$('exploreShape').value;
+      const shape=Exploration.getShape(shId);
+      const makeRng=seed=>{let a=(seed+0x6D2B79F5)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let u=Math.imul(a^(a>>>15),1|a);u^=u+Math.imul(u^(u>>>7),61|u);return((u^(u>>>14))>>>0)/4294967296;};};
+      expSim={shape,strategy:$('exploreStrategy').value,trueContour:Exploration.sampleTrueContour(shId),belief:new Exploration.TactileShapeBelief(),rng:makeRng(2026),curBin:0,done:0,budget:12,ticks:0};
+      cfg={model:'pinch',load_N:2.943,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===23){
       thermSim=new Thermal.ThermalContactSimulator({scenario:$('thermalScenario').value});
       cfg={model:'pinch',load_N:2.943,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
@@ -1743,6 +1871,8 @@
   $('cableMode').onchange=init;
   $('shieldMode').onchange=init;
   $('thermalScenario').onchange=init;
+  $('exploreShape').onchange=init;
+  $('exploreStrategy').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -1796,7 +1926,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);
