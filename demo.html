@@ -59,7 +59,7 @@
 .act-row[data-conflict=true] .act-head{color:#8c2a1b;font-weight:700}
 #hConflict{background:#fbeae5;color:#8c2a1b;padding:8px 10px;border-radius:5px;margin:0 0 10px;font-weight:600}
 @media(max-width:720px){.hand-grid{grid-template-columns:1fr}}
-button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay button{padding:6px 9px}
+button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay button{padding:6px 9px}#replayTrack{display:block;width:100%;height:26px;margin:4px 0 6px;border-radius:4px;border:1px solid #d5dfdc;cursor:pointer}.track-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:#516565;margin-bottom:6px}.track-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}.c-hold{background:#198276}.c-raise{background:#df8a27}.c-trim{background:#2d78a6}.c-obs{background:#7e9296}.c-blk{background:#c9412b}
 @media(max-width:580px){.form input{width:100%}.sense{padding:10px}.sense dt{font-size:11px}.sense dd{font-size:14px}.library{gap:14px}.analysis .row span{font-size:12px}}
 
 </style>
@@ -117,7 +117,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <label>质心偏移（3D 倾覆） <output id="comval">0 mm</output><input id="com" type="range" min="0" max="40" step="1" value="0"></label>
 <label class="check"><input type="checkbox" id="loop"> 将建议反馈给虚拟夹爪</label>
 </div>
-<div id="replay" hidden><label>回放帧 <output id="pos"></output><input type="range" id="scrub" min="0" max="0" value="0" step="1"></label><p id="meta"></p><button id="event">首个拦截</button> <button id="exit">退出回放</button></div>
+<div id="replay" hidden><label>回放帧 <output id="pos"></output><input type="range" id="scrub" min="0" max="0" value="0" step="1"></label><canvas id="replayTrack" width="600" height="36" aria-label="回放状态时间轴，点击可跳转帧"></canvas><div class="track-legend"><span><i class="c-hold"></i>保持</span><span><i class="c-raise"></i>补力</span><span><i class="c-trim"></i>减力</span><span><i class="c-obs"></i>观察</span><span><i class="c-blk"></i>拦截</span></div><p id="meta"></p><button id="event">首个拦截</button> <button id="exit">退出回放</button></div>
 <div class="actions"><button id="play">暂停</button><button id="reset">重置本组</button></div>
 </section></div>
 <section class="analysis">
@@ -2741,6 +2741,21 @@ if (typeof module !== 'undefined') module.exports = Compliance;
     }
     label.textContent=`${fmt(a.normal_N)} N · ${fmt(a.area_mm2,0)} mm²`;
   }
+  function drawReplayTrack(){
+    const cv=$('replayTrack');
+    if(!cv || !data || !rows?.length)return;
+    const w=Math.max(200,cv.clientWidth||300),h=26,ctx=cv.getContext('2d');
+    cv.width=w*2;cv.height=h*2;ctx.scale(2,2);
+    const col={HOLD:'#198276',RAISE:'#df8a27',TRIM:'#2d78a6',OBSERVE:'#7e9296',BLOCK:'#c9412b',FAULT:'#8c2218'};
+    const sw=w/rows.length;
+    rows.forEach((r,i)=>{
+      ctx.fillStyle=col[r.state]||'#7e9296';
+      ctx.fillRect(i*sw,0,Math.max(1.5,sw+0.4),h);
+    });
+    const px=(index+0.5)*sw;
+    ctx.fillStyle='#0e2224';ctx.fillRect(Math.max(0,Math.min(w-3,px-1.5)),0,3,h);
+    ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(Math.max(0,Math.min(w-3,px-1.5)),0.5,3,h-1);
+  }
   function chart(){
     const cv=$('plot'),w=cv.clientWidth,h=cv.clientHeight,ctx=cv.getContext('2d');
     cv.width=w*2;cv.height=h*2;ctx.scale(2,2);
@@ -2788,6 +2803,7 @@ if (typeof module !== 'undefined') module.exports = Compliance;
       txt('pos',startNo>1 ? `${index+1} / ${rows.length}（${sessTag}第 ${startNo+index} 帧）` : `${index+1} / ${rows.length}`);
       const blockText=firstBlock>=0 ? (startNo>1 ? `　·　首个拦截在片段第 ${firstBlock+1} 帧（会话第 ${startNo+firstBlock} 帧）` : `　·　首个拦截在第 ${firstBlock+1} 帧`) : '　·　无拦截帧';
       txt('meta',`${cfg.model}　μ = ${fmt(cfg.mu)}　载荷 ${fmt(result.load_N,3)} N`+blockText);
+      drawReplayTrack();
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
@@ -2979,6 +2995,12 @@ if (typeof module !== 'undefined') module.exports = Compliance;
   $('exit').onclick=()=>preset(0);
   $('event').onclick=()=>{if(data && firstBlock>=0){play(false);show(firstBlock);}};
   $('scrub').oninput=()=>{play(false);show(Number($('scrub').value));};
+  $('replayTrack').onpointerdown=e=>{
+    if(!data || !rows?.length)return;
+    const rect=$('replayTrack').getBoundingClientRect();
+    const idx=Math.max(0,Math.min(rows.length-1,Math.floor(((e.clientX-rect.left)/rect.width)*rows.length)));
+    play(false);show(idx);
+  };
   $('open').onclick=()=>$('file').click();
   $('file').onchange=async e=>{
     const file=e.target.files[0];if(!file)return;

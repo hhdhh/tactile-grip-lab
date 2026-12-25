@@ -389,6 +389,16 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(dexBlock.pos,'4 / 4');
     assert.ok(dexBlock.weak.includes('P'),`expected critical pad P, got ${dexBlock.weak}`);
     assert.equal(dexBlock.overflow,false);
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-replay-timeline.png'));
+    // Verify clicking the left end of #replayTrack jumps cleanly back to frame 1 / 4!
+    await tab.evalJS(`(()=>{
+      const cv=document.getElementById('replayTrack');
+      const r=cv.getBoundingClientRect();
+      cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+4,clientY:r.top+10,bubbles:true}));
+      return true;
+    })()`);
+    const jumpedPos=await waitFor(()=>tab.evalJS(`document.getElementById('pos')?.textContent==='1 / 4'?'1 / 4':null`),2000,'replayTrack jump to frame 1');
+    assert.equal(jumpedPos,'1 / 4');
 
     // Verify 2.5D isometric terrain toggle + 30 mm eccentric 3D tipping preset + friction cone radars.
     await tab.evalJS(`document.querySelector('button[data-scene="11"]').click(); document.getElementById('mode3d').click(); true`);

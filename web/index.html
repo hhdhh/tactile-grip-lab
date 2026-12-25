@@ -58,7 +58,7 @@
 <label>质心偏移（3D 倾覆） <output id="comval">0 mm</output><input id="com" type="range" min="0" max="40" step="1" value="0"></label>
 <label class="check"><input type="checkbox" id="loop"> 将建议反馈给虚拟夹爪</label>
 </div>
-<div id="replay" hidden><label>回放帧 <output id="pos"></output><input type="range" id="scrub" min="0" max="0" value="0" step="1"></label><p id="meta"></p><button id="event">首个拦截</button> <button id="exit">退出回放</button></div>
+<div id="replay" hidden><label>回放帧 <output id="pos"></output><input type="range" id="scrub" min="0" max="0" value="0" step="1"></label><canvas id="replayTrack" width="600" height="36" aria-label="回放状态时间轴，点击可跳转帧"></canvas><div class="track-legend"><span><i class="c-hold"></i>保持</span><span><i class="c-raise"></i>补力</span><span><i class="c-trim"></i>减力</span><span><i class="c-obs"></i>观察</span><span><i class="c-blk"></i>拦截</span></div><p id="meta"></p><button id="event">首个拦截</button> <button id="exit">退出回放</button></div>
 <div class="actions"><button id="play">暂停</button><button id="reset">重置本组</button></div>
 </section></div>
 <section class="analysis">

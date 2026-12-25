@@ -528,6 +528,21 @@
     }
     label.textContent=`${fmt(a.normal_N)} N · ${fmt(a.area_mm2,0)} mm²`;
   }
+  function drawReplayTrack(){
+    const cv=$('replayTrack');
+    if(!cv || !data || !rows?.length)return;
+    const w=Math.max(200,cv.clientWidth||300),h=26,ctx=cv.getContext('2d');
+    cv.width=w*2;cv.height=h*2;ctx.scale(2,2);
+    const col={HOLD:'#198276',RAISE:'#df8a27',TRIM:'#2d78a6',OBSERVE:'#7e9296',BLOCK:'#c9412b',FAULT:'#8c2218'};
+    const sw=w/rows.length;
+    rows.forEach((r,i)=>{
+      ctx.fillStyle=col[r.state]||'#7e9296';
+      ctx.fillRect(i*sw,0,Math.max(1.5,sw+0.4),h);
+    });
+    const px=(index+0.5)*sw;
+    ctx.fillStyle='#0e2224';ctx.fillRect(Math.max(0,Math.min(w-3,px-1.5)),0,3,h);
+    ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(Math.max(0,Math.min(w-3,px-1.5)),0.5,3,h-1);
+  }
   function chart(){
     const cv=$('plot'),w=cv.clientWidth,h=cv.clientHeight,ctx=cv.getContext('2d');
     cv.width=w*2;cv.height=h*2;ctx.scale(2,2);
@@ -575,6 +590,7 @@
       txt('pos',startNo>1 ? `${index+1} / ${rows.length}（${sessTag}第 ${startNo+index} 帧）` : `${index+1} / ${rows.length}`);
       const blockText=firstBlock>=0 ? (startNo>1 ? `　·　首个拦截在片段第 ${firstBlock+1} 帧（会话第 ${startNo+firstBlock} 帧）` : `　·　首个拦截在第 ${firstBlock+1} 帧`) : '　·　无拦截帧';
       txt('meta',`${cfg.model}　μ = ${fmt(cfg.mu)}　载荷 ${fmt(result.load_N,3)} N`+blockText);
+      drawReplayTrack();
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
@@ -766,6 +782,12 @@
   $('exit').onclick=()=>preset(0);
   $('event').onclick=()=>{if(data && firstBlock>=0){play(false);show(firstBlock);}};
   $('scrub').oninput=()=>{play(false);show(Number($('scrub').value));};
+  $('replayTrack').onpointerdown=e=>{
+    if(!data || !rows?.length)return;
+    const rect=$('replayTrack').getBoundingClientRect();
+    const idx=Math.max(0,Math.min(rows.length-1,Math.floor(((e.clientX-rect.left)/rect.width)*rows.length)));
+    play(false);show(idx);
+  };
   $('open').onclick=()=>$('file').click();
   $('file').onchange=async e=>{
     const file=e.target.files[0];if(!file)return;

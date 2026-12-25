@@ -32,6 +32,11 @@
 - **2.5D 交互立体压力地形 + 摩擦锥雷达 + 可选触觉听觉化**（`web/view.js`、`web/live.js`）：零 WebGL 纯 Canvas 2D 实时拖拽旋转 3D 压力山峰与默认静音的 Web Audio 提示音。
 - **多策略基准评测、SVG 研究报告与 VLA 数据集导出**（`tools/benchmark.js`、`tools/report.js`、`tools/export-dataset.js`）：6 场景 × 3 策略软件消融对比、无脚本单文件 SVG 研究报告，以及纯 JS 生成的标准 NumPy v1.0 `.npy` 张量（`float32` + `uint8` 掩码）与 RLDS JSONL 导出。
 
+### 6. 可扩展插件管线、统一 CLI、开发者脚手架与自动事件标注时间轴
+- **安全隔离插件管线与多源风险融合**（`src/pipeline.js`）：`TactilePipeline` 将核心 `Advisor` 与 3D 力旋量、初滑候选、柔顺/屈曲、灵巧手肌腱分析及自定义只读插件组合成统一流水线；插件仅接收深度冻结上下文（`Object.freeze`），无法篡改 `next_N` 或绕过 `BLOCK`/`FAULT`，支持 `critical` 异常 fail-closed 与显式 `veto` 降级为 `HALT_ADVICE`。
+- **统一 CLI 与 5 分钟开发者脚手架**（`tools/tactile.js`、`tools/scaffold.js`、`docs/EXTENDING.md`）：一条命令查询框架能力（`node tools/tactile.js info`）并一键生成可运行的自定义传感器适配器（`taxels/1` + LUT）、多指灵巧手流模板与 `TactilePipeline` 插件及配套单测。
+- **自动事件标注与可点击彩色回放时间轴**（`tools/annotate.js`、`demo.html`）：自动对记录分段并输出无脚本多轨 SVG 时间轴报告；离线实验台回放面板新增 `#replayTrack` 彩色帧状态时间轴条，支持点击跳转任意帧。
+
 ## 关键边界（未变）
 
 - 本开发版仍为只读研究软件，不含执行器写入 API，未连接真机、真实传感器或 ROS 2 运行时。
