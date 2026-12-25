@@ -5,6 +5,7 @@ const {Session}=require('./lab');
 const Wrench=require('./wrench');
 const {IncipientDetector}=require('./incipient');
 const Hand=require('./hand');
+const {ComplianceAnalyzer}=require('./compliance');
 const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(o,k)).map(k=>[k,o[k]]));
 function wireFrame(f){
   const pads=f.pads.map(p=>pick(p,['id','pitch_mm','status','p_Pa','shear_N','t_ms','twist_Nmm']));
@@ -31,7 +32,8 @@ class Monitor {
     this.clock='unknown';this.health='WAIT';this.since=now;this.count=0;
     this.frame=null;this.result=null;this.clip=[];this.times=[];this.lost=null;this.seq=null;
     this.detector=new IncipientDetector({peel_speed_mm_s:3,dwell_frames:2});
-    this.wrench=null;this.incipient=null;this.handProfile=null;this.hand=null;
+    this.complianceAnalyzer=new ComplianceAnalyzer();
+    this.wrench=null;this.incipient=null;this.handProfile=null;this.hand=null;this.compliance=null;
   }
   note(kind,reason,now,extra=null){
     this.events.push({session:this.session,kind,reason,at_ms:now,frame_no:this.count,t_ms:this.frame?.t_ms??null,...(extra||{})});
@@ -41,7 +43,7 @@ class Monitor {
     if(this.health===health && this.reason===reason)return;
     // A historical map remains inspectable after EOF/stall, never a control target.
     if(this.result)this.lastPads=this.result.pads.map(({demand_N,...p})=>p);
-    this.health=health;this.reason=reason;this.result=null;this.wrench=null;this.incipient=null;this.hand=null;
+    this.health=health;this.reason=reason;this.result=null;this.wrench=null;this.incipient=null;this.hand=null;this.compliance=null;
     this.note(health,reason,now);
   }
   fail(reason,now){this.stop('FAULT',reason,now);}
@@ -70,7 +72,7 @@ class Monitor {
     this.session++;this.count=0;this.since=now;this.health='WAIT';this.reason=null;
     this.frame=null;this.result=null;this.lastPads=null;this.clip=[];this.stamp=null;
     this.seq=null;this.lost=null;this.times=[];
-    this.detector.reset();this.wrench=null;this.incipient=null;this.hand=null;
+    this.detector.reset();this.complianceAnalyzer.reset();this.wrench=null;this.incipient=null;this.hand=null;this.compliance=null;
     this.handProfile=typeof header.hand_profile==='string' && Object.hasOwn(Hand.PROFILES,header.hand_profile)?header.hand_profile:null;
     this.note('START','HEADER',now);
   }
@@ -97,6 +99,7 @@ class Monitor {
     this.frame=clean;this.result=result;
     this.wrench=Wrench.fromPlanarFrame(clean,result,this.config);
     this.incipient=this.detector.step(clean,result);
+    this.compliance=this.complianceAnalyzer.step(clean,result);
     this.hand=this.handProfile?Hand.analyzeHand(this.handProfile,clean,result,{mu:this.config.mu,load_N:result.load_N??this.config.load_N}):null;
     this.stamp=trusted?Math.min(frame.t_ms,...frame.pads.map(p=>p.t_ms??frame.t_ms)):now;
     this.health='LIVE';this.clip.push(this.frame);
@@ -148,6 +151,7 @@ class Monitor {
       wrench:this.health==='LIVE'?this.wrench:null,
       incipient:this.health==='LIVE'?this.incipient:null,
       hand:this.health==='LIVE'?this.hand:null,
+      compliance:this.health==='LIVE'?this.compliance:null,
       events:this.events.slice(-8),recorded:this.clip.length,
       first_frame_no:this.clip.length?this.clipStart:null,continuation:!!this.continuation,
       previous:!!prev,previous_range,risk:this.risk??null};
