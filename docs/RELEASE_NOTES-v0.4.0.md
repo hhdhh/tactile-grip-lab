@@ -23,6 +23,7 @@
 ### 4. 物理闭环粘滑动力学沙盒与工业协议编解码层
 - **软弹性体与库仑粘滑物理闭环沙盒**（`src/physics.js`、`demo.html` 预设「物理闭环沙盒」）：零依赖集中参数 1D 耦合动力学仿真，内建加水增重与液体晃动加速度、一阶电机滞后、Hertz 接触斑随法向力变化、静/动摩擦切换（`μ_k < μ_s`）与 Cattaneo-Mindlin 外缘局部剥离。实测可量化初滑预警提前量（`lead_time_ms`），并直观复现湿滑突变（`μ: 0.55 → 0.30`）下开环定力滑脱掉落 vs `Advisor + 初滑抢先补力` 零掉落截停。
 - **工业总线与多话题协议编解码器**（`bridges/protocol_codecs.py`）：纯 Python 标准库实现 `InspireModbusCodec`（Modbus-RTU `0x03` 寄存器解码与标准 CRC-16/Modbus 校验，异常/坏校验快速失败）、`XelaCanCodec`（CAN 2.0 8 字节与 CAN-FD 64 字节三轴 `(fx, fy, fz)` 聚合及 `twist_Nmm` 计算）与 `MultiTopicSynchronizer`（跨总线/多话题触面时间戳严格对齐与超偏丢弃），其 `--demo` 输出可直接通过管道接入 `tools/live.js --stdin` 与 `tools/replay.js`。
+- **柔顺物体刚度辨识、屈曲防压溃引擎与 MuJoCo/Isaac 3D 接触桥接**（`src/compliance.js`、`bridges/sim_bridge.py`、`demo.html` 预设「柔顺防压溃」）：融合接触面积-法向力增长律（$\Delta A/\Delta N$）与可选位移编码器，识别高柔顺体（草莓）、高刚度脆壳（蛋壳）与薄壁纸杯壁面屈曲失稳（支持无编码器纯触觉「面积骤增+峰压回落」检出并锁存停夹，严格只收紧不放松限值）；提供零依赖 3D 接触点云到触觉阵列的精确力守恒投影桥接（含 MuJoCo 懒加载钩子）。
 
 ### 5. 3D 力旋量、初滑候选、跨传感器指纹与 VLA 数据集链路
 - **3D 抓取力旋量与保守内接摩擦锥**（`src/wrench.js`）：计算 6D 静力平衡残差、8 面内接摩擦锥余量与 12 轴覆盖率，检出平面模型盲区中的偏心倾覆力矩（如 30 mm 偏心约 88.3 N·mm）。

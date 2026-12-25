@@ -1,4 +1,4 @@
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -28,6 +28,7 @@
   let audioOn=false,audioCtx=null,lastBeep=0;
   const incipient=new Incipient.IncipientDetector({peel_speed_mm_s:3,dwell_frames:2});
   let incReport=null, sandbox=null, physSnap=null;
+  let compAnalyzer=null, compReport=null, compGT=null, compTrace=[], compDepth=0.35;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -37,6 +38,109 @@
   const taxLabels={POWER_PALM_ENVELOPING:'全掌包络抓握',MULTI_FINGER_PRECISION:'多指精密抓握',TRIPOD:'三指精抓',
     PRECISION_PINCH:'双指捏持',SINGLE_TOUCH:'单点接触',NO_CONTACT:'无接触'};
   const pLabels={STICK:'粘着稳定 (STICK)',INCIPIENT_PEEL:'弹性体局部剥离 (PEEL)',GROSS_SLIP:'宏观滑移 (SLIP)',DROPPED:'已滑脱掉落 (DROPPED)'};
+  const cLabels={INSUFFICIENT_DATA:'采样辨识中',STIFF_ELASTIC:'高刚度弹性体',SOFT_COMPLIANT:'高柔顺物体（易压伤）',
+    THIN_SHELL_OR_BRITTLE:'高刚度脆壳/点接触',YIELD_OR_BUCKLING_CANDIDATE:'⚠ 检出屈曲/压溃前兆'};
+
+  function drawCompliancePanel(rep,gt){
+    const panel=$('compliancePanel');
+    if(!rep || !gt){panel.hidden=true;return;}
+    panel.hidden=false;
+    const obj=Compliance.getObject(gt.object_id);
+    txt('cClass',cLabels[rep.material_class]??rep.material_class);
+    panel.dataset.alert=rep.buckling_latched||gt.buckled?'danger':
+      rep.material_class==='SOFT_COMPLIANT'||rep.material_class==='THIN_SHELL_OR_BRITTLE'||rep.stop_closing?'true':'false';
+    txt('cStiff',rep.stiffness_N_mm===null?'—（纯触觉模式）':`${fmt(rep.stiffness_N_mm,2)} N/mm`);
+    txt('cArea',rep.area_compliance_mm2_N===null?'—':`${fmt(rep.area_compliance_mm2_N,1)} mm²/N`);
+    txt('cSlope',rep.pressure_slope_kPa_N===null?'—':`${fmt(rep.pressure_slope_kPa_N,1)} kPa/N`);
+    txt('cComp',`${fmt(gt.compression_mm,2)} mm`+(gt.buckled?'（已屈曲）':''));
+    txt('cLimPa',`${fmt(rep.suggested_limit_Pa/1000,1)} kPa / ${fmt(rep.suggested_limit_N,1)} N`);
+    txt('cGuard',rep.buckling_latched?`已锁存停夹（${rep.buckling_reason}）`:
+      rep.stop_closing?($('compGuard').checked?'防压溃已自动停夹':'建议立即停夹'):'继续缓慢试探');
+    txt('cNote',obj.note+' · 仅作研究启发式参考，非材料断裂认证。');
+
+    const cv=$('compCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    // Left half: top-down cross-section deformation diagram
+    const cx=150,cy=160,R0=74;
+    const squash=Math.min(28,gt.compression_mm*(gt.object_id==='eggshell'?14:6.2));
+    const rx=Math.max(36,R0-squash), ry=R0+squash*0.42;
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText(`截面形变：${obj.short}`,cx,24);
+    // Object cross-section
+    ctx.save();
+    const fillCol=gt.object_id==='strawberry'?'rgba(220,90,95,0.28)':
+      gt.object_id==='paper_cup'?'rgba(145,198,190,0.28)':
+      gt.object_id==='eggshell'?'rgba(235,214,175,0.40)':'rgba(140,165,175,0.28)';
+    const strokeCol=gt.buckled||rep.buckling_latched?'#c9412b':
+      gt.object_id==='strawberry'&&rep.max_peak_kPa>=36?'#d48324':'#1b6a64';
+    ctx.beginPath();
+    if(gt.buckled && gt.object_id==='paper_cup'){
+      // Inward buckled wall dimples on left & right sides!
+      const dent=Math.min(18,8+(gt.compression_mm-obj.buckle_mm)*8);
+      ctx.moveTo(cx,cy-ry);
+      ctx.bezierCurveTo(cx+rx,cy-ry,cx+rx,cy-ry*0.35,cx+rx-dent,cy);
+      ctx.bezierCurveTo(cx+rx,cy+ry*0.35,cx+rx,cy+ry,cx,cy+ry);
+      ctx.bezierCurveTo(cx-rx,cy+ry,cx-rx,cy+ry*0.35,cx-rx+dent,cy);
+      ctx.bezierCurveTo(cx-rx,cy-ry*0.35,cx-rx,cy-ry,cx,cy-ry);
+    } else {
+      ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
+    }
+    ctx.closePath();ctx.fillStyle=fillCol;ctx.fill();ctx.strokeStyle=strokeCol;ctx.lineWidth=3;ctx.stroke();
+    // Jaws pressing inward
+    for(const s of [-1,1]){
+      const jx=s<0 ? cx-rx-24 : cx+rx;
+      ctx.fillStyle='#e4eae7';ctx.strokeStyle='#224144';ctx.lineWidth=2;
+      ctx.beginPath();ctx.roundRect(jx,cy-34,24,68,5);ctx.fill();ctx.stroke();
+      ctx.fillStyle=strokeCol;ctx.fillRect(s<0?jx+18:jx,cy-28,6,56);
+    }
+    ctx.restore();
+    if(gt.buckled){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(40,264,220,30,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('壁面屈曲失稳（法向力反降）',150,284);
+    } else if($('compGuard').checked && rep.stop_closing){
+      ctx.fillStyle='rgba(19,105,97,0.92)';ctx.beginPath();ctx.roundRect(40,264,220,30,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('防压溃保护已安全停夹',150,284);
+    }
+
+    // Right half: Force vs Compression curve N(d)
+    const gx0=330,gy0=42,gw=285,gh=220;
+    ctx.strokeStyle='#dce5e2';ctx.lineWidth=1;
+    ctx.strokeRect(gx0,gy0,gw,gh);
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('法向力 N vs 单侧压缩深度 d (mm)',gx0+gw/2,24);
+    const maxD=Math.max(4.5,obj.id==='eggshell'?1.5:obj.id==='aluminum_can'?2.0:4.6);
+    const maxN=6.5;
+    const px=d=>gx0+Math.min(1,Math.max(0,d/maxD))*gw;
+    const py=n=>gy0+gh-Math.min(1,Math.max(0,n/maxN))*gh;
+    ctx.font='11px Consolas, monospace';ctx.fillStyle='#607776';ctx.textAlign='right';
+    for(const nv of [0,2,4,6]){
+      const y=py(nv);ctx.fillText(`${nv}N`,gx0-6,y+4);
+      ctx.beginPath();ctx.moveTo(gx0,y);ctx.lineTo(gx0+gw,y);ctx.strokeStyle='#edf1ef';ctx.stroke();
+    }
+    ctx.textAlign='center';
+    for(let k=0;k<=4;k++){
+      const dv=maxD*k/4;ctx.fillText(dv.toFixed(1),px(dv),gy0+gh+16);
+    }
+    // Critical buckling line if applicable
+    if(obj.buckle_mm!==null){
+      ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#c9412b';ctx.lineWidth=1.4;
+      const bx=px(obj.buckle_mm);ctx.beginPath();ctx.moveTo(bx,gy0);ctx.lineTo(bx,gy0+gh);ctx.stroke();
+      ctx.fillStyle='#9c3318';ctx.font='11px sans-serif';ctx.fillText('屈曲临界',bx,gy0+14);ctx.restore();
+    }
+    // Plot live trajectory
+    if(compTrace.length>1){
+      ctx.beginPath();
+      compTrace.forEach((pt,idx)=>{
+        const x=px(pt.d),y=py(pt.n);
+        if(idx)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+      });
+      ctx.strokeStyle='#136961';ctx.lineWidth=2.6;ctx.stroke();
+      const last=compTrace.at(-1);
+      ctx.beginPath();ctx.arc(px(last.d),py(last.n),5.5,0,Math.PI*2);
+      ctx.fillStyle=last.buckled?'#c9412b':'#136961';ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    }
+  }
 
   function drawPhysicsPanel(p){
     const panel=$('physicsPanel');
@@ -474,12 +578,13 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13;$('q').disabled=$('loop').checked || scene===13;
-      $('mu').disabled=scene===13;
+      if(!result.next_N || scene===13 || scene===14)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14;$('q').disabled=$('loop').checked || scene===13 || scene===14;
+      $('mu').disabled=scene===13 || scene===14;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
+    drawCompliancePanel(!data && scene===14 ? compReport : null, !data && scene===14 ? compGT : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -517,6 +622,24 @@
       if(clip.length<320)clip.push(current);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===14 && compAnalyzer){
+      const objId=$('compObject').value;
+      const obj=Compliance.getObject(objId);
+      const maxD=objId==='eggshell'?1.35:objId==='aluminum_can'?1.4:4.3;
+      const stepD=objId==='eggshell'?0.025:objId==='aluminum_can'?0.025:0.065;
+      const guardStop=$('compGuard').checked && (compReport?.stop_closing || (obj.buckle_mm!==null && compDepth>=obj.max_comp_mm));
+      if(!rebuild && !guardStop && compDepth<maxD){compDepth=Math.min(maxD,compDepth+stepD);t+=25;}
+      else if(!rebuild){t+=25;}
+      const sim=Compliance.simulateTouchFrame(objId,t,compDepth,{load_N:Number($('mass').value)*9.81/1000});
+      current=sim.frame;compGT=sim.ground_truth;q=compGT.normal_N;
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      compReport=compAnalyzer.step(current,result,$('compEncoder').checked?{compression_mm:compDepth}:{});
+      compTrace.push({d:compGT.compression_mm,n:compGT.normal_N,buckled:compGT.buckled||compReport.buckling_latched});
+      if(compTrace.length>160)compTrace.shift();
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -546,8 +669,10 @@
   function init(){
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
+    compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
+    $('complianceControls').hidden=scene!==14;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -556,7 +681,16 @@
       scene===11 ? '质心偏离接触中轴 30 mm：平面双指模型仍显示「保持（余量 +0.93 N）」，下方 3D 力旋量面板实时检出约 88.3 N·mm 倾覆力矩风险。' :
       scene===12 ? '切换主流灵巧手参考构型（因时 RH56 / Allegro+uSkin / 帕西尼 / Shadow / 宇树 Dex3），勾选「注入中节局压」可复现欠驱动食指肌腱冲突。' :
       scene===13 ? '闭环物理动力学沙盒：对比「无反馈定力（湿滑突变后滑脱）」与「Advisor + 初滑抢先补力（在宏观滑移前捕捉局部剥离并稳住杯体）」。' :
+      scene===14 ? '柔顺物体防压溃实验：切换薄壁纸杯、熟透草莓、空蛋壳与金属罐，观察力-形变曲线上的屈曲失稳点，并对比有无防压溃停夹保护。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===14){
+      const objId=$('compObject').value;
+      compDepth=objId==='eggshell'||objId==='aluminum_can'?0.15:0.35;
+      cfg={model:'pinch',load_N:Number($('mass').value)*9.81/1000,mu:0.55,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);
+      compAnalyzer=new Compliance.ComplianceAnalyzer({base_limit_Pa:120000,base_limit_N:8});
+      mode();renderFrame(true);return;
+    }
     if(scene===13){
       const wet=$('physWet').checked, slosh=$('physSlosh').checked;
       sandbox=new Physics.Sandbox({
@@ -587,7 +721,7 @@
     ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);
   }
   function preset(i){
-    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:0.6;$('mass').value=300;$('q').value=i===5?5:i===13?3.8:4;
+    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:i===14?0.55:0.6;$('mass').value=i===14?180:300;$('q').value=i===5?5:i===13?3.8:4;
     $('com').value=i===11?30:0;
     $('tendonSpot').checked=i===12;
     $('loop').checked=false;init();play(true);
@@ -605,6 +739,13 @@
   $('physMode').onchange=init;
   $('physWet').onchange=init;
   $('physSlosh').onchange=init;
+  $('compObject').onchange=()=>{
+    const defaults={paper_cup:180,strawberry:40,eggshell:55,aluminum_can:350};
+    if(scene===14 && defaults[$('compObject').value])$('mass').value=defaults[$('compObject').value];
+    init();
+  };
+  $('compGuard').onchange=init;
+  $('compEncoder').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -652,7 +793,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13){renderFrame(false);return;}
+    if(scene===13 || scene===14){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

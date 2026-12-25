@@ -83,6 +83,7 @@ if(typeof document!=='undefined'){
   const taxLabels={POWER_PALM_ENVELOPING:'全掌包络',MULTI_FINGER_PRECISION:'多指精抓',TRIPOD:'三指精抓',PRECISION_PINCH:'双指捏持',SINGLE_TOUCH:'单点接触',NO_CONTACT:'无接触'};
   const wLabels={BALANCED:'3D 平衡',SUPPORTED:'有支撑',OBSERVE:'仅观察',MARGINAL:'逼近内接锥',FORCE_IMBALANCE:'合力失衡',TIPPING_RISK:'倾覆风险',SLIP_RISK:'超出摩擦锥'};
   const iLabels={STABLE:'稳定接触',PRE_SLIP_CANDIDATE:'初滑候选（剥离）',MIGRATING:'核心持续漂移'};
+  const cLabels={INSUFFICIENT_DATA:'采样中',STIFF_ELASTIC:'刚性弹性',SOFT_COMPLIANT:'高柔顺物体',THIN_SHELL_OR_BRITTLE:'薄壳/高峰压',YIELD_OR_BUCKLING_CANDIDATE:'⚠ 屈曲/压溃前兆'};
   const conn=new Receiver(),stream=new EventSource('/events');
   let paused=false,lastKey='',identity='',drawn=0,rows=[],trace=[],lastLog='',selected;
   let view3d=false,yaw=-0.62,pitch=0.72,drag=null,audioOn=false,audioCtx=null,lastBeep=0;
@@ -352,13 +353,14 @@ if(typeof document!=='undefined'){
     text('mode',!valid?status[health]:paused?'暂停显示':s.clock==='replay'?'回放':state[r?.state]??'—');
     text('advice',advice?advice.map((v,i)=>`${r.pads[i].id}\u00a0${fmt(v)}\u00a0N`).join(' · '):'—');
     text('why',!valid?stale+(s.reason?' · '+message:''):paused?'显示已冻结；仍监测断流。':s.clock==='replay'?'历史计算，不提供实时建议。':message);
-    const w=valid?s.wrench:null, inc=valid?s.incipient:null, hand=valid?s.hand:null;
+    const w=valid?s.wrench:null, inc=valid?s.incipient:null, hand=valid?s.hand:null, comp=valid?s.compliance:null;
     const handTxt=hand?` · 灵巧手：${hand.profile.short} (${taxLabels[hand.grasp_taxonomy]??hand.grasp_taxonomy}, 冲突 ${hand.tendon_conflicts.length})`:'';
     text('wLive',w?`3D 力旋量：${wLabels[w.status]??w.status} · 残余力矩 ${fmt(w.torque_residual_mag_Nmm,1)} N·mm · ${w.covered_axes}/12 轴${handTxt}`:'3D 力旋量：—');
     const topPeel=inc?.pads?.reduce((a,b)=>b.peel_speed_mm_s>a.peel_speed_mm_s?b:a,inc.pads[0]);
     text('iLive',inc?`初滑候选：${iLabels[inc.stage]??inc.stage} · 剥离 ${fmt(topPeel?.peel_speed_mm_s,1)} mm/s（仅候选非真值）`:'初滑候选：—');
-    $('intelBar').dataset.alert=w?.status==='SLIP_RISK'||w?.status==='TIPPING_RISK'||inc?.stage==='MIGRATING'||(hand&&hand.tendon_conflicts.length>0)?'danger':
-      inc?.stage==='PRE_SLIP_CANDIDATE'||w?.status==='MARGINAL'?'true':'false';
+    text('cLive',comp?`柔顺/屈曲：${cLabels[comp.material_class]??comp.material_class}`+(comp.area_compliance_mm2_N!==null?` · ΔA/ΔN ${fmt(comp.area_compliance_mm2_N,1)}`:''):'柔顺/屈曲：—');
+    $('intelBar').dataset.alert=w?.status==='SLIP_RISK'||w?.status==='TIPPING_RISK'||inc?.stage==='MIGRATING'||(hand&&hand.tendon_conflicts.length>0)||comp?.buckling_latched?'danger':
+      inc?.stage==='PRE_SLIP_CANDIDATE'||w?.status==='MARGINAL'||comp?.material_class==='SOFT_COMPLIANT'?'true':'false';
     drawLiveHand(paused?null:hand);
     sonify(valid,r,w,inc);
     refreshEvents(s);

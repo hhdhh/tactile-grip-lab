@@ -8,7 +8,7 @@
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button></nav>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button><button data-scene="14">柔顺防压溃</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -42,6 +42,16 @@
 <label class="check"><input type="checkbox" id="physWet" checked> 0.8 s 后注入湿滑突变（μ: 0.55 → 0.30）</label>
 <label class="check"><input type="checkbox" id="physSlosh" checked> 注入加水增重与液体晃动加速度</label>
 </div>
+<div id="complianceControls" hidden>
+<label>柔顺/脆性物体原型 <select id="compObject">
+<option value="paper_cup">薄壁纸杯（临界屈曲失稳演示）</option>
+<option value="strawberry">熟透草莓（高柔顺防表皮压伤）</option>
+<option value="eggshell">空蛋壳（高刚度点接触脆壳）</option>
+<option value="aluminum_can">刚性金属罐（高刚度弹性参考）</option>
+</select></label>
+<label class="check"><input type="checkbox" id="compGuard"> 开启防压溃自适应停夹保护</label>
+<label class="check"><input type="checkbox" id="compEncoder" checked> 融合夹爪位移编码器（取消仅凭纯触觉识别）</label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -62,6 +72,14 @@
 <div class="phys-meta">
 <dl><div><dt>真实滑移位移</dt><dd id="pSlip">0.00 mm</dd></div><div><dt>真实静摩擦 μ_s</dt><dd id="pMu">—</dd></div><div><dt>瞬时有效载荷 W_eff</dt><dd id="pLoad">—</dd></div><div><dt>初滑预警提前量</dt><dd id="pLead">—</dd></div><div><dt>电机实测 / 指令力</dt><dd id="pForce">—</dd></div><div><dt>弹性体剥离比例</dt><dd id="pPeel">—</dd></div></dl>
 <p class="note" id="pNote">集中参数 1D 粘滑与局部剥离研究仿真（含一阶电机滞后与液体晃动），用于对比开环定力与初滑抢先补力，非真机硬件标定验证。</p>
+</div></div></div>
+<div class="comp-panel" id="compliancePanel" hidden>
+<div class="row"><h3>柔顺刚度辨识与防压溃实验（截面形变 × 力-压缩曲线）</h3><span class="pill" id="cClass">—</span></div>
+<div class="comp-grid">
+<canvas id="compCanvas" width="640" height="310" aria-label="柔顺物体截面形变与力-压缩曲线画布"></canvas>
+<div class="comp-meta">
+<dl><div><dt>等效刚度 k_eff</dt><dd id="cStiff">—</dd></div><div><dt>纯触觉柔顺 ΔA/ΔN</dt><dd id="cArea">—</dd></div><div><dt>峰压斜率 Δp/ΔN</dt><dd id="cSlope">—</dd></div><div><dt>当前单侧压缩</dt><dd id="cComp">—</dd></div><div><dt>建议安全压力上限</dt><dd id="cLimPa">—</dd></div><div><dt>屈曲/停夹保护状态</dt><dd id="cGuard">—</dd></div></dl>
+<p class="note" id="cNote">基于接触面积-法向力增长律与负刚度/面积骤增特征识别柔顺度与屈曲前兆；仅作研究启发式参考，非材料断裂或安全认证。</p>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>

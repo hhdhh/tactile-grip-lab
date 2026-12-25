@@ -99,6 +99,7 @@ node tools/export-dataset.js examples/dexterous.json --out-dir /tmp/tactile-ds -
 python3 bridges/hand_adapter.py --hand inspire --frames 5 | node tools/stream.js
 python3 bridges/protocol_codecs.py --demo inspire-modbus --frames 5 | node tools/stream.js
 python3 bridges/protocol_codecs.py --demo xela-can --frames 5 | node tools/stream.js
+python3 bridges/sim_bridge.py --sim-demo paper-cup --frames 10 | node tools/stream.js
 python3 bridges/sdk_adapter.py --profile uskin --frames 5 | node tools/stream.js
 node tools/verify-browser.js
 node tools/package.js --check
@@ -107,7 +108,7 @@ node tools/package.js --out ../tactile-grip-lab-dev.zip
 
 如果使用 Python，可运行 `python3 examples/emit.py | node tools/stream.js`，把示例中的 `samples()` 换成自己的已标定数据源。流接口逐行处理，不打开串口或网络端口。
 
-`node tools/package.js --check` 校验 84 个打包清单文件，`node tools/package.js --out <新路径.zip>` 创建不含 `.git` 的本地 ZIP（切勿覆盖已发布版本的旧包）。打包脚本只负责本地归档，不会发布任何内容。
+`node tools/package.js --check` 校验 88 个打包清单文件，`node tools/package.js --out <新路径.zip>` 创建不含 `.git` 的本地 ZIP（切勿覆盖已发布版本的旧包）。打包脚本只负责本地归档，不会发布任何内容。
 
 回放逐帧输出 JSON Lines。`pinch.json` 样本依次为 `RAISE → RAISE → HOLD → BLOCK`。图像命令导出第 0 帧左指的 **16 位灰度 PNG**，每个码值代表 10 Pa，不是网页截图；为保护已有文件，输出路径必须不存在。
 

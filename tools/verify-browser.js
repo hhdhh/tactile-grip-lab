@@ -454,7 +454,38 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(closedCatch.overflow,false,'horizontal overflow in physics closed-loop');
     if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-physics-closed-catch.png'),true);
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics pages');
+    // Verify Compliance & Anti-Crush preset (14): paper-cup buckling detection + strawberry soft classification!
+    await tab.evalJS(`document.querySelector('button[data-scene="14"]').click(); true`);
+    const cupBuckle=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('compliancePanel');
+      const cls=document.getElementById('cClass')?.textContent||'';
+      const guard=document.getElementById('cGuard')?.textContent||'';
+      if(!panel || panel.hidden || !cls.includes('屈曲'))return null;
+      return {cls,guard,comp:document.getElementById('cComp')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5000,'paper-cup buckling detection');
+    assert.equal(cupBuckle.overflow,false,'horizontal overflow in compliance paper-cup');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-compliance-papercup.png'),true);
+
+    await tab.evalJS(`(()=>{
+      const sel=document.getElementById('compObject');
+      sel.value='strawberry';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      document.getElementById('compGuard').checked=true;
+      document.getElementById('compGuard').dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    const berrySoft=await waitFor(()=>tab.evalJS(`(()=>{
+      const cls=document.getElementById('cClass')?.textContent||'';
+      const guard=document.getElementById('cGuard')?.textContent||'';
+      const compTxt=document.getElementById('cComp')?.textContent||'';
+      const m=compTxt.match(/([0-9.]+)/);
+      if(!cls.includes('高柔顺') || !m || Number(m[1])<1.8)return null;
+      return {cls,guard,comp:compTxt,limPa:document.getElementById('cLimPa')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),4500,'strawberry soft compliance detection');
+    assert.equal(berrySoft.overflow,false,'horizontal overflow in compliance strawberry');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-compliance-strawberry.png'),true);
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics/compliance pages');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -485,6 +516,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         critical_pad:'P',terrain_25d:true,eccentric_3d_status:mode3dState.wStatus,eccentric_3d_torque:mode3dState.wTorque,
         hand_studio_zones:handStudio.maps,hand_studio_taxonomy:handStudio.tax,tendon_conflict_detected:true,
         physics_open_state:openSlip.st,physics_closed_state:closedCatch.st,physics_closed_slip:closedCatch.sl,
+        compliance_papercup:cupBuckle.cls,compliance_strawberry:berrySoft.cls,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});

@@ -78,6 +78,7 @@ node tools/export-dataset.js examples/dexterous.json --out-dir /tmp/tactile-ds -
 python3 bridges/hand_adapter.py --hand inspire --frames 5 | node tools/stream.js
 python3 bridges/protocol_codecs.py --demo inspire-modbus --frames 5 | node tools/stream.js
 python3 bridges/protocol_codecs.py --demo xela-can --frames 5 | node tools/stream.js
+python3 bridges/sim_bridge.py --sim-demo paper-cup --frames 10 | node tools/stream.js
 python3 bridges/sdk_adapter.py --profile uskin --frames 5 | node tools/stream.js
 node tools/verify-browser.js
 node tools/package.js --check
@@ -90,7 +91,7 @@ Use `Lab.open(record)` from `src/lab.js` for converted frames and results, or cr
 
 The CLI emits one JSON object per frame. The image is a numerical 16-bit grayscale PNG, **10 Pa per code**, row zero at the top. Load it without converting to 8-bit. The JSON file retains pitch, time, shear and full precision. Rebuild the standalone viewer after source changes with `node tools/build.js`.
 
-`node tools/package.js --check` verifies the 84-file archive allowlist, and `node tools/package.js --out <new-path.zip>` creates a local ZIP without `.git` (avoid overwriting prior release archives). The package script is a local archive helper. It does not publish anything.
+`node tools/package.js --check` verifies the 88-file archive allowlist, and `node tools/package.js --out <new-path.zip>` creates a local ZIP without `.git` (avoid overwriting prior release archives). The package script is a local archive helper. It does not publish anything.
 
 ## What it estimates
 

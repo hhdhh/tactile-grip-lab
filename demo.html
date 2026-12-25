@@ -34,21 +34,21 @@
 .library{border-top:1px solid #e2eae6;margin-top:16px;padding-top:15px}.form input{font:inherit;padding:7px 10px;width:146px;min-width:0;border:1px solid #cbd7d3;border-radius:4px;cursor:text}
 #match{margin-top:10px;color:#145f57;overflow-wrap:anywhere}#crossMatch{color:#265b63}#matchError{color:#9e4528}
 .pca-wrap{margin-top:12px;padding:12px 14px;background:#f6f8f6;border:1px solid #e2eae6;border-radius:6px}.pca-wrap h3{margin:0;font-size:14px;color:#14383b}#pcaCanvas{display:block;width:100%;height:190px;margin-top:8px}
-#handControls,#physicsControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
-#handControls select,#physicsControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
-#physicsControls .check{margin-top:6px;font-size:13px}
-.phys-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
-.phys-panel h3{margin:0;font-size:15px;color:#12383b}
-.phys-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
-.phys-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
-.phys-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
-.phys-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
-.phys-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
-#physCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
-.phys-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
-.phys-meta dt{font-size:12px;color:#506161}
-.phys-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
-@media(max-width:760px){.phys-grid{grid-template-columns:1fr}}
+#handControls,#physicsControls,#complianceControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+#handControls select,#physicsControls select,#complianceControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
+#physicsControls .check,#complianceControls .check{margin-top:6px;font-size:13px}
+.phys-panel,.comp-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
+.phys-panel h3,.comp-panel h3{margin:0;font-size:15px;color:#12383b}
+.phys-panel[data-alert=true],.comp-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
+.phys-panel[data-alert=danger],.comp-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
+.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
+.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
+.phys-grid,.comp-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
+#physCanvas,#compCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
+.phys-meta dl,.comp-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.phys-meta dt,.comp-meta dt{font-size:12px;color:#506161}
+.phys-meta dd,.comp-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
+@media(max-width:760px){.phys-grid,.comp-grid{grid-template-columns:1fr}}
 .hand-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
 .hand-panel h3{margin:0;font-size:15px;color:#12383b}.hand-badges{display:flex;gap:8px;flex-wrap:wrap}
 .hand-grid{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
@@ -67,7 +67,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button></nav>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button><button data-scene="14">柔顺防压溃</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -101,6 +101,16 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <label class="check"><input type="checkbox" id="physWet" checked> 0.8 s 后注入湿滑突变（μ: 0.55 → 0.30）</label>
 <label class="check"><input type="checkbox" id="physSlosh" checked> 注入加水增重与液体晃动加速度</label>
 </div>
+<div id="complianceControls" hidden>
+<label>柔顺/脆性物体原型 <select id="compObject">
+<option value="paper_cup">薄壁纸杯（临界屈曲失稳演示）</option>
+<option value="strawberry">熟透草莓（高柔顺防表皮压伤）</option>
+<option value="eggshell">空蛋壳（高刚度点接触脆壳）</option>
+<option value="aluminum_can">刚性金属罐（高刚度弹性参考）</option>
+</select></label>
+<label class="check"><input type="checkbox" id="compGuard"> 开启防压溃自适应停夹保护</label>
+<label class="check"><input type="checkbox" id="compEncoder" checked> 融合夹爪位移编码器（取消仅凭纯触觉识别）</label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -121,6 +131,14 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <div class="phys-meta">
 <dl><div><dt>真实滑移位移</dt><dd id="pSlip">0.00 mm</dd></div><div><dt>真实静摩擦 μ_s</dt><dd id="pMu">—</dd></div><div><dt>瞬时有效载荷 W_eff</dt><dd id="pLoad">—</dd></div><div><dt>初滑预警提前量</dt><dd id="pLead">—</dd></div><div><dt>电机实测 / 指令力</dt><dd id="pForce">—</dd></div><div><dt>弹性体剥离比例</dt><dd id="pPeel">—</dd></div></dl>
 <p class="note" id="pNote">集中参数 1D 粘滑与局部剥离研究仿真（含一阶电机滞后与液体晃动），用于对比开环定力与初滑抢先补力，非真机硬件标定验证。</p>
+</div></div></div>
+<div class="comp-panel" id="compliancePanel" hidden>
+<div class="row"><h3>柔顺刚度辨识与防压溃实验（截面形变 × 力-压缩曲线）</h3><span class="pill" id="cClass">—</span></div>
+<div class="comp-grid">
+<canvas id="compCanvas" width="640" height="310" aria-label="柔顺物体截面形变与力-压缩曲线画布"></canvas>
+<div class="comp-meta">
+<dl><div><dt>等效刚度 k_eff</dt><dd id="cStiff">—</dd></div><div><dt>纯触觉柔顺 ΔA/ΔN</dt><dd id="cArea">—</dd></div><div><dt>峰压斜率 Δp/ΔN</dt><dd id="cSlope">—</dd></div><div><dt>当前单侧压缩</dt><dd id="cComp">—</dd></div><div><dt>建议安全压力上限</dt><dd id="cLimPa">—</dd></div><div><dt>屈曲/停夹保护状态</dt><dd id="cGuard">—</dd></div></dl>
+<p class="note" id="cNote">基于接触面积-法向力增长律与负刚度/面积骤增特征识别柔顺度与屈曲前兆；仅作研究启发式参考，非材料断裂或安全认证。</p>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>
@@ -1859,7 +1877,341 @@ const Physics = ((grip, inc, wrench) => {
 if (typeof module !== 'undefined') module.exports = Physics;
 </script>
 <script>
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics */
+// Active compliance identification & structural buckling / crush-onset guard.
+// Zero-dependency pure JS. Works with pure tactile arrays (area-force growth law)
+// and optionally fuses jaw compression_mm for apparent stiffness k_eff (N/mm).
+// DISCLAIMER: Research heuristic only — NOT material fracture or food/glass safety certification.
+'use strict';
+const Compliance = ((grip) => {
+  const DISCLAIMER = 'compliance_heuristic_not_material_fracture_certification';
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  const OBJECTS = Object.freeze({
+    paper_cup: Object.freeze({
+      id: 'paper_cup',
+      name: '薄壁纸杯（屈曲演示）',
+      short: '纸杯',
+      k_N_mm: 1.65,
+      buckle_mm: 2.8,
+      buckle_drop_N_mm: 1.25,
+      base_sig_x: 2.1,
+      base_sig_y: 3.1,
+      area_growth: 0.28,
+      safe_Pa: 55000,
+      max_comp_mm: 2.4,
+      note: '弹性段呈中等刚度，压缩超过约 2.8 mm 时杯壁发生失稳屈曲：法向力反降、接触面突然展宽并出现双折痕峰。'
+    }),
+    strawberry: Object.freeze({
+      id: 'strawberry',
+      name: '熟透草莓（高柔顺防压伤）',
+      short: '草莓',
+      k_N_mm: 0.42,
+      buckle_mm: null,
+      buckle_drop_N_mm: 0,
+      base_sig_x: 2.5,
+      base_sig_y: 3.3,
+      area_growth: 0.72,
+      safe_Pa: 38000,
+      max_comp_mm: 4.5,
+      note: '典型粘弹性柔顺体：接触面积随受力快速包裹展宽（ΔA/ΔN 高），峰压斜率低，但峰压超过约 38 kPa 易造成表皮压伤。'
+    }),
+    eggshell: Object.freeze({
+      id: 'eggshell',
+      name: '空蛋壳（高刚度点接触脆壳）',
+      short: '蛋壳',
+      k_N_mm: 4.2,
+      buckle_mm: 0.90,
+      buckle_drop_N_mm: 2.6,
+      base_sig_x: 1.15,
+      base_sig_y: 1.55,
+      area_growth: 0.08,
+      safe_Pa: 85000,
+      max_comp_mm: 0.75,
+      note: '高壳体刚度、极小 Hertz 接触斑（峰压斜率极高），超过临界压缩易发生脆性微裂失稳。'
+    }),
+    aluminum_can: Object.freeze({
+      id: 'aluminum_can',
+      name: '刚性金属罐（高刚度弹性参考）',
+      short: '金属罐',
+      k_N_mm: 6.0,
+      buckle_mm: null,
+      buckle_drop_N_mm: 0,
+      base_sig_x: 2.0,
+      base_sig_y: 3.2,
+      area_growth: 0.14,
+      safe_Pa: 120000,
+      max_comp_mm: 2.0,
+      note: '高刚度弹性参考物体：在常规夹持范围内力-位移线性增长，无屈曲软化现象。'
+    })
+  });
+
+  function getObject(id) {
+    if (typeof id !== 'string' || !Object.hasOwn(OBJECTS, id)) {
+      throw new Error(`UNKNOWN_OBJECT:${id}`);
+    }
+    return OBJECTS[id];
+  }
+
+  function listObjects() {
+    return Object.values(OBJECTS);
+  }
+
+  /**
+   * Generate a physically motivated tactile frame for a pinch grasp squeezing an object archetype
+   * at a given total single-side compression depth `compression_mm`.
+   */
+  function simulateTouchFrame(objectId, t_ms, compression_mm, opts = {}) {
+    const obj = getObject(objectId);
+    const comp = Math.max(0.05, Number(compression_mm));
+    const load_N = opts.load_N ?? 1.8;
+    const d = 1.25;
+    const rows = 24, cols = 16;
+
+    let buckled = false;
+    let excess = 0;
+    let normal_N;
+    if (obj.buckle_mm !== null && comp > obj.buckle_mm) {
+      buckled = true;
+      excess = comp - obj.buckle_mm;
+      const nPeak = obj.k_N_mm * obj.buckle_mm;
+      normal_N = Math.max(0.6, nPeak - obj.buckle_drop_N_mm * excess + 0.18 * excess * excess);
+    } else {
+      normal_N = Math.max(0.25, obj.k_N_mm * comp);
+    }
+    normal_N = Math.min(8.0, normal_N);
+
+    // Contact width grows with compliance and surges sharply if wall creases/buckles.
+    const growth = 1 + obj.area_growth * Math.pow(comp, 0.85) + (buckled ? 0.55 * Math.min(1.5, excess) : 0);
+    const sigX = clamp(obj.base_sig_x * growth, 0.9, 5.2);
+    const sigY = clamp(obj.base_sig_y * growth, 1.3, 6.8);
+    // Paper cup buckling splits contact into two vertical crease ridges!
+    const ridgeSep = buckled && objectId === 'paper_cup' ? 2.4 * Math.min(1.4, excess + 0.35) : 0;
+
+    const pads = ['L', 'R'].map((id, i) => {
+      const opp = i === 1;
+      const cx = 7.5 + (opp ? 0.3 : -0.3);
+      const cy = 11.5;
+      let sum = 0;
+      const grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
+        const dx = c - cx;
+        const dy = r - cy;
+        let v;
+        if (ridgeSep > 0) {
+          v = Math.exp(-0.5 * (((dx - ridgeSep) / (sigX * 0.72)) ** 2 + (dy / (sigY * 1.15)) ** 2))
+            + Math.exp(-0.5 * (((dx + ridgeSep) / (sigX * 0.72)) ** 2 + (dy / (sigY * 1.15)) ** 2));
+        } else {
+          v = Math.exp(-0.5 * ((dx / sigX) ** 2 + (dy / sigY) ** 2));
+        }
+        sum += v;
+        return v;
+      }));
+      const scale = normal_N * 1e6 / (sum * d * d);
+      const p_Pa = grid.map(row => row.map(v => v * scale));
+      const shear_N = opts.normalOnly ? null : [0, load_N / 2];
+      return { id, pitch_mm: d, status: 'ok', p_Pa, shear_N };
+    });
+
+    return {
+      frame: { t_ms, phase: opts.supported ? 'supported' : 'free', slip: false, load_N, pads },
+      ground_truth: {
+        object_id: obj.id,
+        compression_mm: Number(comp.toFixed(3)),
+        normal_N: Number(normal_N.toFixed(3)),
+        buckled,
+        over_bruise_Pa: false
+      }
+    };
+  }
+
+  function linearSlope(xs, ys) {
+    const n = xs.length;
+    if (n < 2) return null;
+    let mx = 0, my = 0;
+    for (let i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+    mx /= n; my /= n;
+    let num = 0, den = 0;
+    for (let i = 0; i < n; i++) {
+      const dx = xs[i] - mx;
+      num += dx * (ys[i] - my);
+      den += dx * dx;
+    }
+    return den > 1e-9 ? num / den : null;
+  }
+
+  class ComplianceAnalyzer {
+    constructor(opts = {}) {
+      this.maxHistory = opts.maxHistory ?? 32;
+      this.baseLimitPa = opts.base_limit_Pa ?? 120000;
+      this.baseLimitN = opts.base_limit_N ?? 8.0;
+      this.reset();
+    }
+
+    reset() {
+      this.history = [];
+      this.peakElasticStiffness = null;
+      this.peakForceBeforeBuckle = 0;
+      this.bucklingLatched = false;
+      this.bucklingReason = null;
+      this.bucklingAtMs = null;
+      this.bucklingCompressionMm = null;
+    }
+
+    /**
+     * Step with a tactile frame + Advisor/features result + optional jaw compression_mm.
+     */
+    step(frame, result, opts = {}) {
+      const pads = result?.pads ?? frame.pads.map(p => grip.features(p));
+      const meanN = pads.reduce((s, p) => s + p.normal_N, 0) / pads.length;
+      const meanArea = pads.reduce((s, p) => s + p.area_mm2, 0) / pads.length;
+      const maxPeakPa = Math.max(...pads.map(p => p.peak_Pa));
+      const comp = Number.isFinite(opts.compression_mm) ? Number(opts.compression_mm) : null;
+
+      const sample = { t_ms: frame.t_ms, normal_N: meanN, area_mm2: meanArea, peak_Pa: maxPeakPa, compression_mm: comp };
+      const prev = this.history.at(-1) || null;
+      this.history.push(sample);
+      if (this.history.length > this.maxHistory) this.history.shift();
+
+      // 1. Apparent stiffness k_eff (N/mm) when displacement is available.
+      const compPts = this.history.filter(h => h.compression_mm !== null);
+      let stiffness_N_mm = null;
+      let instantStiffness = null;
+      if (compPts.length >= 2) {
+        const dSpan = Math.max(...compPts.map(h => h.compression_mm)) - Math.min(...compPts.map(h => h.compression_mm));
+        if (dSpan >= 0.12) {
+          // Use early/recent monotonic window to estimate nominal stiffness before buckling.
+          const win = compPts.slice(-6);
+          const wSpan = Math.max(...win.map(h => h.compression_mm)) - Math.min(...win.map(h => h.compression_mm));
+          const slope = wSpan >= 0.08
+            ? linearSlope(win.map(h => h.compression_mm), win.map(h => h.normal_N))
+            : linearSlope(compPts.map(h => h.compression_mm), compPts.map(h => h.normal_N));
+          if (slope !== null) {
+            stiffness_N_mm = slope;
+            if (!this.bucklingLatched && slope > 0.05) {
+              this.peakElasticStiffness = this.peakElasticStiffness === null
+                ? slope
+                : Math.max(this.peakElasticStiffness, slope);
+            }
+          }
+        }
+        if (prev && prev.compression_mm !== null && comp !== null) {
+          const dd = comp - prev.compression_mm;
+          const dN = meanN - prev.normal_N;
+          if (dd > 0.04) {
+            instantStiffness = dN / dd;
+            if (!this.bucklingLatched && dN < -0.05) {
+              this.bucklingLatched = true;
+              this.bucklingReason = 'NEGATIVE_STIFFNESS_DIP';
+              this.bucklingAtMs = frame.t_ms;
+              this.bucklingCompressionMm = comp;
+            } else if (!this.bucklingLatched && this.peakElasticStiffness !== null &&
+              this.peakElasticStiffness >= 0.8 && instantStiffness < 0.15 * this.peakElasticStiffness && comp > 0.4) {
+              this.bucklingLatched = true;
+              this.bucklingReason = 'STIFFNESS_COLLAPSE';
+              this.bucklingAtMs = frame.t_ms;
+              this.bucklingCompressionMm = comp;
+            }
+          }
+        }
+      }
+
+      // 2. Pure-tactile area-force compliance (mm²/N) & pressure slope (kPa/N).
+      let area_compliance_mm2_N = null;
+      let pressure_slope_kPa_N = null;
+      if (this.history.length >= 2) {
+        const nMin = Math.min(...this.history.map(h => h.normal_N));
+        const nMax = Math.max(...this.history.map(h => h.normal_N));
+        if (nMax - nMin >= 0.25) {
+          area_compliance_mm2_N = linearSlope(
+            this.history.map(h => h.normal_N),
+            this.history.map(h => h.area_mm2)
+          );
+          pressure_slope_kPa_N = linearSlope(
+            this.history.map(h => h.normal_N),
+            this.history.map(h => h.peak_Pa / 1000)
+          );
+        }
+      }
+
+      // 3. Encoder-free pure-tactile buckling detector (area surge + simultaneous peak pressure drop).
+      if (!this.bucklingLatched && prev) {
+        const dArea = meanArea - prev.area_mm2;
+        const dPeakKpa = (maxPeakPa - prev.peak_Pa) / 1000;
+        const dN = meanN - prev.normal_N;
+        if (dArea >= 16 && dPeakKpa <= -2.0 && dN <= 0.02) {
+          this.bucklingLatched = true;
+          this.bucklingReason = 'AREA_SURGE_PRESSURE_DROP';
+          this.bucklingAtMs = frame.t_ms;
+          this.bucklingCompressionMm = comp;
+        }
+      }
+
+      if (!this.bucklingLatched) {
+        this.peakForceBeforeBuckle = Math.max(this.peakForceBeforeBuckle, meanN);
+      }
+
+      // 4. Material / structural regime classification.
+      let material_class = 'INSUFFICIENT_DATA';
+      if (this.bucklingLatched) {
+        material_class = 'YIELD_OR_BUCKLING_CANDIDATE';
+      } else if (stiffness_N_mm !== null || (area_compliance_mm2_N !== null && pressure_slope_kPa_N !== null)) {
+        const isSoftByStiff = stiffness_N_mm !== null && stiffness_N_mm < 0.85;
+        const isSoftByTactile = area_compliance_mm2_N !== null && area_compliance_mm2_N >= 55 && (pressure_slope_kPa_N ?? 99) <= 10.5;
+        const isBrittleByTactile = pressure_slope_kPa_N !== null && pressure_slope_kPa_N >= 19.0;
+        if (isSoftByStiff || isSoftByTactile) {
+          material_class = 'SOFT_COMPLIANT';
+        } else if (isBrittleByTactile) {
+          material_class = 'THIN_SHELL_OR_BRITTLE';
+        } else {
+          material_class = 'STIFF_ELASTIC';
+        }
+      }
+
+      // 5. Read-only strictly-tightening protective envelope (never relaxes base limits).
+      let suggested_limit_Pa = this.baseLimitPa;
+      let suggested_limit_N = this.baseLimitN;
+      let stop_closing = false;
+      if (material_class === 'SOFT_COMPLIANT') {
+        suggested_limit_Pa = Math.min(this.baseLimitPa, 42000);
+        suggested_limit_N = Math.min(this.baseLimitN, 4.5);
+        if (maxPeakPa >= 36000) stop_closing = true;
+      } else if (material_class === 'THIN_SHELL_OR_BRITTLE') {
+        suggested_limit_Pa = Math.min(this.baseLimitPa, 80000);
+        suggested_limit_N = Math.min(this.baseLimitN, 3.2);
+        if (maxPeakPa >= 72000) stop_closing = true;
+      } else if (material_class === 'YIELD_OR_BUCKLING_CANDIDATE') {
+        stop_closing = true;
+        suggested_limit_Pa = Math.min(this.baseLimitPa, Math.max(20000, maxPeakPa));
+        suggested_limit_N = Math.min(this.baseLimitN, Math.max(0.8, this.peakForceBeforeBuckle * 0.85));
+      }
+
+      return {
+        t_ms: frame.t_ms,
+        material_class,
+        stiffness_N_mm: stiffness_N_mm === null ? null : Number(stiffness_N_mm.toFixed(3)),
+        instant_stiffness_N_mm: instantStiffness === null ? null : Number(instantStiffness.toFixed(3)),
+        area_compliance_mm2_N: area_compliance_mm2_N === null ? null : Number(area_compliance_mm2_N.toFixed(2)),
+        pressure_slope_kPa_N: pressure_slope_kPa_N === null ? null : Number(pressure_slope_kPa_N.toFixed(2)),
+        mean_normal_N: Number(meanN.toFixed(3)),
+        mean_area_mm2: Number(meanArea.toFixed(1)),
+        max_peak_kPa: Number((maxPeakPa / 1000).toFixed(2)),
+        compression_mm: comp === null ? null : Number(comp.toFixed(3)),
+        buckling_latched: this.bucklingLatched,
+        buckling_reason: this.bucklingReason,
+        buckling_at_ms: this.bucklingAtMs,
+        stop_closing,
+        suggested_limit_Pa: Math.round(suggested_limit_Pa),
+        suggested_limit_N: Number(suggested_limit_N.toFixed(2)),
+        disclaimer: DISCLAIMER
+      };
+    }
+  }
+
+  return { OBJECTS, getObject, listObjects, simulateTouchFrame, ComplianceAnalyzer, DISCLAIMER };
+})(typeof module !== 'undefined' ? require('./grip') : Grip);
+if (typeof module !== 'undefined') module.exports = Compliance;
+</script>
+<script>
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -1889,6 +2241,7 @@ if (typeof module !== 'undefined') module.exports = Physics;
   let audioOn=false,audioCtx=null,lastBeep=0;
   const incipient=new Incipient.IncipientDetector({peel_speed_mm_s:3,dwell_frames:2});
   let incReport=null, sandbox=null, physSnap=null;
+  let compAnalyzer=null, compReport=null, compGT=null, compTrace=[], compDepth=0.35;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -1898,6 +2251,109 @@ if (typeof module !== 'undefined') module.exports = Physics;
   const taxLabels={POWER_PALM_ENVELOPING:'全掌包络抓握',MULTI_FINGER_PRECISION:'多指精密抓握',TRIPOD:'三指精抓',
     PRECISION_PINCH:'双指捏持',SINGLE_TOUCH:'单点接触',NO_CONTACT:'无接触'};
   const pLabels={STICK:'粘着稳定 (STICK)',INCIPIENT_PEEL:'弹性体局部剥离 (PEEL)',GROSS_SLIP:'宏观滑移 (SLIP)',DROPPED:'已滑脱掉落 (DROPPED)'};
+  const cLabels={INSUFFICIENT_DATA:'采样辨识中',STIFF_ELASTIC:'高刚度弹性体',SOFT_COMPLIANT:'高柔顺物体（易压伤）',
+    THIN_SHELL_OR_BRITTLE:'高刚度脆壳/点接触',YIELD_OR_BUCKLING_CANDIDATE:'⚠ 检出屈曲/压溃前兆'};
+
+  function drawCompliancePanel(rep,gt){
+    const panel=$('compliancePanel');
+    if(!rep || !gt){panel.hidden=true;return;}
+    panel.hidden=false;
+    const obj=Compliance.getObject(gt.object_id);
+    txt('cClass',cLabels[rep.material_class]??rep.material_class);
+    panel.dataset.alert=rep.buckling_latched||gt.buckled?'danger':
+      rep.material_class==='SOFT_COMPLIANT'||rep.material_class==='THIN_SHELL_OR_BRITTLE'||rep.stop_closing?'true':'false';
+    txt('cStiff',rep.stiffness_N_mm===null?'—（纯触觉模式）':`${fmt(rep.stiffness_N_mm,2)} N/mm`);
+    txt('cArea',rep.area_compliance_mm2_N===null?'—':`${fmt(rep.area_compliance_mm2_N,1)} mm²/N`);
+    txt('cSlope',rep.pressure_slope_kPa_N===null?'—':`${fmt(rep.pressure_slope_kPa_N,1)} kPa/N`);
+    txt('cComp',`${fmt(gt.compression_mm,2)} mm`+(gt.buckled?'（已屈曲）':''));
+    txt('cLimPa',`${fmt(rep.suggested_limit_Pa/1000,1)} kPa / ${fmt(rep.suggested_limit_N,1)} N`);
+    txt('cGuard',rep.buckling_latched?`已锁存停夹（${rep.buckling_reason}）`:
+      rep.stop_closing?($('compGuard').checked?'防压溃已自动停夹':'建议立即停夹'):'继续缓慢试探');
+    txt('cNote',obj.note+' · 仅作研究启发式参考，非材料断裂认证。');
+
+    const cv=$('compCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    // Left half: top-down cross-section deformation diagram
+    const cx=150,cy=160,R0=74;
+    const squash=Math.min(28,gt.compression_mm*(gt.object_id==='eggshell'?14:6.2));
+    const rx=Math.max(36,R0-squash), ry=R0+squash*0.42;
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText(`截面形变：${obj.short}`,cx,24);
+    // Object cross-section
+    ctx.save();
+    const fillCol=gt.object_id==='strawberry'?'rgba(220,90,95,0.28)':
+      gt.object_id==='paper_cup'?'rgba(145,198,190,0.28)':
+      gt.object_id==='eggshell'?'rgba(235,214,175,0.40)':'rgba(140,165,175,0.28)';
+    const strokeCol=gt.buckled||rep.buckling_latched?'#c9412b':
+      gt.object_id==='strawberry'&&rep.max_peak_kPa>=36?'#d48324':'#1b6a64';
+    ctx.beginPath();
+    if(gt.buckled && gt.object_id==='paper_cup'){
+      // Inward buckled wall dimples on left & right sides!
+      const dent=Math.min(18,8+(gt.compression_mm-obj.buckle_mm)*8);
+      ctx.moveTo(cx,cy-ry);
+      ctx.bezierCurveTo(cx+rx,cy-ry,cx+rx,cy-ry*0.35,cx+rx-dent,cy);
+      ctx.bezierCurveTo(cx+rx,cy+ry*0.35,cx+rx,cy+ry,cx,cy+ry);
+      ctx.bezierCurveTo(cx-rx,cy+ry,cx-rx,cy+ry*0.35,cx-rx+dent,cy);
+      ctx.bezierCurveTo(cx-rx,cy-ry*0.35,cx-rx,cy-ry,cx,cy-ry);
+    } else {
+      ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);
+    }
+    ctx.closePath();ctx.fillStyle=fillCol;ctx.fill();ctx.strokeStyle=strokeCol;ctx.lineWidth=3;ctx.stroke();
+    // Jaws pressing inward
+    for(const s of [-1,1]){
+      const jx=s<0 ? cx-rx-24 : cx+rx;
+      ctx.fillStyle='#e4eae7';ctx.strokeStyle='#224144';ctx.lineWidth=2;
+      ctx.beginPath();ctx.roundRect(jx,cy-34,24,68,5);ctx.fill();ctx.stroke();
+      ctx.fillStyle=strokeCol;ctx.fillRect(s<0?jx+18:jx,cy-28,6,56);
+    }
+    ctx.restore();
+    if(gt.buckled){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(40,264,220,30,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('壁面屈曲失稳（法向力反降）',150,284);
+    } else if($('compGuard').checked && rep.stop_closing){
+      ctx.fillStyle='rgba(19,105,97,0.92)';ctx.beginPath();ctx.roundRect(40,264,220,30,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('防压溃保护已安全停夹',150,284);
+    }
+
+    // Right half: Force vs Compression curve N(d)
+    const gx0=330,gy0=42,gw=285,gh=220;
+    ctx.strokeStyle='#dce5e2';ctx.lineWidth=1;
+    ctx.strokeRect(gx0,gy0,gw,gh);
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('法向力 N vs 单侧压缩深度 d (mm)',gx0+gw/2,24);
+    const maxD=Math.max(4.5,obj.id==='eggshell'?1.5:obj.id==='aluminum_can'?2.0:4.6);
+    const maxN=6.5;
+    const px=d=>gx0+Math.min(1,Math.max(0,d/maxD))*gw;
+    const py=n=>gy0+gh-Math.min(1,Math.max(0,n/maxN))*gh;
+    ctx.font='11px Consolas, monospace';ctx.fillStyle='#607776';ctx.textAlign='right';
+    for(const nv of [0,2,4,6]){
+      const y=py(nv);ctx.fillText(`${nv}N`,gx0-6,y+4);
+      ctx.beginPath();ctx.moveTo(gx0,y);ctx.lineTo(gx0+gw,y);ctx.strokeStyle='#edf1ef';ctx.stroke();
+    }
+    ctx.textAlign='center';
+    for(let k=0;k<=4;k++){
+      const dv=maxD*k/4;ctx.fillText(dv.toFixed(1),px(dv),gy0+gh+16);
+    }
+    // Critical buckling line if applicable
+    if(obj.buckle_mm!==null){
+      ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#c9412b';ctx.lineWidth=1.4;
+      const bx=px(obj.buckle_mm);ctx.beginPath();ctx.moveTo(bx,gy0);ctx.lineTo(bx,gy0+gh);ctx.stroke();
+      ctx.fillStyle='#9c3318';ctx.font='11px sans-serif';ctx.fillText('屈曲临界',bx,gy0+14);ctx.restore();
+    }
+    // Plot live trajectory
+    if(compTrace.length>1){
+      ctx.beginPath();
+      compTrace.forEach((pt,idx)=>{
+        const x=px(pt.d),y=py(pt.n);
+        if(idx)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+      });
+      ctx.strokeStyle='#136961';ctx.lineWidth=2.6;ctx.stroke();
+      const last=compTrace.at(-1);
+      ctx.beginPath();ctx.arc(px(last.d),py(last.n),5.5,0,Math.PI*2);
+      ctx.fillStyle=last.buckled?'#c9412b':'#136961';ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    }
+  }
 
   function drawPhysicsPanel(p){
     const panel=$('physicsPanel');
@@ -2335,12 +2791,13 @@ if (typeof module !== 'undefined') module.exports = Physics;
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13;$('q').disabled=$('loop').checked || scene===13;
-      $('mu').disabled=scene===13;
+      if(!result.next_N || scene===13 || scene===14)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14;$('q').disabled=$('loop').checked || scene===13 || scene===14;
+      $('mu').disabled=scene===13 || scene===14;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
+    drawCompliancePanel(!data && scene===14 ? compReport : null, !data && scene===14 ? compGT : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -2378,6 +2835,24 @@ if (typeof module !== 'undefined') module.exports = Physics;
       if(clip.length<320)clip.push(current);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===14 && compAnalyzer){
+      const objId=$('compObject').value;
+      const obj=Compliance.getObject(objId);
+      const maxD=objId==='eggshell'?1.35:objId==='aluminum_can'?1.4:4.3;
+      const stepD=objId==='eggshell'?0.025:objId==='aluminum_can'?0.025:0.065;
+      const guardStop=$('compGuard').checked && (compReport?.stop_closing || (obj.buckle_mm!==null && compDepth>=obj.max_comp_mm));
+      if(!rebuild && !guardStop && compDepth<maxD){compDepth=Math.min(maxD,compDepth+stepD);t+=25;}
+      else if(!rebuild){t+=25;}
+      const sim=Compliance.simulateTouchFrame(objId,t,compDepth,{load_N:Number($('mass').value)*9.81/1000});
+      current=sim.frame;compGT=sim.ground_truth;q=compGT.normal_N;
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      compReport=compAnalyzer.step(current,result,$('compEncoder').checked?{compression_mm:compDepth}:{});
+      compTrace.push({d:compGT.compression_mm,n:compGT.normal_N,buckled:compGT.buckled||compReport.buckling_latched});
+      if(compTrace.length>160)compTrace.shift();
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -2407,8 +2882,10 @@ if (typeof module !== 'undefined') module.exports = Physics;
   function init(){
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
+    compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
+    $('complianceControls').hidden=scene!==14;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -2417,7 +2894,16 @@ if (typeof module !== 'undefined') module.exports = Physics;
       scene===11 ? '质心偏离接触中轴 30 mm：平面双指模型仍显示「保持（余量 +0.93 N）」，下方 3D 力旋量面板实时检出约 88.3 N·mm 倾覆力矩风险。' :
       scene===12 ? '切换主流灵巧手参考构型（因时 RH56 / Allegro+uSkin / 帕西尼 / Shadow / 宇树 Dex3），勾选「注入中节局压」可复现欠驱动食指肌腱冲突。' :
       scene===13 ? '闭环物理动力学沙盒：对比「无反馈定力（湿滑突变后滑脱）」与「Advisor + 初滑抢先补力（在宏观滑移前捕捉局部剥离并稳住杯体）」。' :
+      scene===14 ? '柔顺物体防压溃实验：切换薄壁纸杯、熟透草莓、空蛋壳与金属罐，观察力-形变曲线上的屈曲失稳点，并对比有无防压溃停夹保护。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===14){
+      const objId=$('compObject').value;
+      compDepth=objId==='eggshell'||objId==='aluminum_can'?0.15:0.35;
+      cfg={model:'pinch',load_N:Number($('mass').value)*9.81/1000,mu:0.55,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);
+      compAnalyzer=new Compliance.ComplianceAnalyzer({base_limit_Pa:120000,base_limit_N:8});
+      mode();renderFrame(true);return;
+    }
     if(scene===13){
       const wet=$('physWet').checked, slosh=$('physSlosh').checked;
       sandbox=new Physics.Sandbox({
@@ -2448,7 +2934,7 @@ if (typeof module !== 'undefined') module.exports = Physics;
     ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);
   }
   function preset(i){
-    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:0.6;$('mass').value=300;$('q').value=i===5?5:i===13?3.8:4;
+    scene=i;$('mu').value=i===1?0.4:i===8?0.44:i===9||i===10?0.45:i===12||i===13?0.48:i===14?0.55:0.6;$('mass').value=i===14?180:300;$('q').value=i===5?5:i===13?3.8:4;
     $('com').value=i===11?30:0;
     $('tendonSpot').checked=i===12;
     $('loop').checked=false;init();play(true);
@@ -2466,6 +2952,13 @@ if (typeof module !== 'undefined') module.exports = Physics;
   $('physMode').onchange=init;
   $('physWet').onchange=init;
   $('physSlosh').onchange=init;
+  $('compObject').onchange=()=>{
+    const defaults={paper_cup:180,strawberry:40,eggshell:55,aluminum_can:350};
+    if(scene===14 && defaults[$('compObject').value])$('mass').value=defaults[$('compObject').value];
+    init();
+  };
+  $('compGuard').onchange=init;
+  $('compEncoder').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -2513,7 +3006,7 @@ if (typeof module !== 'undefined') module.exports = Physics;
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13){renderFrame(false);return;}
+    if(scene===13 || scene===14){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);
