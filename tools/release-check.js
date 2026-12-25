@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // One-command local Release-Candidate Readiness Gate for Tactile Grip Lab.
 // Verifies audit invariants, unified SDK/TypeScript declarations, historical v0.3.0 preservation,
-// 2250-case parameter sweep, 8-task Policy Arena, 100 Hz real-time stress budget, and unit tests.
+// 2250-case parameter sweep, 8-task Policy Arena, 100 Hz real-time stress budget,
+// adversarial VLA CBF Safety Shield compliance, and unit tests.
 // Strictly local and read-only — never pushes, tags, or publishes anything.
 'use strict';
 const fs = require('node:fs');
@@ -10,6 +11,7 @@ const { spawnSync } = require('node:child_process');
 const { runAudit } = require('./audit');
 const { runArena } = require('./arena');
 const { runStress } = require('./stress');
+const Shield = require('../src/shield');
 const SDK = require('../src/index');
 
 const root = path.resolve(__dirname, '..');
@@ -67,9 +69,16 @@ function runReleaseCheck(opts = {}) {
   const arena = runArena();
   const arenaOk = arena.challenges.length === 8 && arena.leaderboard[0]?.id === 'full_stack_adaptive' && arena.leaderboard[0]?.score === 100;
   const stress = runStress(opts.stressFrames ?? 80);
+  const shieldBench = Shield.runAdversarialBenchmark();
+  const shieldOk = shieldBench.shielded.safety_compliance_pct === 100
+    && shieldBench.shielded.drops === 0
+    && shieldBench.shielded.overpressure_frames === 0
+    && shieldBench.shielded.slew_violations === 0
+    && shieldBench.shielded.veto_violations === 0
+    && shieldBench.unshielded.safety_compliance_pct < 60;
   const tests = checkTests(opts.skipTests === true);
 
-  const ok = audit.ok && sdk.ok && historical.ok && sweep.ok && arenaOk && stress.ok && tests.ok;
+  const ok = audit.ok && sdk.ok && historical.ok && sweep.ok && arenaOk && stress.ok && shieldOk && tests.ok;
   return {
     ok,
     ready_for_local_release_review: ok,
@@ -81,6 +90,14 @@ function runReleaseCheck(opts = {}) {
       sweep,
       arena: { ok: arenaOk, challenges: arena.challenges.length, top_score: arena.leaderboard[0]?.score },
       stress: { ok: stress.ok, min_sustained_hz: Math.min(...stress.results.map(w => w.sustained_hz)), max_p99_ms: Math.max(...stress.results.map(w => w.p99_ms)) },
+      adversarial_shield: {
+        ok: shieldOk,
+        unshielded_compliance_pct: shieldBench.unshielded.safety_compliance_pct,
+        shielded_compliance_pct: shieldBench.shielded.safety_compliance_pct,
+        drops_prevented: shieldBench.unshielded.drops - shieldBench.shielded.drops,
+        overpressure_prevented: shieldBench.unshielded.overpressure_frames - shieldBench.shielded.overpressure_frames,
+        vetoes_enforced: shieldBench.unshielded.veto_violations - shieldBench.shielded.veto_violations
+      },
       tests
     },
     note: 'Local verification gate only — git push and GitHub Release require explicit user authorization.'
@@ -101,6 +118,7 @@ function formatMarkdown(r) {
     `| Parameter Sweep | **${mark(c.sweep.ok)}** | ${c.sweep.groups} groups verified |`,
     `| Policy Arena | **${mark(c.arena.ok)}** | ${c.arena.challenges} challenges, top score ${c.arena.top_score}/100 |`,
     `| Real-Time Stress (100 Hz) | **${mark(c.stress.ok)}** | Worst p99 ${c.stress.max_p99_ms} ms, min sustained ${c.stress.min_sustained_hz} Hz |`,
+    `| Adversarial VLA Safety Shield | **${mark(c.adversarial_shield.ok)}** | Unshielded ${c.adversarial_shield.unshielded_compliance_pct}% -> Shielded ${c.adversarial_shield.shielded_compliance_pct}% (0 drops / 0 crush / 0 veto bypass) |`,
     `| Unit Test Suite | **${mark(c.tests.ok)}** | ${c.tests.skipped ? 'skipped (--skip-tests)' : `${c.tests.passed} passed, ${c.tests.failed} failed`} |`,
     '',
     `**Overall**: ${r.ok ? 'READY FOR LOCAL RELEASE REVIEW' : 'BLOCKED'}`,

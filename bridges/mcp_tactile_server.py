@@ -86,6 +86,11 @@ TOOLS = [
             'additionalProperties': False,
         },
     },
+    {
+        'name': 'tactile_shield_audit',
+        'description': 'Run the deterministic CBF Tactile Safety Shield adversarial VLA hallucination benchmark (unshielded vs shielded) and return JSON compliance metrics.',
+        'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
+    },
 ]
 
 
@@ -150,6 +155,8 @@ def call_tool(name, arguments):
         if proc.returncode != 0:
             raise RuntimeError((proc.stderr or proc.stdout or f'exit {proc.returncode}').strip())
         return proc.stdout.strip()
+    if name == 'tactile_shield_audit':
+        return _run_node(['tools/shield-bench.js', '--json'])
     raise ValueError(f'unknown tool: {name}')
 
 

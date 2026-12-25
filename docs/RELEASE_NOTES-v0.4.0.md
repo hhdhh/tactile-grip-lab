@@ -40,8 +40,8 @@
 ### 7. 手内灵巧操作规划、FFT 触觉微振频谱与一键健康审计
 - **手内重力旋转走廊与多指步态重抓规划**（`src/manipulation.js`）：计算受控重力旋转的安全法向力走廊 $[N_{\min,\mathrm{slide}}, N_{\max,\mathrm{pivot}}]$（几何不可行时 fail-closed 返回 `null`），并在多指灵巧手上评估单指抬离后剩余手指的 3D 力封闭与摩擦余量，禁止抬离唯一对向拇指并排序安全换指候选。
 - **零依赖 Hann-FFT 触觉微振与表面纹理频谱分析**（`src/texture.js`）：去直流加 Hann 窗计算单边功率谱、主频、频谱质心、Wiener 平坦度与高频占比，区分平滑静接触、周期条纹、宽带粗糙与高频微滑颤振（不冒充材质身份）；已在离线实验台集成「手内旋转与纹理」预设（`demo.html`）。
-- **一键全仓架构与零依赖安全审计**（`tools/audit.js`、`node tools/tactile.js audit`）：自动核验零第三方依赖、回环仅 `GET` 安全约束、离线 CSP 无外链、`demo.html` 构建同步、136 文件打包清单与 21 个核心引擎加载状态。
-- **统一 SDK 入口、零依赖 TypeScript 类型声明与一键发布候选门禁**（`src/index.js`、`src/index.d.ts`、`tools/release-check.js`、`demo.html` 预设分组导航）：冻结导出全部 21 个核心引擎并提供完整 `.d.ts` 类型提示；`node tools/tactile.js release-check` 一键串联审计、SDK 类型、历史 `v0.3.0` 资产保护、2250 扫参、8 任务策略竞技场、100 Hz 压测与全量单测；离线实验台 22 个预设升级为 5 组分类筛选 + 紧凑双行排版。
+- **一键全仓架构与零依赖安全审计**（`tools/audit.js`、`node tools/tactile.js audit`）：自动核验零第三方依赖、回环仅 `GET` 安全约束、离线 CSP 无外链、`demo.html` 构建同步、139 文件打包清单与 22 个核心引擎加载状态。
+- **统一 SDK 入口、零依赖 TypeScript 类型声明与一键 8 门禁发布候选总检**（`src/index.js`、`src/index.d.ts`、`tools/release-check.js`、`demo.html` 预设分组导航）：冻结导出全部 22 个核心引擎并提供完整 `.d.ts` 类型提示；`node tools/tactile.js release-check` 一键串联审计、SDK 类型、历史 `v0.3.0` 资产保护、2250 扫参、8 任务策略竞技场、100 Hz 压测、对抗性 VLA 安全护盾与全量单测；离线实验台 22 个预设升级为 5 组分类筛选 + 紧凑双行排版。
 - **40 Hz 实时工作台全栈进化（阵列健康 + 实时 VLA 语义流 + 在线全景门户）**（`src/monitor.js`、`tools/live.js`、`web/live.html`、`web/live.js`）：实时监督器同步输出多触面最差健康分摘要与 VLA 离散词元流，新增严格回环仅 `GET` 的 `/semantic.json`（过期/断流立即返回 `404`，绝不输出过期词元）与零脚本严格 CSP 的 `/showcase` 全景架构门户。
 - **零依赖 Python Gymnasium 兼容触觉 RL / VLA 环境桥与 ARS 策略训练器**（`bridges/tactile_gym_env.py`、`tools/gym-worker.js`、`bridges/tactile_train.py`、`docs/RL_VLA_GUIDE.md`）：纯 Python 标准库提供标准 `reset`/`step` 接口驱动 4 大连续控制物理任务（`wet_slip_catch`、`peg_in_hole`、`soapy_mu_lift`、`cable_follow`）；内置零依赖 ARS-v2 + CVaR 风险厌恶策略训练器，可从 0/5 盲控出发在 4 任务上全部学出 5/5 (100%) 未知种子泛化策略并导出可复现 JSON 权重。
 
@@ -51,7 +51,8 @@
 - **工业精密轴孔插装防卡滞与防楔紧引擎**（`src/assembly.js`、`demo.html` 预设「精密插装防卡滞」）：基于 Whitney 准静态插装理论实时计算卡滞比 $J$ 与两点接触几何楔紧区，输出只读横向/倾角柔顺纠偏提示，对比盲推楔紧自锁（轴向力飙升 $>20\text{ N}$）与触觉柔顺轻柔到位。
 - **未知物体在线物理参数辨识引擎**（`src/estimator.js`、`demo.html` 预设「未知物体在线辨识」）：47-bin 离散 1D 贝叶斯滤波融合静粘着下界与初滑剥离/微滑上界观测（含局部三对角扩散防滞后），同时在线估计未知质量 $\hat{m}$ 与偏心质心偏移 $\widehat{\mathrm{CoM}}$，并强制执行保守安全不变量 $\mu_{\mathrm{safe}} = \min(\mu_{p05}, \mu_0)$（只收紧、不乐观放松）；在肥皂湿滑玻璃（$\mu^*=0.24$）与油膜金属（$\mu^*=0.18$）仿真中相比静态 $\mu_0=0.50$ 实现零掉落稳握。
 - **柔性线缆（DLO）触觉随动与防卡结引擎**（`src/cable.js`、`demo.html` 预设「线缆触觉随动」）：通过指腹压力场 2D 空间矩（PCA）实时提取线缆偏心、朝向倾角、脊宽与线性度，输出只读居中纠偏导引，遇线结张力突变（`SNAG_STOP`）或连接器宽脊（`PLUG_REACHED`）立即 fail-closed 停滑防拉断。
-- **全栈具身智能 VLA / LLM 触觉语义词元化器**（`src/semantic.js`）与**零依赖 8 工具只读 MCP JSON-RPC 2.0 服务端**（`bridges/mcp_tactile_server.py`）：确定性覆盖 21 引擎全部模态离散词元与中英接地摘要，通过 stdio MCP 暴露 `info` / `doctor` / `annotate` / `audit` / `arena` / `diff` / `stress` / `gym` 共 8 个只读工具。
+- **确定性触觉控制障碍安全护盾（CBF Safety Shield）**（`src/shield.js`、`tools/shield-bench.js`、`node tools/tactile.js shield`）：位于任意 RL / VLA / LLM 策略与建议输出边界之间的零依赖安全滤波层，严格执行硬否决（`ADVISOR_BLOCK`/`FAULT`、屈曲锁存、肌腱冲突、阵列降级、交接中止、插装楔紧 → `safe_N: null`）、物理不可行包络 fail-closed、悬空防误放底线、过压预测上限与变化率（slew-rate）屏障；对抗性神经幻觉基准测试将安全合规率从裸 VLA 的 `48.3%`（18 掉落 / 40 过压 / 21 否决击穿）提升至 **`100.0%`**（0 掉落 / 0 过压 / 0 变化率违规 / 0 否决击穿）。
+- **全栈具身智能 VLA / LLM 触觉语义词元化器**（`src/semantic.js`）与**零依赖 9 工具只读 MCP JSON-RPC 2.0 服务端**（`bridges/mcp_tactile_server.py`）：确定性覆盖 22 引擎全部模态离散词元（含 `<SHIELD:PASS|CLAMPED|VETOED>`）与中英接地摘要，通过 stdio MCP 暴露 `info` / `doctor` / `annotate` / `audit` / `arena` / `diff` / `stress` / `gym` / `shield` 共 9 个只读工具。
 - **阵列坏点自检、8 任务策略竞技场、A/B 回放差异分析、纳秒级压测与全景展示页**（`src/health.js`、`tools/arena.js`、`tools/replay-diff.js`、`tools/stress.js`、`tools/showcase.js`）：坏点/热零漂自检（$>15\%$ fail-closed 降级）；`tactile.js arena` 覆盖 8 大闭环任务（`0 → 25 → 50 → 100`）；`tactile.js diff` 逐帧对比两份记录或不同参数配置的状态转移与提前介入量；`tactile.js stress` 实测全栈管线 `p99 < 0.25 ms`（持续 `> 13,000 Hz`）；`tactile.js showcase` 一键生成无脚本 SVG 全景架构展示页。
 
 ## 关键边界（未变）
