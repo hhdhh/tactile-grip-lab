@@ -26,7 +26,8 @@ test('Semantic.tokenizeStep produces grounded VLA tokens and bilingual summaries
     visuotactile: { status: 'TACTILE_DOMINANT_OCCLUDED', tactile_weight: 0.99 },
     assembly: { phase: 'SEATED', jam_ratio: 0.24 },
     estimator: { status: 'LOW_FRICTION_ALERT', mu_safe: 0.18 },
-    cable: { state: 'SNAG_STOP', tension_N: 4.8 }
+    cable: { state: 'SNAG_STOP', tension_N: 4.8 },
+    shield: { status: 'VETOED', reasons: ['BUCKLING_LATCHED'] }
   });
   assert.ok(out.tokens.includes('<STATE:BLOCK>'));
   assert.ok(out.tokens.includes('<RISK:HALT_ADVICE>'));
@@ -37,7 +38,8 @@ test('Semantic.tokenizeStep produces grounded VLA tokens and bilingual summaries
   assert.ok(out.tokens.includes('<ASM:SEATED_J0.24>'));
   assert.ok(out.tokens.includes('<EST_MU:0.18_LOW_FRICTION_ALERT>'));
   assert.ok(out.tokens.includes('<CABLE:SNAG_STOP_T4.8N>'));
-  assert.ok(out.summary_zh.includes('空建议不代表松手') && out.summary_zh.includes('线缆随动'));
-  assert.ok(out.summary_en.includes('null advice never means release') && out.summary_en.includes('cable=SNAG_STOP'));
+  assert.ok(out.tokens.includes('<SHIELD:VETOED>'));
+  assert.ok(out.summary_zh.includes('空建议不代表松手') && out.summary_zh.includes('线缆随动') && out.summary_zh.includes('安全护盾 VETOED'));
+  assert.ok(out.summary_en.includes('null advice never means release') && out.summary_en.includes('cable=SNAG_STOP') && out.summary_en.includes('shield=VETOED'));
   assert.equal(out.disclaimer, Semantic.DISCLAIMER);
 });

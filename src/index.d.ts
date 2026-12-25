@@ -275,4 +275,15 @@ export namespace Cable {
   }
 }
 
+export namespace Shield {
+  export const DISCLAIMER: string;
+  export class TactileSafetyShield {
+    constructor(opts?: Record<string, unknown>);
+    reset(): void;
+    filter(proposedN: number, ctx?: Record<string, unknown>): Record<string, unknown>;
+    summary(): Record<string, unknown>;
+  }
+  export function runAdversarialBenchmark(): Record<string, unknown>;
+}
+
 export function createPipeline(header: Record<string, unknown>, opts?: Record<string, unknown>): Pipeline.TactilePipeline;

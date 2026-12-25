@@ -1,5 +1,5 @@
 // Unified zero-dependency SDK entrypoint for Tactile Grip Lab.
-// Re-exports all 21 core engines as a frozen namespace for Node.js & TypeScript consumers.
+// Re-exports all 22 core engines as a frozen namespace for Node.js & TypeScript consumers.
 // DISCLAIMER: Read-only research software — not hardware-certified, no actuator write path.
 'use strict';
 
@@ -24,6 +24,7 @@ const VisuoTactile = require('./visuotactile');
 const Assembly = require('./assembly');
 const Estimator = require('./estimator');
 const Cable = require('./cable');
+const Shield = require('./shield');
 
 const VERSION = '0.4.0-dev';
 const DISCLAIMER = 'read_only_research_framework_not_hardware_certified_no_actuator_write';
@@ -32,7 +33,7 @@ const ENGINES = Object.freeze([
   'Grip', 'Input', 'Lab', 'Monitor', 'Sources', 'Wrench',
   'Incipient', 'Fingerprint', 'Hand', 'Physics', 'Compliance',
   'Pipeline', 'Manipulation', 'Texture', 'Bimanual', 'Semantic',
-  'Health', 'VisuoTactile', 'Assembly', 'Estimator', 'Cable'
+  'Health', 'VisuoTactile', 'Assembly', 'Estimator', 'Cable', 'Shield'
 ]);
 
 function createPipeline(header, opts) {
@@ -64,5 +65,6 @@ module.exports = Object.freeze({
   VisuoTactile,
   Assembly,
   Estimator,
-  Cable
+  Cable,
+  Shield
 });

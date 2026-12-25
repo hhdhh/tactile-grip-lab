@@ -17,6 +17,7 @@ const Semantic = (() => {
     const assembly = input.assembly ?? null;
     const estimator = input.estimator ?? null;
     const cable = input.cable ?? null;
+    const shield = input.shield ?? null;
 
     const tokens = [];
     const state = result?.state ?? 'UNKNOWN';
@@ -72,6 +73,9 @@ const Semantic = (() => {
     if (cable?.state) {
       tokens.push(`<CABLE:${cable.state}_T${fmt(cable.tension_N, 1)}N>`);
     }
+    if (shield?.status) {
+      tokens.push(`<SHIELD:${shield.status}>`);
+    }
 
     const zhParts = [
       `状态=${state}${risk?.level ? `（融合风险 ${risk.level}）` : ''}`,
@@ -86,7 +90,8 @@ const Semantic = (() => {
       visuotactile?.status ? `视触融合 ${visuotactile.status}（触觉权重 ${Math.round((visuotactile.tactile_weight ?? 0) * 100)}%）` : null,
       assembly?.phase ? `轴孔插装 ${assembly.phase}（卡滞比 J=${fmt(assembly.jam_ratio, 2)}）` : null,
       estimator?.status ? `在线辨识 μ_safe=${fmt(estimator.mu_safe, 2)}（${estimator.status}）` : null,
-      cable?.state ? `线缆随动 ${cable.state}（张力 ${fmt(cable.tension_N, 1)} N）` : null
+      cable?.state ? `线缆随动 ${cable.state}（张力 ${fmt(cable.tension_N, 1)} N）` : null,
+      shield?.status ? `安全护盾 ${shield.status}${shield.reasons?.length ? `（${shield.reasons.join(',')}）` : ''}` : null
     ].filter(Boolean);
 
     const enParts = [
@@ -102,7 +107,8 @@ const Semantic = (() => {
       visuotactile?.status ? `visuotactile=${visuotactile.status}(tactile_w=${Math.round((visuotactile.tactile_weight ?? 0) * 100)}%)` : null,
       assembly?.phase ? `assembly=${assembly.phase}(J=${fmt(assembly.jam_ratio, 2)})` : null,
       estimator?.status ? `estimator_mu_safe=${fmt(estimator.mu_safe, 2)}(${estimator.status})` : null,
-      cable?.state ? `cable=${cable.state}(T=${fmt(cable.tension_N, 1)}N)` : null
+      cable?.state ? `cable=${cable.state}(T=${fmt(cable.tension_N, 1)}N)` : null,
+      shield?.status ? `shield=${shield.status}${shield.reasons?.length ? `(${shield.reasons.join(',')})` : ''}` : null
     ].filter(Boolean);
 
     return {
