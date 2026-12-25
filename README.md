@@ -100,6 +100,7 @@ node tools/annotate.js examples/dexterous.json --html /tmp/tactile-timeline.html
 node tools/tactile.js info
 node tools/tactile.js audit
 node tools/tactile.js arena
+node tools/tactile.js stress
 node tools/tactile.js showcase --out /tmp/tactile-showcase.html --force
 node tools/scaffold.js sensor --name my_skin --out /tmp/my_skin --force
 python3 bridges/hand_adapter.py --hand inspire --frames 5 | node tools/stream.js
@@ -114,7 +115,7 @@ node tools/package.js --out ../tactile-grip-lab-dev.zip
 
 如果使用 Python，可运行 `python3 examples/emit.py | node tools/stream.js`，把示例中的 `samples()` 换成自己的已标定数据源。流接口逐行处理，不打开串口或网络端口。
 
-`node tools/package.js --check` 校验 116 个打包清单文件，`node tools/package.js --out <新路径.zip>` 创建不含 `.git` 的本地 ZIP（切勿覆盖已发布版本的旧包）。打包脚本只负责本地归档，不会发布任何内容。
+`node tools/package.js --check` 校验 120 个打包清单文件，`node tools/package.js --out <新路径.zip>` 创建不含 `.git` 的本地 ZIP（切勿覆盖已发布版本的旧包）。打包脚本只负责本地归档，不会发布任何内容。
 
 回放逐帧输出 JSON Lines。`pinch.json` 样本依次为 `RAISE → RAISE → HOLD → BLOCK`。图像命令导出第 0 帧左指的 **16 位灰度 PNG**，每个码值代表 10 Pa，不是网页截图；为保护已有文件，输出路径必须不存在。
 

@@ -107,7 +107,7 @@ footer{margin-top:18px;font-size:12.5px;color:#526766;text-align:center}
 
   <line x1="423" y1="124" x2="463" y2="124" stroke="#2c6361" stroke-width="2.2" marker-end="url(#arr)"/>
   <rect x="466" y="24" width="230" height="200" rx="8" fill="#e9f4f1" stroke="#6aa9a1"/>
-  <text x="581" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4742">3. 安全内核与 18 大引擎</text>
+  <text x="581" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4742">3. 安全内核与 ${audit.checks.engines.count} 大引擎</text>
   <text x="581" y="76" text-anchor="middle" font-size="11.5" fill="#184a48">Advisor + 3D 力旋量 + 初滑剥离</text>
   <text x="581" y="100" text-anchor="middle" font-size="11.5" fill="#184a48">灵巧手肌腱冲突 + 跨传感器 PCA</text>
   <text x="581" y="124" text-anchor="middle" font-size="11.5" fill="#184a48">物理粘滑沙盒 + 柔顺防压溃</text>

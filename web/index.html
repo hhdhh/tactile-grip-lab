@@ -8,7 +8,7 @@
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button><button data-scene="14">柔顺防压溃</button><button data-scene="15">手内旋转与纹理</button><button data-scene="16">双手协同与交接</button><button data-scene="17">坏点修复与自检</button><button data-scene="18">视触融合遮挡</button></nav>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button><button data-scene="14">柔顺防压溃</button><button data-scene="15">手内旋转与纹理</button><button data-scene="16">双手协同与交接</button><button data-scene="17">坏点修复与自检</button><button data-scene="18">视触融合遮挡</button><button data-scene="19">精密插装防卡滞</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -86,6 +86,12 @@
 <option value="clear_dual_modal">视触双模态清晰协同（后验方差收窄）</option>
 </select></label>
 </div>
+<div id="asmControls" hidden>
+<label>精密轴孔插装策略 <select id="asmMode">
+<option value="tactile_compliant_search" selected>触觉柔顺对准（倒角偏载与力矩自动纠偏）</option>
+<option value="blind_position_push">盲推位置控制（斜入孔口触发几何楔紧自锁）</option>
+</select></label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -146,6 +152,14 @@
 <div class="vt-meta">
 <dl><div><dt>融合位姿 z / 倾角</dt><dd id="vtPose">—</dd></div><div><dt>后验标准差 σ_z</dt><dd id="vtSigma">—</dd></div><div><dt>视觉 / 触觉权重</dt><dd id="vtWeight">—</dd></div><div><dt>纯视觉瞬时误差</dt><dd id="vtVisErr">—</dd></div><div><dt>视触融合误差</dt><dd id="vtFusErr">—</dd></div><div><dt>跨模态马氏距离</dt><dd id="vtMaha">—</dd></div></dl>
 <p class="note">基于精度加权信息滤波（Information-Form Fusion）：相机遮挡时平滑交由触觉主导；检测到相机与触觉马氏距离 &gt; 3.0 时显式告警并对异常视觉降权。</p>
+</div></div></div>
+<div class="asm-panel" id="asmPanel" hidden>
+<div class="row"><h3>精密轴孔插装监测（Whitney 卡滞比 × 几何楔紧防损）</h3><span class="pill" id="asmPhase">—</span></div>
+<div class="asm-grid">
+<canvas id="asmCanvas" width="640" height="300" aria-label="精密轴孔插装截面与轴向力曲线画布"></canvas>
+<div class="asm-meta">
+<dl><div><dt>插装深度 / 目标</dt><dd id="asmDepth">—</dd></div><div><dt>轴向力 / 峰值</dt><dd id="asmAxial">—</dd></div><div><dt>倾角 / 两点接触角</dt><dd id="asmTilt">—</dd></div><div><dt>倾角力矩 / 横向力</dt><dd id="asmMoment">—</dd></div><div><dt>Whitney 卡滞比 J</dt><dd id="asmJam">—</dd></div><div><dt>只读柔顺纠偏提示</dt><dd id="asmHint">—</dd></div></dl>
+<p class="note">基于 Whitney 准静态插装力学模型实时判别倒角对准、卡滞风险与几何楔紧自锁；纠偏提示为只读诊断建议，不直接驱动机械臂。</p>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>

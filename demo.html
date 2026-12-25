@@ -34,24 +34,24 @@
 .library{border-top:1px solid #e2eae6;margin-top:16px;padding-top:15px}.form input{font:inherit;padding:7px 10px;width:146px;min-width:0;border:1px solid #cbd7d3;border-radius:4px;cursor:text}
 #match{margin-top:10px;color:#145f57;overflow-wrap:anywhere}#crossMatch{color:#265b63}#matchError{color:#9e4528}
 .pca-wrap{margin-top:12px;padding:12px 14px;background:#f6f8f6;border:1px solid #e2eae6;border-radius:6px}.pca-wrap h3{margin:0;font-size:14px;color:#14383b}#pcaCanvas{display:block;width:100%;height:190px;margin-top:8px}
-#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls,#healthControls,#vtControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
-#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select,#healthControls select,#vtControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
+#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls,#healthControls,#vtControls,#asmControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select,#healthControls select,#vtControls select,#asmControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
 #physicsControls .check,#complianceControls .check{margin-top:6px;font-size:13px}
-.phys-panel,.comp-panel,.manip-panel,.biman-panel,.health-panel,.vt-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
-.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3,.health-panel h3,.vt-panel h3{margin:0;font-size:15px;color:#12383b}
-.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true],.health-panel[data-alert=true],.vt-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
-.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger],.health-panel[data-alert=danger],.vt-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
-.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill,.health-panel[data-alert=true] .pill,.vt-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
-.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill,.health-panel[data-alert=danger] .pill,.vt-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
-.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
-#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas,#healthCanvas,#vtCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
-.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl,.health-meta dl,.vt-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
-.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt,.health-meta dt,.vt-meta dt{font-size:12px;color:#506161}
-.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd,.health-meta dd,.vt-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
+.phys-panel,.comp-panel,.manip-panel,.biman-panel,.health-panel,.vt-panel,.asm-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
+.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3,.health-panel h3,.vt-panel h3,.asm-panel h3{margin:0;font-size:15px;color:#12383b}
+.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true],.health-panel[data-alert=true],.vt-panel[data-alert=true],.asm-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
+.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger],.health-panel[data-alert=danger],.vt-panel[data-alert=danger],.asm-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
+.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill,.health-panel[data-alert=true] .pill,.vt-panel[data-alert=true] .pill,.asm-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
+.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill,.health-panel[data-alert=danger] .pill,.vt-panel[data-alert=danger] .pill,.asm-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
+.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
+#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas,#healthCanvas,#vtCanvas,#asmCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
+.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl,.health-meta dl,.vt-meta dl,.asm-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt,.health-meta dt,.vt-meta dt,.asm-meta dt{font-size:12px;color:#506161}
+.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd,.health-meta dd,.vt-meta dd,.asm-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
 .token-box{margin-top:12px;padding:10px 12px;background:#edf3f1;border:1px solid #d4e0dc;border-radius:6px}
 .token-label{display:block;font-size:11px;font-weight:700;color:#275350;margin-bottom:4px}
 #vlaTokens{display:block;font:500 12px/1.55 Consolas,"SF Mono",monospace;color:#13383b;word-break:break-word}
-@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid{grid-template-columns:1fr}}
 .hand-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
 .hand-panel h3{margin:0;font-size:15px;color:#12383b}.hand-badges{display:flex;gap:8px;flex-wrap:wrap}
 .hand-grid{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
@@ -70,7 +70,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button><button data-scene="14">柔顺防压溃</button><button data-scene="15">手内旋转与纹理</button><button data-scene="16">双手协同与交接</button><button data-scene="17">坏点修复与自检</button><button data-scene="18">视触融合遮挡</button></nav>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0">双指夹杯</button><button data-scene="1">摩擦下降</button><button data-scene="2">局部过压</button><button data-scene="3">三指对握</button><button data-scene="9">五指对握</button><button data-scene="12">灵巧手适配</button><button data-scene="4">仅法向压力</button><button data-scene="5">有支撑减力</button><button data-scene="6">滑移报警</button><button data-scene="7">杯中加水</button><button data-scene="8">接触漂移</button><button data-scene="10">边缘剥离</button><button data-scene="11">偏心倾覆 3D</button><button data-scene="13">物理闭环沙盒</button><button data-scene="14">柔顺防压溃</button><button data-scene="15">手内旋转与纹理</button><button data-scene="16">双手协同与交接</button><button data-scene="17">坏点修复与自检</button><button data-scene="18">视触融合遮挡</button><button data-scene="19">精密插装防卡滞</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -148,6 +148,12 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <option value="clear_dual_modal">视触双模态清晰协同（后验方差收窄）</option>
 </select></label>
 </div>
+<div id="asmControls" hidden>
+<label>精密轴孔插装策略 <select id="asmMode">
+<option value="tactile_compliant_search" selected>触觉柔顺对准（倒角偏载与力矩自动纠偏）</option>
+<option value="blind_position_push">盲推位置控制（斜入孔口触发几何楔紧自锁）</option>
+</select></label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -208,6 +214,14 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <div class="vt-meta">
 <dl><div><dt>融合位姿 z / 倾角</dt><dd id="vtPose">—</dd></div><div><dt>后验标准差 σ_z</dt><dd id="vtSigma">—</dd></div><div><dt>视觉 / 触觉权重</dt><dd id="vtWeight">—</dd></div><div><dt>纯视觉瞬时误差</dt><dd id="vtVisErr">—</dd></div><div><dt>视触融合误差</dt><dd id="vtFusErr">—</dd></div><div><dt>跨模态马氏距离</dt><dd id="vtMaha">—</dd></div></dl>
 <p class="note">基于精度加权信息滤波（Information-Form Fusion）：相机遮挡时平滑交由触觉主导；检测到相机与触觉马氏距离 &gt; 3.0 时显式告警并对异常视觉降权。</p>
+</div></div></div>
+<div class="asm-panel" id="asmPanel" hidden>
+<div class="row"><h3>精密轴孔插装监测（Whitney 卡滞比 × 几何楔紧防损）</h3><span class="pill" id="asmPhase">—</span></div>
+<div class="asm-grid">
+<canvas id="asmCanvas" width="640" height="300" aria-label="精密轴孔插装截面与轴向力曲线画布"></canvas>
+<div class="asm-meta">
+<dl><div><dt>插装深度 / 目标</dt><dd id="asmDepth">—</dd></div><div><dt>轴向力 / 峰值</dt><dd id="asmAxial">—</dd></div><div><dt>倾角 / 两点接触角</dt><dd id="asmTilt">—</dd></div><div><dt>倾角力矩 / 横向力</dt><dd id="asmMoment">—</dd></div><div><dt>Whitney 卡滞比 J</dt><dd id="asmJam">—</dd></div><div><dt>只读柔顺纠偏提示</dt><dd id="asmHint">—</dd></div></dl>
+<p class="note">基于 Whitney 准静态插装力学模型实时判别倒角对准、卡滞风险与几何楔紧自锁；纠偏提示为只读诊断建议，不直接驱动机械臂。</p>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>
@@ -3533,7 +3547,202 @@ const VisuoTactile = ((grip) => {
 if (typeof module !== 'undefined') module.exports = VisuoTactile;
 </script>
 <script>
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile */
+// Tactile precision peg-in-hole assembly monitor (Whitney jamming & wedging guard).
+// Zero-dependency pure JS. Read-only force/moment diagnosis & compliant guidance hints.
+// DISCLAIMER: Research simulation & diagnostic heuristics only — never commands actuators.
+'use strict';
+const Assembly = (() => {
+  const DISCLAIMER = 'read_only_assembly_jamming_wedging_advisor_not_hardware_certified';
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  /**
+   * Evaluate peg-in-hole contact state, Whitney jamming ratio, geometric wedging lock,
+   * and read-only compliant alignment hints from measured tactile wrench + depth.
+   */
+  function evaluateInsertion(obs = {}, geom = {}) {
+    const r = Number(geom.peg_radius_mm ?? 6.0);
+    const clearance = Number(geom.clearance_mm ?? 0.25);
+    const chamfer = Number(geom.chamfer_mm ?? 1.8);
+    const targetDepth = Number(geom.target_depth_mm ?? 18.0);
+    const mu = Number(geom.mu ?? 0.28);
+    const maxAxial = Number(geom.max_axial_N ?? 12.0);
+
+    const depth = Math.max(0, Number(obs.depth_mm ?? 0));
+    const fz = Math.max(0, Number(obs.axial_force_N ?? 0));
+    const fx = Number(obs.lateral_force_N ?? 0);
+    const moment = Number(obs.moment_Nmm ?? 0);
+    const tiltDeg = Number(obs.tilt_deg ?? 0);
+
+    const inBore = depth > chamfer;
+    const twoPointAngleDeg = inBore
+      ? Math.max(0.7, Math.atan(clearance / Math.max(0.5, depth - chamfer)) * (180 / Math.PI))
+      : 90;
+    // Whitney wedging zone: shallow bore depth where two-point friction cones overlap.
+    const wedgeDepthLimit = 2 * r * mu * 2.4;
+    const inTwoPoint = inBore && Math.abs(tiltDeg) >= twoPointAngleDeg;
+
+    // Normalized Whitney jamming ratio J (>= 1.0 indicates quasi-static jamming boundary).
+    const denom = Math.max(0.5, fz);
+    const jam_ratio = inBore
+      ? (Math.abs(moment) / (r * denom)) * mu + (Math.abs(fx) / denom) * mu * (1 + (depth - chamfer) / (2 * r))
+      : 0;
+
+    let phase = 'APPROACH';
+    let stop_insertion = false;
+    let lateral_nudge_mm = 0;
+    let angular_nudge_deg = 0;
+
+    if (depth >= targetDepth - 0.2 && fz <= maxAxial) {
+      phase = 'SEATED';
+      stop_insertion = true;
+    } else if (inTwoPoint && (depth - chamfer) <= wedgeDepthLimit && (fz >= 7.5 || Math.abs(moment) >= 30)) {
+      phase = 'WEDGING_LOCK';
+      stop_insertion = true;
+      angular_nudge_deg = -Math.sign(moment || tiltDeg || 1) * Math.min(2.5, Math.abs(tiltDeg) * 0.5 + 0.6);
+    } else if (inBore && (jam_ratio >= 0.85 || fz >= maxAxial)) {
+      phase = 'JAMMING_RISK';
+      stop_insertion = true;
+      angular_nudge_deg = -Math.sign(moment || tiltDeg || 1) * Math.min(1.8, Math.abs(tiltDeg) * 0.4 + 0.4);
+      lateral_nudge_mm = -Math.sign(fx || 0) * Math.min(0.6, Math.abs(fx) * 0.08);
+    } else if (depth > 0 && depth <= chamfer && Math.abs(fx) >= 0.45) {
+      phase = 'CHAMFER_ALIGN';
+      lateral_nudge_mm = -Math.sign(fx) * Math.min(1.2, Math.abs(fx) * 0.18);
+      if (Math.abs(moment) >= 6) angular_nudge_deg = -Math.sign(moment) * Math.min(1.5, Math.abs(moment) * 0.05);
+    } else if (inBore) {
+      phase = 'SMOOTH_INSERTION';
+      if (Math.abs(moment) >= 5) angular_nudge_deg = -Math.sign(moment) * Math.min(1.0, Math.abs(moment) * 0.04);
+    } else if (depth > 0) {
+      phase = 'CHAMFER_ALIGN';
+    }
+
+    return {
+      phase,
+      stop_insertion,
+      depth_mm: Number(depth.toFixed(2)),
+      target_depth_mm: targetDepth,
+      axial_force_N: Number(fz.toFixed(2)),
+      lateral_force_N: Number(fx.toFixed(2)),
+      moment_Nmm: Number(moment.toFixed(2)),
+      tilt_deg: Number(tiltDeg.toFixed(2)),
+      two_point_contact: inTwoPoint,
+      two_point_angle_deg: Number(twoPointAngleDeg.toFixed(2)),
+      jam_ratio: Number(jam_ratio.toFixed(3)),
+      hints: {
+        lateral_nudge_mm: Number(lateral_nudge_mm.toFixed(3)),
+        angular_nudge_deg: Number(angular_nudge_deg.toFixed(3))
+      },
+      disclaimer: DISCLAIMER
+    };
+  }
+
+  /**
+   * Closed-loop research simulator comparing blind position push vs tactile compliant search.
+   */
+  class InsertionSimulator {
+    constructor(opts = {}) {
+      this.cfg = {
+        mode: opts.mode ?? 'tactile_compliant_search', // 'tactile_compliant_search' | 'blind_position_push'
+        init_lat_err_mm: opts.init_lat_err_mm ?? 1.2,
+        init_tilt_deg: opts.init_tilt_deg ?? 4.4,
+        peg_radius_mm: opts.peg_radius_mm ?? 6.0,
+        clearance_mm: opts.clearance_mm ?? 0.25,
+        chamfer_mm: opts.chamfer_mm ?? 1.8,
+        target_depth_mm: opts.target_depth_mm ?? 18.0,
+        mu: opts.mu ?? 0.28,
+        dt_ms: opts.dt_ms ?? 25
+      };
+      this.reset();
+    }
+
+    reset(override = null) {
+      if (override) this.cfg = { ...this.cfg, ...override };
+      this.t_ms = 0;
+      this.depth_mm = 0.1;
+      this.lat_err_mm = this.cfg.init_lat_err_mm;
+      this.tilt_deg = this.cfg.init_tilt_deg;
+      this.axial_N = 0.6;
+      this.lateral_N = 0;
+      this.moment_Nmm = 0;
+      this.wedged = false;
+      this.seated = false;
+      this.max_axial_N = 0;
+    }
+
+    step() {
+      const c = this.cfg;
+      const dt = c.dt_ms / 1000;
+      const inBore = this.depth_mm > c.chamfer_mm;
+
+      // Physical contact wrench model from current geometric misalignment
+      if (!inBore) {
+        const edgeErr = Math.max(0, Math.abs(this.lat_err_mm) - c.clearance_mm);
+        this.lateral_N = Math.sign(this.lat_err_mm) * edgeErr * 4.5;
+        this.axial_N = 1.2 + edgeErr * 3.8;
+        this.moment_Nmm = this.tilt_deg * 3.2 + this.lateral_N * 4.0;
+      } else {
+        const twoPtDeg = Math.max(0.7, Math.atan(c.clearance_mm / Math.max(0.5, this.depth_mm - c.chamfer_mm)) * (180 / Math.PI));
+        const excessTilt = Math.max(0, Math.abs(this.tilt_deg) - twoPtDeg);
+        const boreLat = Math.max(0, Math.abs(this.lat_err_mm) - c.clearance_mm);
+        this.moment_Nmm = Math.sign(this.tilt_deg || 1) * (excessTilt * 18.0 + boreLat * 9.0);
+        this.lateral_N = Math.sign(this.lat_err_mm) * (boreLat * 5.0 + excessTilt * 2.1);
+        const baseDrag = 1.6 + 0.08 * this.depth_mm;
+        const bindForce = excessTilt > 0.2 ? (excessTilt * 6.5 + (this.wedged ? 12.0 : 0)) : 0;
+        this.axial_N = baseDrag + bindForce;
+      }
+
+      const evalOut = evaluateInsertion({
+        depth_mm: this.depth_mm,
+        axial_force_N: this.axial_N,
+        lateral_force_N: this.lateral_N,
+        moment_Nmm: this.moment_Nmm,
+        tilt_deg: this.tilt_deg
+      }, c);
+
+      this.max_axial_N = Math.max(this.max_axial_N, this.axial_N);
+      if (evalOut.phase === 'WEDGING_LOCK') this.wedged = true;
+      if (evalOut.phase === 'SEATED') this.seated = true;
+
+      if (!this.seated) {
+        if (c.mode === 'blind_position_push') {
+          if (!this.wedged) {
+            this.depth_mm = Math.min(c.target_depth_mm, this.depth_mm + 9.5 * dt);
+            // Chamfer partially pushes peg laterally, but blind controller never fixes tilt!
+            if (this.depth_mm <= c.chamfer_mm) this.lat_err_mm *= 0.92;
+          } else {
+            // Blind push keeps ramping axial force while geometrically locked!
+            this.axial_N = Math.min(28.0, this.axial_N + 1.8);
+            this.max_axial_N = Math.max(this.max_axial_N, this.axial_N);
+          }
+        } else {
+          // Tactile compliant search applies lateral & angular compliance before/during advance.
+          this.lat_err_mm += evalOut.hints.lateral_nudge_mm * 0.42;
+          this.tilt_deg += evalOut.hints.angular_nudge_deg * 0.48;
+          if (!evalOut.stop_insertion) {
+            const vDown = evalOut.phase === 'CHAMFER_ALIGN' ? 3.5 : 10.5;
+            this.depth_mm = Math.min(c.target_depth_mm, this.depth_mm + vDown * dt);
+          }
+        }
+      }
+
+      this.t_ms += c.dt_ms;
+      return {
+        t_ms: this.t_ms,
+        mode: c.mode,
+        lat_err_mm: Number(this.lat_err_mm.toFixed(3)),
+        max_axial_N: Number(this.max_axial_N.toFixed(2)),
+        wedged: this.wedged,
+        seated: this.seated,
+        eval: evalOut
+      };
+    }
+  }
+
+  return { evaluateInsertion, InsertionSimulator, DISCLAIMER };
+})();
+if (typeof module !== 'undefined') module.exports = Assembly;
+</script>
+<script>
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -3568,6 +3777,7 @@ if (typeof module !== 'undefined') module.exports = VisuoTactile;
   let bimanSim=null, bimanSnap=null;
   let healthSnap=null;
   let vtSim=null, vtSnap=null, vtTrace=[];
+  let asmSim=null, asmSnap=null, asmTrace=[];
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -3586,6 +3796,86 @@ if (typeof module !== 'undefined') module.exports = VisuoTactile;
   const hlLabels={HEALTHY:'阵列健康 (HEALTHY)',REPAIRABLE_WITH_WARNINGS:'局部坏点可修复（附告警）',DEGRADED_OBSERVE_ONLY:'⚠ 严重损坏 · 强制降级只观察'};
   const vtLabels={FUSED_NOMINAL:'视触双模态正常融合',TACTILE_DOMINANT_OCCLUDED:'相机遮挡 · 触觉平滑主导',
     VISION_TACTILE_CONFLICT:'⚠ 视触跨模态冲突（视觉已降权）',VISION_ONLY_APPROACH:'纯视觉接近段',TACTILE_ONLY:'纯触觉段',NO_OBSERVATION:'无观测'};
+  const asmLabels={APPROACH:'接近孔口',CHAMFER_ALIGN:'倒角柔顺对准',SMOOTH_INSERTION:'平滑插入中',
+    SEATED:'已完全插装到位',JAMMING_RISK:'⚠ Whitney 卡滞风险',WEDGING_LOCK:'⚠ 几何楔紧自锁（停插）'};
+
+  function drawAsmPanel(snap){
+    const panel=$('asmPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const e=snap.eval;
+    txt('asmPhase',asmLabels[e.phase]??e.phase);
+    panel.dataset.alert=e.phase==='WEDGING_LOCK'||e.phase==='JAMMING_RISK'?'danger':e.phase==='CHAMFER_ALIGN'?'true':'false';
+    txt('asmDepth',`${fmt(e.depth_mm,1)} / ${e.target_depth_mm} mm`);
+    txt('asmAxial',`${fmt(e.axial_force_N,1)} N（峰 ${fmt(snap.max_axial_N,1)} N）`);
+    txt('asmTilt',`${fmt(e.tilt_deg,2)}° / 界 ${e.two_point_angle_deg<90?fmt(e.two_point_angle_deg,1)+'°':'—'}`);
+    txt('asmMoment',`${fmt(e.moment_Nmm,1)} N·mm / ${fmt(e.lateral_force_N,1)} N`);
+    txt('asmJam',`${fmt(e.jam_ratio,2)}`+(e.jam_ratio>=0.85?' ⚠超限':''));
+    txt('asmHint',e.phase==='SEATED'?'已到位，停止推进':
+      `Δx ${e.hints.lateral_nudge_mm>=0?'+':''}${fmt(e.hints.lateral_nudge_mm,2)} mm · Δθ ${e.hints.angular_nudge_deg>=0?'+':''}${fmt(e.hints.angular_nudge_deg,2)}°`);
+
+    const cv=$('asmCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+
+    // Left half: chamfered bore cross-section + descending tilted peg
+    const bx=155, boreTop=130, boreH=125, boreHalf=34, ch=12;
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('轴孔倒角截面实时插装',bx,22);
+    // Socket walls (left & right blocks with 45-deg chamfer)
+    ctx.fillStyle='#dfe7e5';ctx.strokeStyle='#4e696a';ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(42,boreTop);ctx.lineTo(bx-boreHalf-ch,boreTop);ctx.lineTo(bx-boreHalf,boreTop+ch);
+    ctx.lineTo(bx-boreHalf,boreTop+boreH);ctx.lineTo(bx+boreHalf,boreTop+boreH);
+    ctx.lineTo(bx+boreHalf,boreTop+ch);ctx.lineTo(bx+boreHalf+ch,boreTop);ctx.lineTo(268,boreTop);
+    ctx.lineTo(268,boreTop+boreH+22);ctx.lineTo(42,boreTop+boreH+22);ctx.closePath();ctx.fill();ctx.stroke();
+
+    // Peg body descending by depth_mm
+    const pxPerMm=6.2;
+    const pegBottomY=boreTop+Math.min(boreH-4,e.depth_mm*pxPerMm);
+    const pegX=bx+snap.lat_err_mm*6.5;
+    const pegH=92, pegW=58;
+    ctx.save();
+    ctx.translate(pegX,pegBottomY);
+    ctx.rotate((e.tilt_deg*Math.PI)/180);
+    ctx.fillStyle=e.phase==='WEDGING_LOCK'||e.phase==='JAMMING_RISK'?'rgba(201,65,43,0.28)':
+      e.phase==='SEATED'?'rgba(21,124,116,0.32)':'rgba(43,109,158,0.25)';
+    ctx.strokeStyle=e.phase==='WEDGING_LOCK'||e.phase==='JAMMING_RISK'?'#c9412b':
+      e.phase==='SEATED'?'#157c74':'#265c85';
+    ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.roundRect(-pegW/2,-pegH,pegW,pegH,4);ctx.fill();ctx.stroke();
+    ctx.restore();
+    if(e.phase==='WEDGING_LOCK'){
+      ctx.fillStyle='rgba(195,55,36,0.92)';ctx.beginPath();ctx.roundRect(52,258,206,28,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('几何楔紧自锁 · 禁止继续下压',bx,276);
+    } else if(e.phase==='SEATED'){
+      ctx.fillStyle='rgba(21,124,116,0.92)';ctx.beginPath();ctx.roundRect(62,258,186,28,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('触觉柔顺对准已安全到位',bx,276);
+    }
+
+    // Right half: Axial Force vs Depth curve
+    const gx=336,gy=44,gw=280,gh=212,maxF=28,maxD=18;
+    ctx.strokeStyle='#dce5e2';ctx.strokeRect(gx,gy,gw,gh);
+    ctx.fillStyle='#506666';ctx.font='600 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('轴向插装力 Fz vs 深度 (mm)',gx+gw/2,22);
+    const fx=d=>gx+Math.min(1,d/maxD)*gw, fy=f=>gy+gh-Math.min(1,f/maxF)*gh;
+    // Safe axial force limit dashed line at 12 N
+    ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#c9412b';ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.moveTo(gx,fy(12));ctx.lineTo(gx+gw,fy(12));ctx.stroke();
+    ctx.fillStyle='#9c3318';ctx.font='10px sans-serif';ctx.textAlign='right';
+    ctx.fillText('12N 过载警戒',gx+gw-4,fy(12)-4);ctx.restore();
+    ctx.font='10px Consolas, monospace';ctx.fillStyle='#607776';ctx.textAlign='right';
+    for(const v of [0,10,20]){ctx.fillText(`${v}N`,gx-5,fy(v)+3);}
+    ctx.textAlign='center';
+    for(const d of [0,6,12,18]){ctx.fillText(`${d}`,fx(d),gy+gh+14);}
+    if(asmTrace.length>1){
+      ctx.beginPath();
+      asmTrace.forEach((pt,i)=>{if(i)ctx.lineTo(fx(pt.d),fy(pt.f));else ctx.moveTo(fx(pt.d),fy(pt.f));});
+      ctx.strokeStyle=snap.wedged?'#c9412b':'#136961';ctx.lineWidth=2.5;ctx.stroke();
+      const last=asmTrace.at(-1);
+      ctx.beginPath();ctx.arc(fx(last.d),fy(last.f),5,0,Math.PI*2);
+      ctx.fillStyle=snap.wedged?'#c9412b':'#136961';ctx.fill();
+    }
+  }
 
   function drawVtPanel(snap){
     const panel=$('vtPanel');
@@ -4400,9 +4690,9 @@ if (typeof module !== 'undefined') module.exports = VisuoTactile;
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -4410,6 +4700,7 @@ if (typeof module !== 'undefined') module.exports = VisuoTactile;
     drawManipPanel(!data && scene===15 ? pivotSnap : null, !data && scene===15 ? texSpec : null, !data && scene===15 ? gaitSnap : null);
     drawHealthPanel(!data && scene===17 ? healthSnap : null, !data && scene===17 ? current.pads[0] : null);
     drawVtPanel(!data && scene===18 ? vtSnap : null);
+    drawAsmPanel(!data && scene===19 ? asmSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -4515,6 +4806,17 @@ if (typeof module !== 'undefined') module.exports = VisuoTactile;
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===19 && asmSim){
+      asmSnap=asmSim.step();
+      t=asmSnap.t_ms;
+      asmTrace.push({d:asmSnap.eval.depth_mm,f:asmSnap.eval.axial_force_N});
+      if(asmTrace.length>140)asmTrace.shift();
+      current=Lab.frame(cfg,t,q,{});
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -4545,7 +4847,7 @@ if (typeof module !== 'undefined') module.exports = VisuoTactile;
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -4553,6 +4855,7 @@ if (typeof module !== 'undefined') module.exports = VisuoTactile;
     $('bimanControls').hidden=scene!==16;
     $('healthControls').hidden=scene!==17;
     $('vtControls').hidden=scene!==18;
+    $('asmControls').hidden=scene!==19;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -4566,7 +4869,13 @@ if (typeof module !== 'undefined') module.exports = VisuoTactile;
       scene===16 ? '双手触觉交接状态机：接手方必须独立承担满载并连续通过驻留校验才允许交出方放手；若中途接手打滑或双臂拉扯，立即中止交接并锁死稳握，同时实时输出具身智能 VLA 触觉语义词元。' :
       scene===17 ? '触觉阵列健康自检与坏点修复：对比原始坏点/热零漂阵列与保守邻域修复估计场，观察 CoP 与法向力误差校正；当坏点超过 15% 时按 fail-closed 禁止修复。' :
       scene===18 ? '视触跨模态信息滤波：0.8–2.4 s 相机完全遮挡时，触觉权重平滑接管至 >98% 保持亚毫米跟踪；相机过期幻觉时触发马氏距离冲突告警并自动降权。' :
+      scene===19 ? '工业精密轴孔插装：对比「盲推位置控制（斜入孔口触发几何楔紧自锁、轴向力飙升 >20 N）」与「触觉柔顺对准（检出倒角偏载与倾角力矩自动纠偏并轻柔到位）」。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===19){
+      asmSim=new Assembly.InsertionSimulator({mode:$('asmMode').value});
+      cfg={model:'pinch',load_N:Number($('mass').value)*9.81/1000,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===18){
       vtSim=new VisuoTactile.OcclusionSimulator({mode:$('vtMode').value});
       cfg={model:'pinch',load_N:Number($('mass').value)*9.81/1000,mu:0.6,factor:1.4,limit_N:8,limit_Pa:120000,rate_N_s:2};
@@ -4655,6 +4964,7 @@ if (typeof module !== 'undefined') module.exports = VisuoTactile;
   $('bimanMode').onchange=init;
   $('healthFaultMode').onchange=init;
   $('vtMode').onchange=init;
+  $('asmMode').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -4708,7 +5018,7 @@ if (typeof module !== 'undefined') module.exports = VisuoTactile;
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

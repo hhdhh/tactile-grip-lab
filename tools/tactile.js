@@ -15,6 +15,7 @@ const COMMANDS = {
   calibrate: { script: 'calibrate.js',      desc: '使用保序回归 (PAVA) 拟合单调分段线性标定 LUT' },
   benchmark: { script: 'benchmark.js',      desc: '运行 6 场景 × 3 策略软件消融对比评测' },
   arena:     { script: 'arena.js',          desc: '运行 5 大闭环物理/结构/交接任务策略竞技场排行榜' },
+  stress:    { script: 'stress.js',         desc: '运行纳秒级吞吐量与 p50/p95/p99 实时延迟压力评测' },
   report:    { script: 'report.js',         desc: '生成离线自包含 CSP 安全 SVG 研究报告' },
   showcase:  { script: 'showcase.js',       desc: '生成自包含无脚本 SVG 全景架构与策略竞技场展示页' },
   export:    { script: 'export-dataset.js', desc: '导出标准 NumPy v1.0 (.npy) 张量与 RLDS JSONL 数据集' },
@@ -44,7 +45,7 @@ function printInfo(asJson) {
     zero_dependencies: true,
     read_only_research_prototype: true,
     models: ['observe', 'pinch', 'tripod', 'multifinger'],
-    engines: ['grip', 'input', 'lab', 'monitor', 'wrench', 'incipient', 'fingerprint', 'hand', 'physics', 'compliance', 'pipeline', 'manipulation', 'texture', 'bimanual', 'semantic', 'health', 'visuotactile'],
+    engines: ['grip', 'input', 'lab', 'monitor', 'wrench', 'incipient', 'fingerprint', 'hand', 'physics', 'compliance', 'pipeline', 'manipulation', 'texture', 'bimanual', 'semantic', 'health', 'visuotactile', 'assembly'],
     hand_profiles: Hand.listProfiles().map(p => ({ id: p.id, short: p.short, dof: p.dof, underactuated: p.underactuated })),
     compliance_objects: Compliance.listObjects().map(o => ({ id: o.id, short: o.short, k_N_mm: o.k_N_mm, buckle_mm: o.buckle_mm })),
     commands: ['info', ...Object.keys(COMMANDS)]

@@ -592,7 +592,31 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
       return st.includes('冲突') ? {st,maha:document.getElementById('vtMaha')?.textContent} : null;
     })()`),4500,'visuo-tactile Mahalanobis conflict');
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on dexterous/3D/physics/compliance/manip/bimanual/health/vt pages');
+    // Verify Precision Peg-in-Hole Assembly preset (19): compliant search seats cleanly vs blind push wedges!
+    await tab.evalJS(`document.querySelector('button[data-scene="19"]').click(); true`);
+    const asmSeat=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('asmPanel');
+      const ph=document.getElementById('asmPhase')?.textContent||'';
+      if(!panel || panel.hidden || !ph.includes('插装到位'))return null;
+      return {ph,axial:document.getElementById('asmAxial')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5000,'assembly compliant seated');
+    assert.equal(asmSeat.overflow,false,'horizontal overflow in assembly seated');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-assembly-seated.png'),true);
+
+    await tab.evalJS(`(()=>{
+      const sel=document.getElementById('asmMode');
+      sel.value='blind_position_push';
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    })()`);
+    const asmWedge=await waitFor(()=>tab.evalJS(`(()=>{
+      const ph=document.getElementById('asmPhase')?.textContent||'';
+      return ph.includes('楔紧自锁') ? {ph,axial:document.getElementById('asmAxial')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth} : null;
+    })()`),4500,'assembly blind push wedging lock');
+    assert.equal(asmWedge.overflow,false,'horizontal overflow in assembly wedged');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-assembly-wedged.png'),true);
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 20 offline presets');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -628,6 +652,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         bimanual_ok:bimanOk.ph,bimanual_abort:bimanAbort.ph,
         health_repair:healthRepair.st,health_degraded:healthDegraded.st,
         vt_occluded:vtOcc.st,vt_conflict:vtConflict.st,
+        assembly_seated:asmSeat.ph,assembly_wedged:asmWedge.ph,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});
