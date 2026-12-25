@@ -8,6 +8,7 @@ const {spawn}=require('node:child_process');
 const {parseArgs}=require('node:util');
 const {Monitor}=require('../src/monitor');
 const {monotonic,readLines,replay}=require('../src/sources');
+const {buildShowcaseHtml}=require('./showcase');
 const root=join(__dirname,'..');
 const assets=new Map([
   ['/',['web/live.html','text/html']],['/live.js',['web/live.js','text/javascript']],
@@ -26,7 +27,7 @@ function serve(v){
   const source=v.stdin?'stdin':v.file?'file':'synthetic';
   const monitor=new Monitor(source,monotonic());
   const clients=new Set(),shutdown=new AbortController();
-  let authority,child,timer,closing=false,dropped=0;
+  let authority,child,timer,closing=false,dropped=0,showcaseCache=null;
   const instance=require('node:crypto').randomUUID();
   const snapshot=()=>({...monitor.snapshot(monotonic()),instance,sent_ms:Date.now(),
     scenario:source==='synthetic'?v.scenario??'tour':null,skipped_writes:dropped});
@@ -62,6 +63,20 @@ function serve(v){
       return send(res,event());
     }
     if(path==='/status.json')return done(200,JSON.stringify(snapshot()),'application/json');
+    if(path==='/semantic.json'){
+      monitor.tick(monotonic());
+      if(monitor.health!=='LIVE' || !monitor.semantic)return done(404,'No live semantic telemetry');
+      return done(200,JSON.stringify({
+        instance,session:monitor.session,health:monitor.health,frame_no:monitor.count,
+        t_ms:monitor.frame?.t_ms??null,array_health:monitor.array_health,semantic:monitor.semantic
+      }),'application/json');
+    }
+    if(path==='/showcase'){
+      res.setHeader('Content-Security-Policy',
+        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+      if(!showcaseCache)showcaseCache=buildShowcaseHtml();
+      return done(200,showcaseCache,'text/html');
+    }
     if(['/recording.json','/previous.json','/events.json'].includes(path)){
       monitor.tick(monotonic());
       const record=path==='/events.json'?{instance,events:monitor.events,risk:monitor.risk??null}:

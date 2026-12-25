@@ -15,7 +15,7 @@
 | 检查 | 对应命令 | 实测结果 |
 |---|---|---|
 | 一键发布候选门禁总检 | `node tools/tactile.js release-check` | 全 7 项门禁通过（零依赖审计、21 核心引擎 + `src/index.js`/`src/index.d.ts`、历史 `v0.3.0` 完整保留、2250 扫参、8 任务策略竞技场 `100/100`、100 Hz 压测、全量单测） |
-| 完整 Node 测试 | `node --test --test-reporter=spec` | `159` 项通过，`0` 失败，`0` 跳过（覆盖 21 核心引擎、统一 SDK 与 `.d.ts`、7 工具只读 MCP、A/B 回放差异、8 任务策略竞技场、实时压测与工业总线编解码） |
+| 完整 Node 测试 | `node --test --test-reporter=spec` | `160` 项通过，`0` 失败，`0` 跳过（覆盖 21 核心引擎、统一 SDK 与 `.d.ts`、实时 `/semantic.json` 与 `/showcase` 租约安全、7 工具只读 MCP、A/B 回放差异、8 任务策略竞技场、实时压测与工业总线编解码） |
 | 离线页面构建一致性 | `node tools/build.js --check` | 通过，离线 `demo.html` 与源码构建一致（含 22 预设分组导航、解剖手形图、2.5D 地形、物理沙盒、柔顺防压溃、手内旋转+FFT、双臂交接+VLA、坏点修复、视触融合、精密插装、在线贝叶斯辨识、线缆 PCA 随动） |
 | 参数组合扫描 | `node tools/sweep.js` | `2250` 组通过，`BLOCK 1472`、`OBSERVE 350`、`RAISE 154`、`HOLD 146`、`TRIM 128` |
 | 8 任务策略竞技场 | `node tools/tactile.js arena` | 8 项闭环任务梯度通过：`Full-Stack Tactile Lab 100/100 (8/8)` > `Advisor + Incipient Peel 50/100 (4/8)` > `Static Friction Advisor 25/100 (2/8)` > `Open-Loop Fixed Force 0/100 (0/8)` |

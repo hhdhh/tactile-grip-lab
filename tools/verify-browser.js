@@ -175,10 +175,12 @@ async function verifyLiveLifecycle(cdpBase,viewport,shotsDir){
       const log=[...document.querySelectorAll('#log li')].map(li=>li.textContent);
       const canvases=[...document.querySelectorAll('#maps canvas')];
       const drawn=Number(document.getElementById('drawn')?.textContent||'0');
-      if(sig!=='LIVE' || !adv || adv==='—' || canvases.length<2 || drawn<2) return null;
+      const hLive=document.getElementById('hLive')?.textContent?.trim()||'';
+      const vlaLive=document.getElementById('vlaLive')?.textContent?.trim()||'';
+      if(sig!=='LIVE' || !adv || adv==='—' || canvases.length<2 || drawn<2 || !hLive.includes('100分') || !vlaLive.includes('<STATE:')) return null;
       const px=canvases[0].getContext('2d').getImageData(0,0,canvases[0].width,canvases[0].height).data;
       let nonWhite=0;for(let i=0;i<px.length;i+=4)if(px[i]<240||px[i+1]<240||px[i+2]<240)nonWhite++;
-      return {sig,adv,log,nonWhite,overflow:document.documentElement.scrollWidth>window.innerWidth};
+      return {sig,adv,log,hLive,vlaLive,nonWhite,overflow:document.documentElement.scrollWidth>window.innerWidth};
     })()`),4000,`${tag} LIVE state`);
 
     assert.equal(liveState.overflow,false,`horizontal overflow on ${tag} live page`);
@@ -202,7 +204,8 @@ async function verifyLiveLifecycle(cdpBase,viewport,shotsDir){
       const sig=document.getElementById('signal')?.dataset.state;
       const adv=document.getElementById('advice')?.textContent?.trim();
       const hist=!document.getElementById('history')?.hidden;
-      return sig==='STALE' && adv==='—' && hist ? {sig,adv,hist} : null;
+      const vla=document.getElementById('vlaLive')?.textContent?.trim();
+      return sig==='STALE' && adv==='—' && hist && vla==='—' ? {sig,adv,hist,vla} : null;
     })()`),3000,`${tag} STALE state`);
     const staleMs=monotonic()-lastFrameAt;
     assert.equal(staleState.adv,'—');

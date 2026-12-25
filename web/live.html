@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="/live.css"><script defer src="/live.js"></script>
 </head><body><main>
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
-<nav><a href="/offline" target="_blank" rel="noopener">离线实验台 ↗</a><a id="download" download href="/recording.json">导出片段</a><button id="audio" aria-pressed="false">提示音：关</button><button id="freeze">暂停显示</button></nav></header>
+<nav><a href="/offline" target="_blank" rel="noopener">离线实验台 ↗</a><a href="/showcase" target="_blank" rel="noopener">全景架构 ↗</a><a id="download" download href="/recording.json">导出片段</a><button id="audio" aria-pressed="false">提示音：关</button><button id="freeze">暂停显示</button></nav></header>
 <div class="heading"><h1>实时触觉观察</h1><div id="signal" role="status" data-state="WAIT">建立连接中</div></div>
 <div class="bar"><span id="source">尚未接收数据</span><span id="clock">—</span><span id="trial">—</span><span>只读 · 不连接执行器</span></div>
 <div class="metrics" aria-label="采集状态">
@@ -18,7 +18,8 @@
 <section><div class="row"><h2>最近事件</h2><a href="/events.json" download>事件记录 ↓</a></div><ol id="log"></ol></section>
 <section><div class="row"><h2>录制片段</h2><a id="previous" href="/previous.json" download hidden>上一段 ↓</a></div><p id="record">—</p><p>导出后在离线实验台中导入，定位首个拦截。暂停显示不会停止采集或超时检查。</p></section></aside></div>
 <section class="lower"><div class="row"><h2>逐指受力</h2><span id="weak"></span></div>
-<div class="intel-bar" id="intelBar"><span id="wLive">3D 力旋量：—</span><span id="iLive">初滑候选：—</span><span id="cLive">柔顺/屈曲：—</span></div>
+<div class="intel-bar" id="intelBar"><span id="wLive">3D 力旋量：—</span><span id="iLive">初滑候选：—</span><span id="cLive">柔顺/屈曲：—</span><span id="hLive">阵列健康：—</span></div>
+<div class="vla-bar" id="vlaLiveBar"><span>VLA 实时词元</span><code id="vlaLive">—</code></div>
 <div class="live-hand" id="liveHandPanel" hidden>
 <div class="row"><h3>实时灵巧手解剖触觉映射</h3><div class="hand-badges"><span class="pill" id="lhTaxonomy">—</span><span class="pill" id="lhDof">—</span></div></div>
 <div class="live-hand-grid">

@@ -112,3 +112,33 @@ test('HTTP events and recordings align sequence gaps to the exact 1-based frame 
   a.deepEqual(locateEvent(rec2,gap),{locatable:false,reason:'SESSION_MISMATCH'});
   a.deepEqual(locateEvent(prev,gap),{locatable:true,index:1,clip_frame_no:2,frame_no:2,t_ms:prev.frames[1].t_ms});
 });
+
+test('read-only /semantic.json respects live lease and /showcase serves zero-script CSP portal',async t=>{
+  const {url,send,until}=await launch(t,'--stdin');
+  const pre=await fetch(url+'/semantic.json');
+  a.equal(pre.status,404);
+  const shPost=await fetch(url+'/showcase',{method:'POST'});
+  a.equal(shPost.status,405);
+  const shAlien=await fetch(url+'/showcase',{headers:{Origin:'https://evil.invalid'}});
+  a.equal(shAlien.status,403);
+  const sh=await fetch(url+'/showcase');
+  a.equal(sh.status,200);
+  a.match(sh.headers.get('content-security-policy'),/default-src 'none'/);
+  const shBody=await sh.text();
+  a.ok(shBody.includes('Tactile Grip Lab') && !shBody.includes('<script'));
+
+  send({version:1,config,clock:'monotonic'});
+  send(Lab.frame(config,monotonic(),4));
+  await until(s=>s.health==='LIVE' && s.semantic && s.array_health);
+  const semRes=await fetch(url+'/semantic.json');
+  a.equal(semRes.status,200);
+  const sem=await semRes.json();
+  a.equal(sem.health,'LIVE');
+  a.ok(sem.semantic.token_string.includes('<STATE:'));
+  a.ok(sem.semantic.token_string.includes('<HEALTH:'));
+  a.equal(sem.array_health.health_score,100);
+
+  await until(s=>s.health==='STALE');
+  const staleSem=await fetch(url+'/semantic.json');
+  a.equal(staleSem.status,404,'stale session must not serve live semantic tokens');
+});

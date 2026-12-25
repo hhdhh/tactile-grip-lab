@@ -31,7 +31,7 @@ node tools/live.js --scenario tour
 
 Open `http://127.0.0.1:8765/`. The page shows live pressure maps, per-pad features, the recommendation lease and risk events. Synthetic scenarios are for software verification. Press `Ctrl-C` to stop the service. Other scenarios are `pour`, `pressure`, `drift`, `fault`, `dexterous` (5-finger hand) and `inspire` (7-zone Inspire RH56-style hand).
 
-For a JSONL producer, use `node tools/live.js --stdin` and write one protocol header followed by tactile frames to standard input. Replay a file with `node tools/live.js --file examples/mixed.jsonl`. The original offline viewer remains available at `/offline`.
+For a JSONL producer, use `node tools/live.js --stdin` and write one protocol header followed by tactile frames to standard input. Replay a file with `node tools/live.js --file examples/mixed.jsonl`. The loopback server also exposes `/offline` (22-preset standalone studio), `/showcase` (zero-script CSP SVG architecture portal), and `GET /semantic.json` (read-only grounded VLA token stream served only while `LIVE`, returning `404` once `STALE` or disconnected).
 
 The browser shows a recommendation only for a fresh monotonic-clock frame while the service is `LIVE` and the model state is `HOLD`, `TRIM` or `RAISE`. Heartbeats cannot renew the lease. After 100 ms without a new sample the service reports `STALE`, a broken connection reports `DISCONNECTED`, and the recommendation becomes `—`. The last frame remains available as historical data. Motion risk is latched until the trial is ended and reviewed.
 
