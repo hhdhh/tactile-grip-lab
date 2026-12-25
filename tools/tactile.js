@@ -17,6 +17,7 @@ const COMMANDS = {
   report:    { script: 'report.js',         desc: '生成离线自包含 CSP 安全 SVG 研究报告' },
   export:    { script: 'export-dataset.js', desc: '导出标准 NumPy v1.0 (.npy) 张量与 RLDS JSONL 数据集' },
   annotate:  { script: 'annotate.js',       desc: '通过 TactilePipeline 自动标注事件并生成多轨 SVG 时间轴报告' },
+  audit:     { script: 'audit.js',          desc: '一键审计零依赖、回环只读安全、CSP 与 14 核心引擎健康状态' },
   scaffold:  { script: 'scaffold.js',       desc: '一键生成自定义传感器适配器、灵巧手构型或 Pipeline 插件脚手架' },
   image:     { script: 'image.js',          desc: '导出 16 位数值灰度 PNG（10 Pa / code）' },
   verify:    { script: 'verify-browser.js', desc: '运行零依赖无头 Chrome CDP 浏览器端到端验收' },
@@ -41,7 +42,7 @@ function printInfo(asJson) {
     zero_dependencies: true,
     read_only_research_prototype: true,
     models: ['observe', 'pinch', 'tripod', 'multifinger'],
-    engines: ['grip', 'input', 'lab', 'monitor', 'wrench', 'incipient', 'fingerprint', 'hand', 'physics', 'compliance', 'pipeline'],
+    engines: ['grip', 'input', 'lab', 'monitor', 'wrench', 'incipient', 'fingerprint', 'hand', 'physics', 'compliance', 'pipeline', 'manipulation', 'texture'],
     hand_profiles: Hand.listProfiles().map(p => ({ id: p.id, short: p.short, dof: p.dof, underactuated: p.underactuated })),
     compliance_objects: Compliance.listObjects().map(o => ({ id: o.id, short: o.short, k_N_mm: o.k_N_mm, buckle_mm: o.buckle_mm })),
     commands: ['info', ...Object.keys(COMMANDS)]
