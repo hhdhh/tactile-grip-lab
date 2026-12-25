@@ -26,6 +26,7 @@ extern "C" {
 #endif
 
 #define TGL_VERSION "0.4.0-dev"
+#define TGL_MAX_PADS 16
 
 typedef enum {
   TGL_FOOTPRINT_NONE  = 0,
@@ -54,7 +55,8 @@ typedef enum {
   TGL_REASON_INFEASIBLE       = 7,
   TGL_REASON_CONE             = 8,
   TGL_REASON_CONTACT_FLOOR    = 9,
-  TGL_REASON_SENSOR_OR_FORMAT = 10
+  TGL_REASON_SENSOR_OR_FORMAT = 10,
+  TGL_REASON_TWIST_INCOMPLETE = 11
 } tgl_reason_t;
 
 typedef enum {
@@ -88,6 +90,8 @@ typedef struct {
   int has_shear;          /* 1 if shear_N is valid, 0 if unknown/null */
   double shear_x_N;
   double shear_y_N;
+  int has_twist;          /* 1 if twist_Nmm is valid, 0 if unknown/null */
+  double twist_Nmm;
 } tgl_pad_input_t;
 
 typedef struct {
@@ -129,6 +133,40 @@ typedef struct {
   double next_N[2];
   tgl_pad_features_t pads[2];
 } tgl_pinch_result_t;
+
+typedef struct {
+  int side_b;             /* 0 == side A (e.g. thumb), 1 == side B (opposing fingers) */
+  double share;           /* positive share; sum(side A)==1 and sum(side B)==1 */
+  double limit_N;         /* <= global limit_N */
+  double limit_Pa;        /* <= global limit_Pa */
+  double mu;              /* <= global mu */
+  int has_radius;         /* 1 if torsion_radius_mm is provided */
+  double torsion_radius_mm;
+} tgl_contact_spec_t;
+
+typedef struct {
+  int count;              /* 2..TGL_MAX_PADS */
+  double load_N;
+  double mu;
+  double factor;
+  double limit_N;
+  double limit_Pa;
+  double rate_N_s;
+  double uncertainty_N;
+  tgl_contact_spec_t contacts[TGL_MAX_PADS];
+} tgl_multifinger_config_t;
+
+typedef struct {
+  tgl_state_t state;
+  tgl_reason_t reason;
+  int count;
+  int critical_pad_index; /* -1 if unavailable */
+  int has_required_N;
+  double required_N;
+  int next_N_valid;       /* 0 == null (NEVER release or reuse stale command!) */
+  double next_N[TGL_MAX_PADS];
+  tgl_pad_features_t pads[TGL_MAX_PADS];
+} tgl_multifinger_result_t;
 
 typedef struct {
   double limit_N;
@@ -339,6 +377,144 @@ static inline void tgl_pinch_step(
       delta = diff > neg ? diff : neg;
     }
     out->next_N[i] = out->pads[i].normal_N + delta;
+  }
+  out->next_N_valid = 1;
+}
+
+static inline void tgl_multifinger_step(
+  const tgl_multifinger_config_t *cfg,
+  const tgl_pad_input_t *pads_in,
+  int phase_supported,
+  int slip_flag,
+  double dt_s,
+  tgl_multifinger_result_t *out
+) {
+  int i, n, cnt_a = 0, cnt_b = 0, crit = 0;
+  double sum_a = 0.0, sum_b = 0.0, e, req_N = 0.0, low = 1e30, high = -1e30, up = 0.0, step_N;
+  double q[TGL_MAX_PADS];
+
+  out->state = TGL_STATE_FAULT;
+  out->reason = TGL_REASON_SENSOR_OR_FORMAT;
+  out->count = 0;
+  out->critical_pad_index = -1;
+  out->has_required_N = 0;
+  out->required_N = 0.0;
+  out->next_N_valid = 0;
+
+  if (!cfg || !pads_in || !out || cfg->count < 2 || cfg->count > TGL_MAX_PADS) return;
+  n = cfg->count;
+  out->count = n;
+  for (i = 0; i < n; i++) out->next_N[i] = 0.0;
+
+  if (!tgl_isfinite_range(cfg->load_N, 0.01, 1e5) || !tgl_isfinite_range(cfg->mu, 0.001, 10.0) ||
+      !tgl_isfinite_range(cfg->factor, 1.01, 10.0) || !tgl_isfinite_range(cfg->limit_N, 0.01, 1e5) ||
+      !tgl_isfinite_range(cfg->limit_Pa, 1.0, 1e9) || !tgl_isfinite_range(cfg->rate_N_s, 0.001, 1e4) ||
+      !tgl_isfinite_range(cfg->uncertainty_N, 0.0, 1e5) || !tgl_isfinite_range(dt_s, 0.0, 0.1)) {
+    return;
+  }
+
+  for (i = 0; i < n; i++) {
+    const tgl_contact_spec_t *cs = &cfg->contacts[i];
+    if (!tgl_isfinite_range(cs->share, 1e-4, 1.0)) return;
+    if (!tgl_isfinite_range(cs->limit_N, 0.01, cfg->limit_N) ||
+        !tgl_isfinite_range(cs->limit_Pa, 1.0, cfg->limit_Pa) ||
+        !tgl_isfinite_range(cs->mu, 0.001, cfg->mu)) return;
+    if (cs->has_radius && !tgl_isfinite_range(cs->torsion_radius_mm, 0.001, 1e5)) return;
+    if (cs->side_b) { sum_b += cs->share; cnt_b++; } else { sum_a += cs->share; cnt_a++; }
+    if (!tgl_pad_features(&pads_in[i], &out->pads[i])) return;
+    if (pads_in[i].has_twist && !tgl_isfinite_range(pads_in[i].twist_Nmm, -1e9, 1e9)) return;
+  }
+  if (cnt_a <= 0 || cnt_b <= 0 || fabs(sum_a - 1.0) > 1e-6 || fabs(sum_b - 1.0) > 1e-6) return;
+
+  e = cfg->uncertainty_N;
+  if (slip_flag) { out->state = TGL_STATE_BLOCK; out->reason = TGL_REASON_SLIP; return; }
+  for (i = 0; i < n; i++) {
+    if (out->pads[i].normal_N + e >= cfg->contacts[i].limit_N || out->pads[i].peak_Pa >= cfg->contacts[i].limit_Pa) {
+      out->state = TGL_STATE_BLOCK; out->reason = TGL_REASON_LIMIT; return;
+    }
+  }
+  for (i = 0; i < n; i++) {
+    if (!out->pads[i].has_shear) {
+      out->state = TGL_STATE_OBSERVE; out->reason = TGL_REASON_NO_MODEL_OR_SHEAR; return;
+    }
+  }
+  for (i = 0; i < n; i++) {
+    if ((pads_in[i].has_twist ? 1 : 0) != (cfg->contacts[i].has_radius ? 1 : 0)) {
+      out->state = TGL_STATE_OBSERVE; out->reason = TGL_REASON_TWIST_INCOMPLETE; return;
+    }
+  }
+  for (i = 0; i < n; i++) {
+    if (out->pads[i].normal_N - e < 0.05) {
+      out->state = TGL_STATE_BLOCK; out->reason = TGL_REASON_CONTACT; return;
+    }
+  }
+
+  for (i = 0; i < n; i++) {
+    const tgl_contact_spec_t *cs = &cfg->contacts[i];
+    double cap = cs->mu * (out->pads[i].normal_N - e);
+    double twist = pads_in[i].has_twist ? fabs(pads_in[i].twist_Nmm) / cs->torsion_radius_mm : 0.0;
+    double eq = out->pads[i].tangent_N + twist + e;
+    double share_load = cfg->load_N * cs->share * 0.5;
+    double req_t = share_load > out->pads[i].tangent_N ? share_load : out->pads[i].tangent_N;
+    double d_per_side;
+    q[i] = out->pads[i].normal_N / cs->share;
+    if (q[i] < low) low = q[i];
+    if (q[i] > high) high = q[i];
+    out->pads[i].reserve_N = cap - eq;
+    out->pads[i].utilization = eq / cap;
+    out->pads[i].demand_N = cfg->factor * (req_t + twist + e) / cs->mu + e;
+    d_per_side = out->pads[i].demand_N / cs->share;
+    if (i == 0 || d_per_side > req_N) req_N = d_per_side;
+    if (out->pads[i].reserve_N < out->pads[crit].reserve_N) crit = i;
+    up += out->pads[i].up_N;
+  }
+
+  out->critical_pad_index = crit;
+  out->has_required_N = 1;
+  out->required_N = req_N;
+
+  if (high > 1.1 * low) { out->state = TGL_STATE_BLOCK; out->reason = TGL_REASON_IMBALANCE; return; }
+  if (!phase_supported) {
+    if (fabs(up - cfg->load_N) > 0.1 * cfg->load_N) { out->state = TGL_STATE_BLOCK; out->reason = TGL_REASON_LOAD; return; }
+    for (i = 0; i < n; i++) {
+      if (out->pads[i].up_N < 0.0) { out->state = TGL_STATE_BLOCK; out->reason = TGL_REASON_LOAD; return; }
+    }
+  }
+  for (i = 0; i < n; i++) {
+    const tgl_contact_spec_t *cs = &cfg->contacts[i];
+    if (req_N * cs->share + e >= cs->limit_N || out->pads[i].peak_Pa * req_N / q[i] >= cs->limit_Pa) {
+      out->state = TGL_STATE_BLOCK; out->reason = TGL_REASON_INFEASIBLE; return;
+    }
+  }
+  for (i = 0; i < n; i++) {
+    if (out->pads[i].reserve_N <= 0.0) { out->state = TGL_STATE_BLOCK; out->reason = TGL_REASON_CONE; return; }
+  }
+
+  out->state = TGL_STATE_HOLD;
+  out->reason = TGL_REASON_NONE;
+  if (low < req_N - 1e-9) out->state = TGL_STATE_RAISE;
+  else if (phase_supported && low > 1.05 * req_N) out->state = TGL_STATE_TRIM;
+
+  if (out->state == TGL_STATE_TRIM) {
+    for (i = 0; i < n; i++) {
+      if (cfg->contacts[i].share * req_N - e < 0.05) {
+        out->state = TGL_STATE_BLOCK; out->reason = TGL_REASON_CONTACT_FLOOR; return;
+      }
+    }
+  }
+
+  step_N = cfg->rate_N_s * dt_s;
+  for (i = 0; i < n; i++) {
+    double diff = req_N - q[i];
+    double delta = 0.0;
+    if (out->state == TGL_STATE_RAISE) {
+      delta = diff < step_N ? diff : step_N;
+      if (delta < 0.0) delta = 0.0;
+    } else if (out->state == TGL_STATE_TRIM) {
+      double neg = -step_N / 4.0;
+      delta = diff > neg ? diff : neg;
+    }
+    out->next_N[i] = out->pads[i].normal_N + delta * cfg->contacts[i].share;
   }
   out->next_N_valid = 1;
 }

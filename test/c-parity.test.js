@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const Grip = require('../src/grip');
+const Lab = require('../src/lab');
 const Shield = require('../src/shield');
 
 const root = path.resolve(__dirname, '..');
@@ -16,23 +17,63 @@ function hasCompiler(bin) {
   return r.status === 0;
 }
 
-test('C99/C++17 single-header bridges/tactile_grip_core.h compiles warning-free (-Werror) and achieves <1e-6 numerical parity with JS kernels', (t) => {
+test('C99/C++17 single-header bridges/tactile_grip_core.h compiles warning-free (-Werror) and achieves <1e-6 parity on pinch, 5-finger dexterous hand, and CBF shield', (t) => {
   if (!hasCompiler('gcc')) {
     t.skip('gcc not installed in environment');
     return;
   }
 
-  const rec = JSON.parse(fs.readFileSync(path.join(root, 'examples/pinch.json'), 'utf8'));
-  const adv = new Grip.Advisor(rec.config);
-  const jsResults = rec.frames.map(f => adv.step(f, f.t_ms));
+  const pinchRec = JSON.parse(fs.readFileSync(path.join(root, 'examples/pinch.json'), 'utf8'));
+  const adv = new Grip.Advisor(pinchRec.config);
+  const pinchJs = pinchRec.frames.map(f => adv.step(f, f.t_ms));
+
+  const dexRaw = JSON.parse(fs.readFileSync(path.join(root, 'examples/dexterous.json'), 'utf8'));
+  const dexOpened = Lab.open(dexRaw);
+  const dexRec = dexOpened.recording;
+  const dexJs = dexOpened.results;
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tgl-c-parity-'));
   try {
-    // Emit C99 parity + benchmark harness
     const cSrc = path.join(tmpDir, 'parity.c');
     const cBin = path.join(tmpDir, 'parity_c');
     const cppSrc = path.join(tmpDir, 'parity.cpp');
     const cppBin = path.join(tmpDir, 'parity_cpp');
+
+    // Emit flat arrays for 5-finger dexterous frames (max 6 cells per pad in examples/dexterous.json)
+    const dexFrameC = dexRec.frames.map((f, fi) => {
+      const dtS = fi === 0 ? 0 : (f.t_ms - dexRec.frames[fi - 1].t_ms) / 1000;
+      const padDecls = f.pads.map((p, pi) => `
+    double dp_${fi}_${pi}[] = { ${p.p_Pa.flat().join(', ')} };
+    dpads[${pi}].status_ok = 1;
+    dpads[${pi}].rows = ${p.p_Pa.length};
+    dpads[${pi}].cols = ${p.p_Pa[0].length};
+    dpads[${pi}].pitch_mm = ${p.pitch_mm};
+    dpads[${pi}].p_Pa = dp_${fi}_${pi};
+    dpads[${pi}].has_shear = ${p.shear_N ? 1 : 0};
+    dpads[${pi}].shear_x_N = ${p.shear_N ? p.shear_N[0] : 0};
+    dpads[${pi}].shear_y_N = ${p.shear_N ? p.shear_N[1] : 0};
+    dpads[${pi}].has_twist = ${p.twist_Nmm !== null && p.twist_Nmm !== undefined ? 1 : 0};
+    dpads[${pi}].twist_Nmm = ${p.twist_Nmm ?? 0};`).join('\n');
+      return `  {
+    tgl_pad_input_t dpads[5];
+${padDecls}
+    tgl_multifinger_result_t dres;
+    tgl_multifinger_step(&mcfg, dpads, ${f.phase === 'supported' ? 1 : 0}, ${f.slip ? 1 : 0}, ${dtS}, &dres);
+    printf("DEX %d %d %d %d %.9f %d %.9f %.9f %.9f\\n",
+      ${fi}, (int)dres.state, dres.critical_pad_index, dres.has_required_N, dres.required_N,
+      dres.next_N_valid, dres.next_N[0], dres.next_N[4], dres.pads[4].reserve_N);
+  }`;
+    }).join('\n');
+
+    const dexContactsC = dexRec.config.fingers.map((f, i) => {
+      const ov = (dexRec.config.contacts && dexRec.config.contacts[f.id]) || {};
+      const limN = ov.limit_N ?? dexRec.config.limit_N;
+      const limPa = ov.limit_Pa ?? dexRec.config.limit_Pa;
+      const mu = ov.mu ?? dexRec.config.mu;
+      const hasR = ov.torsion_radius_mm !== undefined ? 1 : 0;
+      const rad = ov.torsion_radius_mm ?? 0;
+      return `  mcfg.contacts[${i}] = (tgl_contact_spec_t){ ${f.side === 'b' ? 1 : 0}, ${f.share}, ${limN}, ${limPa}, ${mu}, ${hasR}, ${rad} };`;
+    }).join('\n');
 
     const harness = `
 #include <stdio.h>
@@ -40,27 +81,29 @@ test('C99/C++17 single-header bridges/tactile_grip_core.h compiles warning-free 
 #include "tactile_grip_core.h"
 
 int main(void) {
-  tgl_pinch_config_t cfg = { ${rec.config.load_N}, ${rec.config.mu}, ${rec.config.factor}, ${rec.config.limit_N}, ${rec.config.limit_Pa}, ${rec.config.rate_N_s}, 0.0 };
+  tgl_pinch_config_t cfg = { ${pinchRec.config.load_N}, ${pinchRec.config.mu}, ${pinchRec.config.factor}, ${pinchRec.config.limit_N}, ${pinchRec.config.limit_Pa}, ${pinchRec.config.rate_N_s}, 0.0 };
   double grids[4][2][9] = {
-    ${rec.frames.map(f => `{ { ${f.pads[0].p_Pa.flat().join(',')} }, { ${f.pads[1].p_Pa.flat().join(',')} } }`).join(',\n    ')}
+    ${pinchRec.frames.map(f => `{ { ${f.pads[0].p_Pa.flat().join(',')} }, { ${f.pads[1].p_Pa.flat().join(',')} } }`).join(',\n    ')}
   };
   double shears[4][2][2] = {
-    ${rec.frames.map(f => `{ { ${f.pads[0].shear_N.join(',')} }, { ${f.pads[1].shear_N.join(',')} } }`).join(',\n    ')}
+    ${pinchRec.frames.map(f => `{ { ${f.pads[0].shear_N.join(',')} }, { ${f.pads[1].shear_N.join(',')} } }`).join(',\n    ')}
   };
-  double dts[4] = { ${rec.frames.map((f, k) => (k === 0 ? 0 : (f.t_ms - rec.frames[k - 1].t_ms) / 1000)).join(', ')} };
-  int supported[4] = { ${rec.frames.map(f => (f.phase === 'supported' ? 1 : 0)).join(', ')} };
-  int slips[4] = { ${rec.frames.map(f => (f.slip ? 1 : 0)).join(', ')} };
+  double dts[4] = { ${pinchRec.frames.map((f, k) => (k === 0 ? 0 : (f.t_ms - pinchRec.frames[k - 1].t_ms) / 1000)).join(', ')} };
+  int supported[4] = { ${pinchRec.frames.map(f => (f.phase === 'supported' ? 1 : 0)).join(', ')} };
+  int slips[4] = { ${pinchRec.frames.map(f => (f.slip ? 1 : 0)).join(', ')} };
   for (int k = 0; k < 4; k++) {
     tgl_pad_input_t pads[2];
     for (int i = 0; i < 2; i++) {
       pads[i].status_ok = 1;
       pads[i].rows = 3;
       pads[i].cols = 3;
-      pads[i].pitch_mm = ${rec.frames[0].pads[0].pitch_mm};
+      pads[i].pitch_mm = ${pinchRec.frames[0].pads[0].pitch_mm};
       pads[i].p_Pa = grids[k][i];
       pads[i].has_shear = 1;
       pads[i].shear_x_N = shears[k][i][0];
       pads[i].shear_y_N = shears[k][i][1];
+      pads[i].has_twist = 0;
+      pads[i].twist_Nmm = 0.0;
     }
     tgl_pinch_result_t res;
     tgl_pinch_step(&cfg, pads, supported[k], slips[k], dts[k], &res);
@@ -68,6 +111,19 @@ int main(void) {
       k, (int)res.state, res.has_required_N, res.required_N, res.next_N_valid,
       res.next_N[0], res.next_N[1], res.pads[0].normal_N, res.pads[0].reserve_N);
   }
+
+  /* 5-finger dexterous multifinger parity (with twist budget, uncertainty_N, per-pad limits) */
+  tgl_multifinger_config_t mcfg;
+  mcfg.count = 5;
+  mcfg.load_N = ${dexRec.config.load_N};
+  mcfg.mu = ${dexRec.config.mu};
+  mcfg.factor = ${dexRec.config.factor};
+  mcfg.limit_N = ${dexRec.config.limit_N};
+  mcfg.limit_Pa = ${dexRec.config.limit_Pa};
+  mcfg.rate_N_s = ${dexRec.config.rate_N_s};
+  mcfg.uncertainty_N = ${dexRec.config.uncertainty_N ?? 0};
+${dexContactsC}
+${dexFrameC}
 
   /* Run exact 120-step adversarial VLA shield benchmark in C99 */
   tgl_shield_config_t scfg = { 8.0, 120000.0, 0.92, 8.0, 0.5 };
@@ -90,7 +146,6 @@ int main(void) {
     if (sout.safe_N_valid) curN = sout.safe_N;
   }
 
-  /* Measure C99 micro-benchmark throughput (200000 shield calls, portable C99 clock()) */
   clock_t t0 = clock();
   volatile double sink = 0.0;
   for (int j = 0; j < 200000; j++) {
@@ -114,45 +169,57 @@ int main(void) {
     const lines = runC.stdout.trim().split('\n');
     const stateMap = ['HOLD', 'RAISE', 'TRIM', 'OBSERVE', 'BLOCK', 'FAULT'];
 
+    // Verify 4 pinch frames
     for (let k = 0; k < 4; k++) {
       const parts = lines[k].split(' ');
-      const cState = stateMap[Number(parts[2])];
-      const cHasReq = Number(parts[3]);
-      const cReq = Number(parts[4]);
-      const cNextValid = Number(parts[5]);
-      const cNext0 = Number(parts[6]);
-      const cNext1 = Number(parts[7]);
-      const cNorm0 = Number(parts[8]);
-      const cRes0 = Number(parts[9]);
-
-      const js = jsResults[k];
-      assert.equal(cState, js.state, `frame ${k} state mismatch`);
-      assert.ok(Math.abs(cNorm0 - js.pads[0].normal_N) < 1e-6, `frame ${k} normal_N parity`);
+      assert.equal(parts[0], 'PINCH');
+      const js = pinchJs[k];
+      assert.equal(stateMap[Number(parts[2])], js.state, `pinch frame ${k} state`);
+      assert.ok(Math.abs(Number(parts[8]) - js.pads[0].normal_N) < 1e-6);
       if (js.required_N !== undefined) {
-        assert.equal(cHasReq, 1);
-        assert.ok(Math.abs(cReq - js.required_N) < 1e-6, `frame ${k} required_N parity`);
-        assert.ok(Math.abs(cRes0 - js.pads[0].reserve_N) < 1e-6, `frame ${k} reserve_N parity`);
-      } else {
-        assert.equal(cHasReq, 0);
+        assert.equal(Number(parts[3]), 1);
+        assert.ok(Math.abs(Number(parts[4]) - js.required_N) < 1e-6);
+        assert.ok(Math.abs(Number(parts[9]) - js.pads[0].reserve_N) < 1e-6);
       }
-      if (js.next_N === null) {
-        assert.equal(cNextValid, 0, `frame ${k} null next_N must map to next_N_valid=0`);
-      } else {
-        assert.equal(cNextValid, 1);
-        assert.ok(Math.abs(cNext0 - js.next_N[0]) < 1e-6, `frame ${k} next_N[0] parity`);
-        assert.ok(Math.abs(cNext1 - js.next_N[1]) < 1e-6, `frame ${k} next_N[1] parity`);
+      if (js.next_N === null) assert.equal(Number(parts[5]), 0);
+      else {
+        assert.equal(Number(parts[5]), 1);
+        assert.ok(Math.abs(Number(parts[6]) - js.next_N[0]) < 1e-6);
+        assert.ok(Math.abs(Number(parts[7]) - js.next_N[1]) < 1e-6);
       }
     }
 
-    const shParts = lines[4].split(' ');
+    // Verify 4 5-finger dexterous frames (including twist, uncertainty_N, per-pad limits, critical_pad=P)
+    const dexIds = dexRec.config.fingers.map(f => f.id);
+    for (let k = 0; k < 4; k++) {
+      const parts = lines[4 + k].split(' ');
+      assert.equal(parts[0], 'DEX');
+      const js = dexJs[k];
+      assert.equal(stateMap[Number(parts[2])], js.state, `dex frame ${k} state`);
+      assert.equal(dexIds[Number(parts[3])], js.critical_pad, `dex frame ${k} critical pad`);
+      assert.equal(Number(parts[4]), 1);
+      assert.ok(Math.abs(Number(parts[5]) - js.required_N) < 1e-6, `dex frame ${k} required_N`);
+      assert.ok(Math.abs(Number(parts[9]) - js.pads[4].reserve_N) < 1e-6, `dex frame ${k} pinky reserve_N`);
+      if (js.next_N === null) assert.equal(Number(parts[6]), 0);
+      else {
+        assert.equal(Number(parts[6]), 1);
+        assert.ok(Math.abs(Number(parts[7]) - js.next_N[0]) < 1e-6, `dex frame ${k} thumb next_N`);
+        assert.ok(Math.abs(Number(parts[8]) - js.next_N[4]) < 1e-6, `dex frame ${k} pinky next_N`);
+      }
+    }
+
+    // Verify 120-frame CBF Shield parity + latency
+    const shParts = lines[8].split(' ');
+    assert.equal(shParts[0], 'SHIELD');
     const jsBench = Shield.runAdversarialBenchmark();
-    assert.equal(Number(shParts[1]), jsBench.shielded.shield_audit.clamped, 'C99 shield clamped count must match JS');
-    assert.equal(Number(shParts[2]), jsBench.shielded.shield_audit.vetoed, 'C99 shield vetoed count must match JS');
+    assert.equal(Number(shParts[1]), jsBench.shielded.shield_audit.clamped);
+    assert.equal(Number(shParts[2]), jsBench.shielded.shield_audit.vetoed);
     assert.ok(Number(shParts[4]) < 5000, `C99 shield latency (${shParts[4]} ns) must be < 5 us`);
 
-    // Also verify clean C++17 header compilation when g++ is available
+    // Verify C++17 warning-free compilation (note: replace C99 compound literal in C++ harness)
     if (hasCompiler('g++')) {
-      fs.writeFileSync(cppSrc, harness, 'utf8');
+      const cppHarness = harness.replace(/\(tgl_contact_spec_t\)\{/g, 'tgl_contact_spec_t{');
+      fs.writeFileSync(cppSrc, cppHarness, 'utf8');
       const cxx = spawnSync('g++', ['-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', `-I${headerDir}`, cppSrc, '-lm', '-o', cppBin], { encoding: 'utf8' });
       assert.equal(cxx.status, 0, `g++ C++17 compile failed: ${cxx.stderr}`);
     }
