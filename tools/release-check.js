@@ -69,7 +69,7 @@ function runReleaseCheck(opts = {}) {
   const historical = checkHistoricalAssets();
   const sweep = checkSweep();
   const arena = runArena();
-  const arenaOk = arena.challenges.length === 8 && arena.leaderboard[0]?.id === 'full_stack_adaptive' && arena.leaderboard[0]?.score === 100;
+  const arenaOk = arena.challenges.length === 10 && arena.leaderboard[0]?.id === 'full_stack_adaptive' && arena.leaderboard[0]?.score === 100;
   const stress = runStress(opts.stressFrames ?? 80);
   const shieldBench = Shield.runAdversarialBenchmark();
   const shieldOk = shieldBench.shielded.safety_compliance_pct === 100

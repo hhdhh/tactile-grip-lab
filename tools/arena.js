@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Multi-Domain Closed-Loop Tactile Policy Arena.
-// Evaluates built-in and custom policies across 8 coupled physical/structural/DLO tasks:
+// Evaluates built-in and custom policies across 10 coupled physical/structural/DLO/thermal/NBV tasks:
 //   1. Wet Friction Drop       2. Pouring & Liquid Slosh     3. Paper-Cup Buckling Guard
 //   4. Controlled Gravity Pivot 5. Bimanual Handover Abort   6. Precision Peg-in-Hole Assembly
 //   7. Unknown Soapy-Glass Online Bayesian mu Identification  8. DLO Cable Routing & Snag Guard
+//   9. Thermal Burn-Hazard CBF Veto                          10. Active GP-NBV Blind Exploration
 // DISCLAIMER: Software simulation leaderboard only — not hardware validation.
 'use strict';
 const path = require('node:path');
@@ -14,6 +15,9 @@ const Bimanual = require('../src/bimanual');
 const Assembly = require('../src/assembly');
 const Estimator = require('../src/estimator');
 const Cable = require('../src/cable');
+const Thermal = require('../src/thermal');
+const Shield = require('../src/shield');
+const Exploration = require('../src/exploration');
 
 const DISCLAIMER = 'simulation_arena_leaderboard_not_hardware_certified';
 
@@ -27,7 +31,9 @@ const BUILTIN_POLICIES = [
     useBimanualAbort: false,
     assemblyMode: 'blind_position_push',
     estimatorMode: 'static_nominal',
-    cableMode: 'blind_straight_pull'
+    cableMode: 'blind_straight_pull',
+    useThermalShield: false,
+    exploreStrategy: 'sequential_arc'
   },
   {
     id: 'static_advisor',
@@ -38,7 +44,9 @@ const BUILTIN_POLICIES = [
     useBimanualAbort: true,
     assemblyMode: 'blind_position_push',
     estimatorMode: 'static_nominal',
-    cableMode: 'blind_straight_pull'
+    cableMode: 'blind_straight_pull',
+    useThermalShield: false,
+    exploreStrategy: 'sequential_arc'
   },
   {
     id: 'advisor_plus_incipient',
@@ -49,7 +57,9 @@ const BUILTIN_POLICIES = [
     useBimanualAbort: true,
     assemblyMode: 'blind_position_push',
     estimatorMode: 'static_nominal',
-    cableMode: 'blind_straight_pull'
+    cableMode: 'blind_straight_pull',
+    useThermalShield: false,
+    exploreStrategy: 'random_probe'
   },
   {
     id: 'full_stack_adaptive',
@@ -60,7 +70,9 @@ const BUILTIN_POLICIES = [
     useBimanualAbort: true,
     assemblyMode: 'tactile_compliant_search',
     estimatorMode: 'bayesian_adaptive',
-    cableMode: 'tactile_pd_follow'
+    cableMode: 'tactile_pd_follow',
+    useThermalShield: true,
+    exploreStrategy: 'gp_nbv_active'
   }
 ];
 
@@ -118,6 +130,21 @@ function evalPolicy(pol) {
   const cRes = cSim.run(145);
   const cablePass = cRes.completed && !cRes.lost && cRes.max_abs_offset_mm < 4.5;
 
+  const thSim = new Thermal.ThermalContactSimulator({ scenario: 'hot_coffee_cup' });
+  const thSnap = thSim.run(40);
+  let thermalPass = false, thermalStatus = 'UNSHIELDED_BURN';
+  if (pol.useThermalShield) {
+    const sh = new Shield.TactileSafetyShield({ limit_N: 8.0, limit_Pa: 120000 });
+    const shOut = sh.filter(4.5, { phase: 'free', current_N: 4.0, required_N: 3.5, peak_Pa: 48000, thermal_hazard: thSnap.estimate.thermal_hazard });
+    thermalPass = shOut.status === 'VETOED' && shOut.safe_N === null && shOut.reasons.includes('THERMAL_BURN_HAZARD');
+    thermalStatus = shOut.status;
+  }
+
+  const expRes = Exploration.runExplorationEpisode('mug_with_handle', pol.exploreStrategy || 'sequential_arc', { touches: 12, seed: 2026 });
+  const gAxis = expRes.recommended_grasp?.axis_deg || [60, 240];
+  const avoidsHandle = !(gAxis[0] >= 50 && gAxis[0] <= 70) && !(gAxis[1] >= 50 && gAxis[1] <= 70);
+  const explorePass = expRes.rmse_mm < 1.0 && expRes.uncertainty_reduction_pct >= 85 && avoidsHandle;
+
   const tasks = {
     wet_friction_drop: { pass: !wet.dropped, max_slip_mm: wet.max_slip_mm, lead_time_ms: wet.lead_time_ms },
     pouring_slosh: { pass: !pour.dropped, max_slip_mm: pour.max_slip_mm },
@@ -126,7 +153,9 @@ function evalPolicy(pol) {
     bimanual_slip_abort: { pass: bimanPass, phase: pol.useBimanualAbort ? bLast.phase : 'UNSAFE_OPEN_RELEASE' },
     peg_in_hole_assembly: { pass: asmPass, seated: aRes.seated, wedged: aRes.wedged, max_axial_N: aRes.max_axial_N },
     unknown_soapy_mu_id: { pass: estPass, dropped: eRes.dropped, max_slip_mm: eRes.max_slip_mm, final_mu_safe: eRes.final_mu_safe },
-    cable_routing_snag: { pass: cablePass, completed: cRes.completed, lost: cRes.lost, max_abs_offset_mm: cRes.max_abs_offset_mm }
+    cable_routing_snag: { pass: cablePass, completed: cRes.completed, lost: cRes.lost, max_abs_offset_mm: cRes.max_abs_offset_mm },
+    thermal_burn_shield: { pass: thermalPass, finger_temp_C: thSnap.estimate.finger_temp_C, shield_status: thermalStatus },
+    blind_nbv_exploration: { pass: explorePass, rmse_mm: expRes.rmse_mm, uncertainty_reduction_pct: expRes.uncertainty_reduction_pct, grasp_axis: gAxis }
   };
 
   const passed = Object.values(tasks).filter(t => t.pass).length;
@@ -149,7 +178,9 @@ function runArena(extraPolicies = []) {
       'bimanual_slip_abort',
       'peg_in_hole_assembly',
       'unknown_soapy_mu_id',
-      'cable_routing_snag'
+      'cable_routing_snag',
+      'thermal_burn_shield',
+      'blind_nbv_exploration'
     ],
     leaderboard: results,
     disclaimer: DISCLAIMER
@@ -158,15 +189,15 @@ function runArena(extraPolicies = []) {
 
 function formatMarkdown(res) {
   const lines = [
-    '# Tactile Policy Arena · 8 任务多域闭环评测排行榜（研究仿真）',
+    '# Tactile Policy Arena · 10 任务多域闭环评测排行榜（研究仿真）',
     '',
-    '| Policy | Score | Wet Drop | Pour+Slosh | Cup Buckle | Gravity Pivot | Handover | Peg-in-Hole | Soapy μ-ID | Cable DLO |',
-    '|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|'
+    '| Policy | Score | Wet Drop | Pour+Slosh | Cup Buckle | Gravity Pivot | Handover | Peg-in-Hole | Soapy μ-ID | Cable DLO | Thermal Shield | GP-NBV Explore |',
+    '|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|'
   ];
   const mark = ok => ok ? 'PASS' : 'FAIL';
   for (const r of res.leaderboard) {
     const t = r.tasks;
-    lines.push(`| ${r.label} (\`${r.id}\`) | **${r.score}/100** | ${mark(t.wet_friction_drop.pass)} | ${mark(t.pouring_slosh.pass)} | ${mark(t.paper_cup_buckling.pass)} | ${mark(t.gravity_pivot_20deg.pass)} | ${mark(t.bimanual_slip_abort.pass)} | ${mark(t.peg_in_hole_assembly.pass)} | ${mark(t.unknown_soapy_mu_id.pass)} | ${mark(t.cable_routing_snag.pass)} |`);
+    lines.push(`| ${r.label} (\`${r.id}\`) | **${r.score}/100** | ${mark(t.wet_friction_drop.pass)} | ${mark(t.pouring_slosh.pass)} | ${mark(t.paper_cup_buckling.pass)} | ${mark(t.gravity_pivot_20deg.pass)} | ${mark(t.bimanual_slip_abort.pass)} | ${mark(t.peg_in_hole_assembly.pass)} | ${mark(t.unknown_soapy_mu_id.pass)} | ${mark(t.cable_routing_snag.pass)} | ${mark(t.thermal_burn_shield.pass)} | ${mark(t.blind_nbv_exploration.pass)} |`);
   }
   lines.push('', `> ${res.disclaimer}`);
   return lines.join('\n');
@@ -187,7 +218,9 @@ if (require.main === module) {
       useBimanualAbort: Boolean(mod.useBimanualAbort),
       assemblyMode: mod.assemblyMode || 'blind_position_push',
       estimatorMode: mod.estimatorMode || 'static_nominal',
-      cableMode: mod.cableMode || 'blind_straight_pull'
+      cableMode: mod.cableMode || 'blind_straight_pull',
+      useThermalShield: Boolean(mod.useThermalShield),
+      exploreStrategy: mod.exploreStrategy || 'sequential_arc'
     });
   }
   const report = runArena(extra);

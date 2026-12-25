@@ -28,7 +28,7 @@ test('release-check verifies all 10 local release gates cleanly in --skip-tests 
   const report = runReleaseCheck({ skipTests: true, stressFrames: 40 });
   assert.equal(report.ok, true, JSON.stringify(report, null, 2));
   assert.equal(report.checks.sdk_and_types.engines_exported, 25);
-  assert.equal(report.checks.arena.challenges, 8);
+  assert.equal(report.checks.arena.challenges, 10);
   assert.equal(report.checks.sweep.groups, 2250);
   assert.equal(report.checks.adversarial_shield.ok, true);
   assert.equal(report.checks.adversarial_shield.shielded_compliance_pct, 100);
