@@ -24,6 +24,7 @@ const COMMANDS = {
   report:    { script: 'report.js',         desc: '生成离线自包含 CSP 安全 SVG 研究报告' },
   showcase:  { script: 'showcase.js',       desc: '生成自包含无脚本 SVG 全景架构与策略竞技场展示页' },
   'paper-bundle': { script: 'paper-bundle.js', desc: '一键导出可复现论文研究产物包（4 份 SVG 报告 + LaTeX 表格 + SHA-256 清单）' },
+  'eval-trials':  { script: 'eval-trials.js',  desc: '统计评估台架试验 trials.csv（Wilson 95% CI / 提前量分布 / 极值告警）' },
   export:    { script: 'export-dataset.js', desc: '导出标准 NumPy v1.0 (.npy) 张量与 RLDS JSONL 数据集' },
   annotate:  { script: 'annotate.js',       desc: '通过 TactilePipeline 自动标注事件并生成多轨 SVG 时间轴报告' },
   audit:     { script: 'audit.js',          desc: '一键审计零依赖、回环只读安全、CSP 与 25 核心引擎健康状态' },

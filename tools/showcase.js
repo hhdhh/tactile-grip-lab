@@ -94,7 +94,7 @@ footer{margin-top:18px;font-size:12.5px;color:#526766;text-align:center}
   <text x="112" y="124" text-anchor="middle" font-size="11.5" fill="#2c4e50">CAN 2.0 / CAN-FD uSkin</text>
   <text x="112" y="148" text-anchor="middle" font-size="11.5" fill="#2c4e50">MuJoCo / Isaac 3D 投影</text>
   <text x="112" y="172" text-anchor="middle" font-size="11.5" fill="#2c4e50">多话题时钟严格对齐</text>
-  <text x="112" y="196" text-anchor="middle" font-size="11.5" fill="#2c4e50">5 分钟厂商脚手架</text>
+  <text x="112" y="196" text-anchor="middle" font-size="11.5" fill="#2c4e50">C99/C++17 零堆单头文件</text>
 
   <line x1="205" y1="124" x2="245" y2="124" stroke="#2c6361" stroke-width="2.2" marker-end="url(#arr)"/>
   <rect x="248" y="24" width="175" height="200" rx="8" fill="#f7f4eb" stroke="#d3bf8e"/>
