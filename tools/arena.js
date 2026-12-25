@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// Multi-Domain Closed-Loop Tactile Policy Arena.
+// Evaluates built-in and custom policies across 5 coupled physical/structural tasks:
+//   1. Wet Friction Drop  2. Pouring & Liquid Slosh  3. Paper-Cup Buckling Guard
+//   4. Controlled Gravity Pivot  5. Bimanual Handover Slip Abort
+// DISCLAIMER: Software simulation leaderboard only — not hardware validation.
+'use strict';
+const path = require('node:path');
+const Physics = require('../src/physics');
+const Compliance = require('../src/compliance');
+const Manipulation = require('../src/manipulation');
+const Bimanual = require('../src/bimanual');
+
+const DISCLAIMER = 'simulation_arena_leaderboard_not_hardware_certified';
+
+const BUILTIN_POLICIES = [
+  {
+    id: 'open_loop_fixed',
+    label: 'Open-Loop Fixed Force',
+    physicsMode: 'open_loop',
+    useComplianceGuard: false,
+    pivotMode: 'locked_high',
+    useBimanualAbort: false
+  },
+  {
+    id: 'static_advisor',
+    label: 'Static Friction Advisor',
+    physicsMode: 'advisor_only',
+    useComplianceGuard: false,
+    pivotMode: 'locked_high',
+    useBimanualAbort: true
+  },
+  {
+    id: 'advisor_plus_incipient',
+    label: 'Advisor + Incipient Peel',
+    physicsMode: 'advisor_plus_incipient',
+    useComplianceGuard: false,
+    pivotMode: 'corridor_auto',
+    useBimanualAbort: true
+  },
+  {
+    id: 'full_stack_adaptive',
+    label: 'Full-Stack Tactile Lab',
+    physicsMode: 'advisor_plus_incipient',
+    useComplianceGuard: true,
+    pivotMode: 'corridor_auto',
+    useBimanualAbort: true
+  }
+];
+
+function evalPaperCup(useGuard) {
+  const analyzer = new Compliance.ComplianceAnalyzer({ base_limit_Pa: 120000, base_limit_N: 8 });
+  const obj = Compliance.getObject('paper_cup');
+  let comp = 0.35, buckled = false, peakKpa = 0, stopped = false;
+  for (let i = 0; i < 45; i++) {
+    const sim = Compliance.simulateTouchFrame('paper_cup', i * 25, comp);
+    const rep = analyzer.step(sim.frame, null, { compression_mm: comp });
+    peakKpa = Math.max(peakKpa, rep.max_peak_kPa);
+    if (sim.ground_truth.buckled) buckled = true;
+    if (useGuard && (rep.stop_closing || comp >= obj.max_comp_mm)) {
+      stopped = true;
+      break;
+    }
+    comp += 0.08;
+  }
+  return { pass: !buckled && stopped, buckled, stopped, final_comp_mm: Number(comp.toFixed(2)), peak_kPa: Number(peakKpa.toFixed(1)) };
+}
+
+function evalPolicy(pol) {
+  const wet = Physics.runEpisode({
+    mode: pol.physicsMode,
+    initial_N: 3.8, mu_s_init: 0.55, mu_s_after: 0.30, mu_drop_at_ms: 800, mu_drop_span_ms: 600,
+    advisor_mu: 0.48, pour_rate_kg_s: 0.03, slosh_accel_m_s2: 0.9, duration_ms: 3000
+  });
+  const pour = Physics.runEpisode({
+    mode: pol.physicsMode,
+    initial_N: 3.4, mu_s_init: 0.48, mu_s_after: 0.48, advisor_mu: 0.48,
+    pour_rate_kg_s: 0.06, pour_duration_s: 2.5, slosh_accel_m_s2: 1.0, duration_ms: 3000
+  });
+  const cup = evalPaperCup(pol.useComplianceGuard);
+
+  const pSim = new Manipulation.PivotSimulator({ mode: pol.pivotMode, theta_init_deg: 68, target_deg: 20 });
+  let pLast;
+  for (let i = 0; i < 80; i++) pLast = pSim.step();
+  const pivotPass = pLast.state === 'ARRESTED_AT_TARGET' && pLast.slide_mm < 0.5;
+
+  const bSim = new Bimanual.HandoverSimulator({ mode: 'receiver_slip_abort' });
+  let bLast;
+  for (let i = 0; i < 90; i++) bLast = bSim.step();
+  const bimanPass = pol.useBimanualAbort ? (bLast.phase === 'HANDOVER_ABORT_HOLD' && !bLast.donor_may_release) : false;
+
+  const tasks = {
+    wet_friction_drop: { pass: !wet.dropped, max_slip_mm: wet.max_slip_mm, lead_time_ms: wet.lead_time_ms },
+    pouring_slosh: { pass: !pour.dropped, max_slip_mm: pour.max_slip_mm },
+    paper_cup_buckling: cup,
+    gravity_pivot_20deg: { pass: pivotPass, final_deg: pLast.theta_deg, state: pLast.state, slide_mm: pLast.slide_mm },
+    bimanual_slip_abort: { pass: bimanPass, phase: pol.useBimanualAbort ? bLast.phase : 'UNSAFE_OPEN_RELEASE' }
+  };
+
+  const passed = Object.values(tasks).filter(t => t.pass).length;
+  const total = Object.keys(tasks).length;
+  const score = Math.round((passed / total) * 100);
+  return { id: pol.id, label: pol.label, score, passed, total, tasks };
+}
+
+function runArena(extraPolicies = []) {
+  const results = [...BUILTIN_POLICIES, ...extraPolicies].map(evalPolicy);
+  results.sort((a, b) => b.score - a.score);
+  return {
+    arena: 'Tactile Grip Lab Multi-Domain Policy Arena',
+    version: '0.4.0-dev',
+    challenges: ['wet_friction_drop', 'pouring_slosh', 'paper_cup_buckling', 'gravity_pivot_20deg', 'bimanual_slip_abort'],
+    leaderboard: results,
+    disclaimer: DISCLAIMER
+  };
+}
+
+function formatMarkdown(res) {
+  const lines = [
+    '# Tactile Policy Arena · 多域闭环评测排行榜（研究仿真）',
+    '',
+    '| Policy | Score | Wet Drop | Pour+Slosh | Cup Buckling | Gravity Pivot | Handover Abort |',
+    '|---|---:|:---:|:---:|:---:|:---:|:---:|'
+  ];
+  const mark = ok => ok ? 'PASS' : 'FAIL';
+  for (const r of res.leaderboard) {
+    const t = r.tasks;
+    lines.push(`| ${r.label} (\`${r.id}\`) | **${r.score}/100** | ${mark(t.wet_friction_drop.pass)} | ${mark(t.pouring_slosh.pass)} | ${mark(t.paper_cup_buckling.pass)} | ${mark(t.gravity_pivot_20deg.pass)} | ${mark(t.bimanual_slip_abort.pass)} |`);
+  }
+  lines.push('', `> ${res.disclaimer}`);
+  return lines.join('\n');
+}
+
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  const extra = [];
+  const pIdx = args.indexOf('--policy');
+  if (pIdx >= 0 && args[pIdx + 1]) {
+    const mod = require(path.resolve(args[pIdx + 1]));
+    extra.push({
+      id: String(mod.id || 'custom_policy'),
+      label: String(mod.label || 'Custom Policy'),
+      physicsMode: mod.physicsMode || 'advisor_plus_incipient',
+      useComplianceGuard: Boolean(mod.useComplianceGuard),
+      pivotMode: mod.pivotMode || 'corridor_auto',
+      useBimanualAbort: Boolean(mod.useBimanualAbort)
+    });
+  }
+  const report = runArena(extra);
+  if (args.includes('--json')) console.log(JSON.stringify(report, null, 2));
+  else console.log(formatMarkdown(report));
+}
+
+module.exports = { runArena, formatMarkdown, BUILTIN_POLICIES, DISCLAIMER };
