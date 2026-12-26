@@ -14,8 +14,8 @@
 
 | 检查 | 对应命令 | 实测结果 |
 |---|---|---|
-| 一键发布候选门禁总检 | `node tools/tactile.js release-check` | 全 12 项门禁通过（零依赖审计、27 核心引擎 + `src/index.js`/`src/index.d.ts`、历史 `v0.3.0` 完整保留、2250 扫参、11 任务策略竞技场 `100/100`、100 Hz 压测、对抗性 VLA 安全护盾 `100%` 合规、Sim-to-Real 域随机化压测、主动触觉探索 GP-NBV、短视界世界模型 MPC、跨传感器物理迁移与在线再标定、全量单测） |
-| 完整 Node 测试 | `node --test --test-reporter=spec` | `184` 项通过，`0` 失败，`0` 跳过（覆盖 27 核心引擎、面积守恒跨传感器迁移与在线再标定、短视界世界模型与 75 ms 时延补偿 MPC、C99/C++17 单头文件四层一致率、本机回环 HTTP/SSE 端到端压测、台架试验统计评估器、11 任务策略竞技场、6 报告论文产物包导出、CBF 安全护盾与 Safe-RL 护盾环境、热触觉防烫、Sim-to-Real 域随机化、主动触觉 GP-NBV 轮廓重建、统一 SDK 与 `.d.ts`、Python Gymnasium 5 任务 RL 桥与零依赖 ARS 训练器、实时 `/semantic.json` 与 `/showcase` 租约安全、14 工具只读 MCP、A/B 回放差异、实时压测与工业总线编解码） |
+| 一键发布候选门禁总检 | `node tools/tactile.js release-check` | 全 12 项门禁通过（零依赖审计、27 核心引擎 + `src/index.js`/`src/index.d.ts`、历史 `v0.3.0` 完整保留、2250 扫参、12 任务策略竞技场 `100/100`、100 Hz 压测、对抗性 VLA 安全护盾 `100%` 合规、Sim-to-Real 域随机化压测、主动触觉探索 GP-NBV、短视界世界模型 MPC、跨传感器物理迁移与在线再标定、全量单测） |
+| 完整 Node 测试 | `node --test --test-reporter=spec` | `184` 项通过，`0` 失败，`0` 跳过（覆盖 27 核心引擎、面积守恒跨传感器迁移与在线再标定、短视界世界模型与 75 ms 时延补偿 MPC、C99/C++17 单头文件六接口一致率、本机回环 HTTP/SSE 端到端压测、台架试验统计评估器、12 任务策略竞技场、6 报告论文产物包导出、CBF 安全护盾与 Safe-RL 护盾环境、热触觉防烫、Sim-to-Real 域随机化、主动触觉 GP-NBV 轮廓重建、统一 SDK 与 `.d.ts`、Python Gymnasium 5 任务 RL 桥与零依赖 ARS 训练器、实时 `/semantic.json` 与 `/showcase` 租约安全、14 工具只读 MCP、A/B 回放差异、实时压测与工业总线编解码） |
 | 跨传感器物理迁移与在线再标定 | `node tools/tactile.js transfer` | 4 类异构传感器（`16×24` 光学 / `4×4` uSkin / 老化漂移 `6×8` FSR / 增益偏差 `3×3`）映射到 `12×12 @ 2.5mm`：朴素迁移 `50%`（MAE `0.533 N`）→ 面积守恒投影 + 在线再标定 **`100%`**（MAE **`0 N`**，纯重映射力守恒 `< 1e-9 N`），支持 `--latex` 与零脚本 CSP `--html` 报告 |
 | 短视界触觉世界模型与 MPC | `node tools/tactile.js worldmodel` | `75 ms` 执行时延 4 场景对照：开环 `0%` → 强反应式基线 `50%` → Smith Predictor + 200 ms 预测 MPC **`100%`**（平均提前 `+50 ms` 介入、杯沿冲突零过压 fail-closed），支持 `--latex` 与零脚本 CSP `--html` SVG 报告 |
 | C99 / C++17 单头文件跨语言一致率 | `node --test test/c-parity.test.js` | `gcc -std=c99 -O2 -Wall -Wextra -Werror` 与 `g++ -std=c++17 -O2 -Wall -Wextra -Werror` 零告警通过；`examples/pinch.json`、5 指 `examples/dexterous.json`（含抗扭预算与 `uncertainty_N`）、120 帧对抗性 CBF 护盾及 75 ms 时延短视界世界模型 MPC（湿滑衰减零掉落 + 尖点冲突 `875 ms` 同毫秒 fail-closed）与 JS 内核高度一致（零堆分配、单步 `< 5 μs`，见 [C_EDGE_GUIDE.md](C_EDGE_GUIDE.md)） |
@@ -25,9 +25,9 @@
 | Sim-to-Real 硬件域随机化压测 | `node tools/tactile.js sim2real` | 240 次配对仿真（4 工况 × 20 试验 × 3 策略，seed=2026）：开环 `0%`、静态名义 `41.3%`（综合风暴 `0%`）→ 自适应+CBF 护盾 **`100.0%`（Wilson 95% CI `[95.4, 100]`）**；支持 `--latex` 与零脚本 CSP `--html` 报告 |
 | 主动触觉探索与轮廓重建 | `node tools/tactile.js explore` | 12 次触探预算（4 类隐藏几何）：顺序扫描 RMSE `2.73 mm` / 随机触探 `1.59 mm` → GP-NBV 主动触探 **`0.50 mm`**（不确定性收敛 `91.6%`），精准输出避开把手的安全对向抓握轴与极坐标 SVG 报告 |
 | 热触觉材质辨识与防烫 | `node tools/tactile.js thermal` | `7/7 (100%)` 场景通过：5 类热蓄积系数档位准确分离、`72°C` 热咖啡杯触发 `HOT_SURFACE_HAZARD` 并联动 CBF `THERMAL_BURN_HAZARD` 硬否决、`33.4°C` 同温物体诚实拒识（`INSUFFICIENT_DELTA_T`） |
-| 离线页面构建一致性 | `node tools/build.js --check` | 通过，离线 `demo.html` 与源码构建一致（含 26 预设分组导航、解剖手形图、2.5D 地形、物理沙盒、柔顺防压溃、手内旋转+FFT、双臂交接+VLA、坏点修复、视触融合、精密插装、在线贝叶斯辨识、线缆 PCA 随动、VLA 安全护盾、热触觉材质与防烫、主动触觉 GP-NBV 探索、短视界预测世界模型 MPC） |
+| 离线页面构建一致性 | `node tools/build.js --check` | 通过，离线 `demo.html` 与源码构建一致（含 27 预设分组导航、解剖手形图、2.5D 地形、物理沙盒、柔顺防压溃、手内旋转+FFT、双臂交接+VLA、坏点修复、视触融合、精密插装、在线贝叶斯辨识、线缆 PCA 随动、VLA 安全护盾、热触觉材质与防烫、主动触觉 GP-NBV 探索、短视界预测世界模型 MPC、跨传感器面积守恒迁移） |
 | 参数组合扫描 | `node tools/sweep.js` | `2250` 组通过，`BLOCK 1472`、`OBSERVE 350`、`RAISE 154`、`HOLD 146`、`TRIM 128` |
-| 11 任务策略竞技场 | `node tools/tactile.js arena` | 11 项闭环任务梯度通过：`Full-Stack Tactile Lab 100/100 (11/11)` > `Advisor + Incipient Peel 36/100 (4/11)` > `Static Friction Advisor 18/100 (2/11)` > `Open-Loop Fixed Force 0/100 (0/11)` |
+| 12 任务策略竞技场 | `node tools/tactile.js arena` | 12 项闭环任务梯度通过：`Full-Stack Tactile Lab 100/100 (12/12)` > `Advisor + Incipient Peel 33/100 (4/12)` > `Static Friction Advisor 17/100 (2/12)` > `Open-Loop Fixed Force 0/100 (0/12)` |
 | 纳秒级实时性能压测 | `node tools/tactile.js stress --frames 400` | 4 条主链路全部通过 100 Hz (`< 10 ms`) 实时预算：768 taxels `p99 < 0.08 ms`（>55 kHz）、1920 taxels 5 指 3D `p99 < 0.25 ms`（>20 kHz）、全栈 + VLA `p99 < 0.15 ms`（>25 kHz）、实时监测摄入 `p99 < 0.25 ms`（>13 kHz） |
 | 打包清单校验与空目录解包 | `node tools/package.js --check` | 通过，显式清单 `165` 个文件（不含 `.git`，独立空目录解压复跑全套 12 门禁全部通过） |
 | JSONL 混合输入与 A/B 差异 | `node tools/tactile.js diff --input examples/pinch.json --mu-a 0.65 --mu-b 0.28` | 4 帧对比通过：一致率 `25%`，最大 `required_N` 差 `4.188 N`，B 策略提前介入 `225 ms` |
@@ -36,7 +36,7 @@
 | 多厂商 Python SDK 与工业总线 | `python3 bridges/protocol_codecs.py --demo <inspire-modbus\|xela-can> --frames 5 \| node tools/stream.js` | 非线性 FSR LUT、uSkin CAN/CAN-FD、因时 Modbus-RTU CRC-16、MuJoCo 3D 接触投影与 12 工具只读 MCP 服务端均通过验证 |
 | 合成源默认与有限帧 | `node tools/synthetic.js` 及 `node tools/synthetic.js <pressure\|pour\|drift\|dexterous\|inspire> --frames 5` | 无参默认启动 `tour`；各 5 帧有限命令均输出 6 行（1 协议头 + 5 帧） |
 | ROS JSON 转换 | `python3 bridges/ros2_input.py --convert-stdin < examples/mixed.jsonl \| node tools/stream.js` | 4 个输出帧通过，保留采集时间并强制 `clock: unknown`、全程 `OBSERVE`、`next_N: null` |
-| 浏览器端到端验收（全 26 预设 + 实时工作台） | `node tools/verify-browser.js` | 桌面（`1440×900`）与窄屏（`390×844`）全绿通过：覆盖全部 26 个离线预设（含 CBF 安全护盾、热触觉防烫、主动触觉 GP-NBV 轮廓探索与短视界预测世界模型 MPC 扇形图）、40 Hz 解剖手形与欠驱动肌腱冲突、停流/重连/缺帧定位；控制台错误 `[]`，零横向溢出，全部关键截图已完成目视核验 |
+| 浏览器端到端验收（全 27 预设 + 实时工作台） | `node tools/verify-browser.js` | 桌面（`1440×900`）与窄屏（`390×844`）全绿通过：覆盖全部 27 个离线预设（含 CBF 安全护盾、热触觉防烫、主动触觉 GP-NBV、短视界预测世界模型 MPC 与跨传感器面积守恒迁移）、40 Hz 解剖手形与实时世界模型预测、停流/重连/缺帧定位；控制台错误 `[]`，零横向溢出，全部关键截图已完成目视核验 |
 | 多客户端与有界性 | `node --test test/live-http.test.js test/monitor.test.js test/sources.test.js` | 慢客户端不阻塞正常客户端（上限 12 SSE 客户端），录制默认上限 5000 帧或 8 MiB，输入上限 10 MiB |
 
 上面的帧龄与停流发现时间是本机合成/管道源与本机服务的工程测量，不是硬实时承诺。浏览器端到端检查已沉淀为零第三方依赖脚本 [tools/verify-browser.js](../tools/verify-browser.js)，可通过 `--screenshots <目录>` 导出核验截图。

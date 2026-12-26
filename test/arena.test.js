@@ -7,19 +7,19 @@ const { runArena, formatMarkdown, DISCLAIMER } = require('../tools/arena');
 
 const root = path.resolve(__dirname, '..');
 
-test('Policy Arena ranks full_stack_adaptive 100/100 across 11 challenges with clean 0/18/36/100 ladder', () => {
+test('Policy Arena ranks full_stack_adaptive 100/100 across 12 challenges with clean 0/17/33/100 ladder', () => {
   const res = runArena();
-  assert.equal(res.challenges.length, 11);
+  assert.equal(res.challenges.length, 12);
   assert.equal(res.disclaimer, DISCLAIMER);
 
   const byId = Object.fromEntries(res.leaderboard.map(r => [r.id, r]));
   assert.equal(byId.full_stack_adaptive.score, 100);
-  assert.equal(byId.advisor_plus_incipient.score, 36);
-  assert.equal(byId.static_advisor.score, 18);
+  assert.equal(byId.advisor_plus_incipient.score, 33);
+  assert.equal(byId.static_advisor.score, 17);
   assert.equal(byId.open_loop_fixed.score, 0);
 
   const md = formatMarkdown(res);
-  assert.ok(md.includes('Full-Stack Tactile Lab') && md.includes('100/100') && md.includes('Thermal Shield') && md.includes('GP-NBV Explore') && md.includes('75ms MPC'));
+  assert.ok(md.includes('Full-Stack Tactile Lab') && md.includes('100/100') && md.includes('Thermal Shield') && md.includes('GP-NBV Explore') && md.includes('75ms MPC') && md.includes('Cross-Sensor'));
 
   const cli = spawnSync(process.execPath, [path.join(root, 'tools/arena.js'), '--json'], { cwd: root, encoding: 'utf8' });
   assert.equal(cli.status, 0, cli.stderr);

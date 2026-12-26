@@ -92,7 +92,7 @@ const out = shield.filter(proposedForceN, {
 2. `tactile_doctor`（记录时序、标定与坏点体检）
 3. `tactile_annotate_recording`（`TactilePipeline` 自动分段与风险标注）
 4. `tactile_audit_repo`（零依赖、回环安全、CSP 与 27 引擎审计）
-5. `tactile_policy_arena`（11 任务多域闭环策略竞技场）
+5. `tactile_policy_arena`（12 任务多域闭环策略竞技场）
 6. `tactile_replay_diff`（单/双记录 A/B 策略差异分析）
 7. `tactile_stress_profile`（纳秒级吞吐与 p99 实时延迟压测）
 8. `tactile_gym_benchmark`（Python 5 任务触觉 RL 基准对比）
