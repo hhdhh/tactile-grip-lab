@@ -34,24 +34,24 @@
 .library{border-top:1px solid #e2eae6;margin-top:16px;padding-top:15px}.form input{font:inherit;padding:7px 10px;width:146px;min-width:0;border:1px solid #cbd7d3;border-radius:4px;cursor:text}
 #match{margin-top:10px;color:#145f57;overflow-wrap:anywhere}#crossMatch{color:#265b63}#matchError{color:#9e4528}
 .pca-wrap{margin-top:12px;padding:12px 14px;background:#f6f8f6;border:1px solid #e2eae6;border-radius:6px}.pca-wrap h3{margin:0;font-size:14px;color:#14383b}#pcaCanvas{display:block;width:100%;height:190px;margin-top:8px}
-#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls,#healthControls,#vtControls,#asmControls,#estControls,#cableControls,#shieldControls,#thermalControls,#exploreControls,#wmControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
-#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select,#healthControls select,#vtControls select,#asmControls select,#estControls select,#cableControls select,#shieldControls select,#thermalControls select,#exploreControls select,#wmControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
+#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls,#healthControls,#vtControls,#asmControls,#estControls,#cableControls,#shieldControls,#thermalControls,#exploreControls,#wmControls,#xferControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select,#healthControls select,#vtControls select,#asmControls select,#estControls select,#cableControls select,#shieldControls select,#thermalControls select,#exploreControls select,#wmControls select,#xferControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
 #physicsControls .check,#complianceControls .check{margin-top:6px;font-size:13px}
-.phys-panel,.comp-panel,.manip-panel,.biman-panel,.health-panel,.vt-panel,.asm-panel,.est-panel,.cable-panel,.shield-panel,.thermal-panel,.explore-panel,.wm-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
-.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3,.health-panel h3,.vt-panel h3,.asm-panel h3,.est-panel h3,.cable-panel h3,.shield-panel h3,.thermal-panel h3,.explore-panel h3,.wm-panel h3{margin:0;font-size:15px;color:#12383b}
-.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true],.health-panel[data-alert=true],.vt-panel[data-alert=true],.asm-panel[data-alert=true],.est-panel[data-alert=true],.cable-panel[data-alert=true],.shield-panel[data-alert=true],.thermal-panel[data-alert=true],.explore-panel[data-alert=true],.wm-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
-.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger],.health-panel[data-alert=danger],.vt-panel[data-alert=danger],.asm-panel[data-alert=danger],.est-panel[data-alert=danger],.cable-panel[data-alert=danger],.shield-panel[data-alert=danger],.thermal-panel[data-alert=danger],.explore-panel[data-alert=danger],.wm-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
-.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill,.health-panel[data-alert=true] .pill,.vt-panel[data-alert=true] .pill,.asm-panel[data-alert=true] .pill,.est-panel[data-alert=true] .pill,.cable-panel[data-alert=true] .pill,.shield-panel[data-alert=true] .pill,.thermal-panel[data-alert=true] .pill,.explore-panel[data-alert=true] .pill,.wm-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
-.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill,.health-panel[data-alert=danger] .pill,.vt-panel[data-alert=danger] .pill,.asm-panel[data-alert=danger] .pill,.est-panel[data-alert=danger] .pill,.cable-panel[data-alert=danger] .pill,.shield-panel[data-alert=danger] .pill,.thermal-panel[data-alert=danger] .pill,.explore-panel[data-alert=danger] .pill,.wm-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
-.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid,.explore-grid,.wm-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
-#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas,#healthCanvas,#vtCanvas,#asmCanvas,#estCanvas,#cableCanvas,#shieldCanvas,#thermalCanvas,#exploreCanvas,#wmCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
-.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl,.health-meta dl,.vt-meta dl,.asm-meta dl,.est-meta dl,.cable-meta dl,.shield-meta dl,.thermal-meta dl,.explore-meta dl,.wm-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
-.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt,.health-meta dt,.vt-meta dt,.asm-meta dt,.est-meta dt,.cable-meta dt,.shield-meta dt,.thermal-meta dt,.explore-meta dt,.wm-meta dt{font-size:12px;color:#506161}
-.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd,.health-meta dd,.vt-meta dd,.asm-meta dd,.est-meta dd,.cable-meta dd,.shield-meta dd,.thermal-meta dd,.explore-meta dd,.wm-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
+.phys-panel,.comp-panel,.manip-panel,.biman-panel,.health-panel,.vt-panel,.asm-panel,.est-panel,.cable-panel,.shield-panel,.thermal-panel,.explore-panel,.wm-panel,.xfer-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
+.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3,.health-panel h3,.vt-panel h3,.asm-panel h3,.est-panel h3,.cable-panel h3,.shield-panel h3,.thermal-panel h3,.explore-panel h3,.wm-panel h3,.xfer-panel h3{margin:0;font-size:15px;color:#12383b}
+.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true],.health-panel[data-alert=true],.vt-panel[data-alert=true],.asm-panel[data-alert=true],.est-panel[data-alert=true],.cable-panel[data-alert=true],.shield-panel[data-alert=true],.thermal-panel[data-alert=true],.explore-panel[data-alert=true],.wm-panel[data-alert=true],.xfer-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
+.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger],.health-panel[data-alert=danger],.vt-panel[data-alert=danger],.asm-panel[data-alert=danger],.est-panel[data-alert=danger],.cable-panel[data-alert=danger],.shield-panel[data-alert=danger],.thermal-panel[data-alert=danger],.explore-panel[data-alert=danger],.wm-panel[data-alert=danger],.xfer-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
+.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill,.health-panel[data-alert=true] .pill,.vt-panel[data-alert=true] .pill,.asm-panel[data-alert=true] .pill,.est-panel[data-alert=true] .pill,.cable-panel[data-alert=true] .pill,.shield-panel[data-alert=true] .pill,.thermal-panel[data-alert=true] .pill,.explore-panel[data-alert=true] .pill,.wm-panel[data-alert=true] .pill,.xfer-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
+.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill,.health-panel[data-alert=danger] .pill,.vt-panel[data-alert=danger] .pill,.asm-panel[data-alert=danger] .pill,.est-panel[data-alert=danger] .pill,.cable-panel[data-alert=danger] .pill,.shield-panel[data-alert=danger] .pill,.thermal-panel[data-alert=danger] .pill,.explore-panel[data-alert=danger] .pill,.wm-panel[data-alert=danger] .pill,.xfer-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
+.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid,.explore-grid,.wm-grid,.xfer-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
+#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas,#healthCanvas,#vtCanvas,#asmCanvas,#estCanvas,#cableCanvas,#shieldCanvas,#thermalCanvas,#exploreCanvas,#wmCanvas,#xferCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
+.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl,.health-meta dl,.vt-meta dl,.asm-meta dl,.est-meta dl,.cable-meta dl,.shield-meta dl,.thermal-meta dl,.explore-meta dl,.wm-meta dl,.xfer-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt,.health-meta dt,.vt-meta dt,.asm-meta dt,.est-meta dt,.cable-meta dt,.shield-meta dt,.thermal-meta dt,.explore-meta dt,.wm-meta dt,.xfer-meta dt{font-size:12px;color:#506161}
+.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd,.health-meta dd,.vt-meta dd,.asm-meta dd,.est-meta dd,.cable-meta dd,.shield-meta dd,.thermal-meta dd,.explore-meta dd,.wm-meta dd,.xfer-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
 .token-box{margin-top:12px;padding:10px 12px;background:#edf3f1;border:1px solid #d4e0dc;border-radius:6px}
 .token-label{display:block;font-size:11px;font-weight:700;color:#275350;margin-bottom:4px}
-#vlaTokens,#shTokens,#exTokens,#wmTokens{display:block;font:500 12px/1.55 Consolas,"SF Mono",monospace;color:#13383b;word-break:break-word}
-@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid,.explore-grid,.wm-grid{grid-template-columns:1fr}}
+#vlaTokens,#shTokens,#exTokens,#wmTokens,#xfTokens{display:block;font:500 12px/1.55 Consolas,"SF Mono",monospace;color:#13383b;word-break:break-word}
+@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid,.explore-grid,.wm-grid,.xfer-grid{grid-template-columns:1fr}}
 .hand-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
 .hand-panel h3{margin:0;font-size:15px;color:#12383b}.hand-badges{display:flex;gap:8px;flex-wrap:wrap}
 .hand-grid{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
@@ -70,8 +70,8 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (26)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (9)</button></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button><button data-scene="22" data-grp="frontier">VLA 安全护盾</button><button data-scene="23" data-grp="frontier">热触觉防烫</button><button data-scene="24" data-grp="frontier">主动触觉探索</button><button data-scene="25" data-grp="frontier">预测世界模型</button></nav>
+<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (27)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (10)</button></div>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button><button data-scene="22" data-grp="frontier">VLA 安全护盾</button><button data-scene="23" data-grp="frontier">热触觉防烫</button><button data-scene="24" data-grp="frontier">主动触觉探索</button><button data-scene="25" data-grp="frontier">预测世界模型</button><button data-scene="26" data-grp="frontier">跨传感器迁移</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -220,6 +220,15 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <option value="reactive_advisor">强反应式基线（无趋势/时延前瞻）</option>
 </select></label>
 </div>
+<div id="xferControls" hidden>
+<label>异构源传感器硬件 <select id="xferSensor">
+<option value="fsr_6x8_aged" selected>老化漂移 FSR（6×8 @ 3.0 mm · +3.2 kPa 零漂 · 0.82× 老化）</option>
+<option value="sparse_3x3_gain">粗颗粒电子皮肤（3×3 @ 6.0 mm · +22% 增益偏差）</option>
+<option value="uskin_4x4">三轴磁敏 uSkin（4×4 @ 4.7 mm 稀疏阵列）</option>
+<option value="optical_16x24">高分辨率光学阵列（16×24 @ 1.2 mm 基准源）</option>
+</select></label>
+<label class="check"><input type="checkbox" id="xferRecal" checked> 启用在线零漂 + 参考载荷增益再标定</label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -336,6 +345,14 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <div class="wm-meta">
 <dl><div><dt>失稳倒计时 TTS</dt><dd id="wmTts">—</dd></div><div><dt>当前余量 / 视界最差</dt><dd id="wmReserve">—</dd></div><div><dt>估计增载 / 摩擦趋势</dt><dd id="wmTrends">—</dd></div><div><dt>MPC 建议力 / 压力上限</dt><dd id="wmForce">—</dd></div><div><dt>当前峰压 / 违规计数</dt><dd id="wmPeak">—</dd></div><div><dt>本局对比结论</dt><dd id="wmOutcome">—</dd></div></dl>
 <div class="token-box"><span class="token-label">短视界预测 VLA 语义词元</span><code id="wmTokens">—</code></div>
+</div></div></div>
+<div class="xfer-panel" id="xferPanel" hidden>
+<div class="row"><h3>跨传感器物理重映射（精确 2D 面积重叠盒积分 × 在线零漂/老化再标定）</h3><span class="pill" id="xfStatus">—</span></div>
+<div class="xfer-grid">
+<canvas id="xferCanvas" width="640" height="300" aria-label="异构源触觉阵列与规范 12x12 物理网格对比画布"></canvas>
+<div class="xfer-meta">
+<dl><div><dt>真值载荷 / 原始读数</dt><dd id="xfRaw">—</dd></div><div><dt>规范投影法向力</dt><dd id="xfCanon">—</dd></div><div><dt>面积守恒重映射误差</dt><dd id="xfConsErr">—</dd></div><div><dt>压力中心偏移</dt><dd id="xfCop">—</dd></div><div><dt>在线增益 / 零漂估计</dt><dd id="xfGain">—</dd></div><div><dt>跨传感器策略一致性</dt><dd id="xfAgree">—</dd></div></dl>
+<div class="token-box"><span class="token-label">跨传感器迁移 VLA 语义词元</span><code id="xfTokens">—</code></div>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>
@@ -6196,7 +6213,413 @@ const WorldModel = (() => {
 if (typeof module !== 'undefined') module.exports = WorldModel;
 </script>
 <script>
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal, Exploration, WorldModel */
+// Cross-Sensor Physical Domain Transfer & Online Baseline-Drift / Sensitivity Recalibration.
+// Zero dependencies. Performs exact 2D box-integral (area-overlap) conservative remapping
+// between heterogeneous tactile arrays (preserving total normal force to <1e-9 N when
+// contained) and fail-closed online zero-drift / elastomer-aging gain compensation.
+// DISCLAIMER: Read-only software recalibration & domain-transfer module — not hardware-certified.
+'use strict';
+
+const Transfer = (() => {
+  const DISCLAIMER = 'cross_sensor_physical_transfer_and_recalibration_software_module_not_hardware_certified';
+
+  const SENSOR_ARCHETYPES = Object.freeze({
+    optical_16x24: {
+      id: 'optical_16x24',
+      label: 'Optical High-Res (16x24 @ 1.2mm)',
+      rows: 24, cols: 16, pitch_mm: 1.2,
+      baseline_drift_Pa: 0, gain_scale: 1.0
+    },
+    uskin_4x4: {
+      id: 'uskin_4x4',
+      label: 'Magnetic uSkin (4x4 @ 4.7mm)',
+      rows: 4, cols: 4, pitch_mm: 4.7,
+      baseline_drift_Pa: 0, gain_scale: 1.0
+    },
+    fsr_6x8_aged: {
+      id: 'fsr_6x8_aged',
+      label: 'Aged FSR Pad (6x8 @ 3.0mm, Drift+Aging)',
+      rows: 8, cols: 6, pitch_mm: 3.0,
+      baseline_drift_Pa: 3200, gain_scale: 0.82
+    },
+    sparse_3x3_gain: {
+      id: 'sparse_3x3_gain',
+      label: 'Coarse Skin (3x3 @ 6.0mm, +22% Gain Err)',
+      rows: 3, cols: 3, pitch_mm: 6.0,
+      baseline_drift_Pa: 1800, gain_scale: 1.22
+    }
+  });
+
+  function round(v, d = 4) {
+    if (!Number.isFinite(v)) return null;
+    const f = 10 ** d;
+    return Math.round(v * f) / f;
+  }
+
+  function padSummary(pad) {
+    const rows = pad.p_Pa.length;
+    const cols = pad.p_Pa[0].length;
+    const d = pad.pitch_mm;
+    const cellArea = d * d * 1e-6;
+    const W = cols * d;
+    const H = rows * d;
+    let forceN = 0, peakPa = 0, mx = 0, my = 0;
+    for (let r = 0; r < rows; r++) {
+      const cy = -H / 2 + (r + 0.5) * d;
+      for (let c = 0; c < cols; c++) {
+        const p = pad.p_Pa[r][c];
+        if (!Number.isFinite(p) || p < 0) throw new Error('INVALID_PRESSURE_CELL');
+        const f = p * cellArea;
+        forceN += f;
+        mx += cxCoord(c, d, W) * f;
+        my += cy * f;
+        if (p > peakPa) peakPa = p;
+      }
+    }
+    return {
+      normal_N: forceN,
+      peak_Pa: peakPa,
+      cop_mm: forceN > 1e-9 ? [mx / forceN, my / forceN] : [0, 0]
+    };
+  }
+
+  function cxCoord(c, d, W) {
+    return -W / 2 + (c + 0.5) * d;
+  }
+
+  /**
+   * Exact 2D area-overlap (box-integral) conservative remapping onto a canonical
+   * physical millimeter grid. Strictly conserves total normal force whenever the
+   * source physical footprint lies inside the canonical window.
+   */
+  function projectPadToCanonical(pad, targetSpec = {}) {
+    if (!pad || !Array.isArray(pad.p_Pa) || !pad.p_Pa.length || !Array.isArray(pad.p_Pa[0])) {
+      throw new Error('INVALID_SOURCE_PAD');
+    }
+    const sRows = pad.p_Pa.length;
+    const sCols = pad.p_Pa[0].length;
+    const ds = Number(pad.pitch_mm);
+    if (!Number.isFinite(ds) || ds <= 0) throw new Error('INVALID_SOURCE_PITCH');
+
+    const tRows = Math.max(1, Math.trunc(Number(targetSpec.rows ?? 12)));
+    const tCols = Math.max(1, Math.trunc(Number(targetSpec.cols ?? 12)));
+    const dt = Number(targetSpec.pitch_mm ?? 2.5);
+    if (!Number.isFinite(dt) || dt <= 0) throw new Error('INVALID_TARGET_PITCH');
+
+    const Ws = sCols * ds, Hs = sRows * ds;
+    const Wt = tCols * dt, Ht = tRows * dt;
+    const forceGrid = Array.from({ length: tRows }, () => new Array(tCols).fill(0));
+
+    for (let r = 0; r < sRows; r++) {
+      const sy0 = -Hs / 2 + r * ds;
+      const sy1 = sy0 + ds;
+      const trStart = Math.max(0, Math.floor((sy0 + Ht / 2) / dt));
+      const trEnd = Math.min(tRows - 1, Math.floor((sy1 + Ht / 2 - 1e-12) / dt));
+      for (let c = 0; c < sCols; c++) {
+        const p = pad.p_Pa[r][c];
+        if (!Number.isFinite(p) || p < 0) throw new Error('INVALID_PRESSURE_CELL');
+        if (p === 0) continue;
+        const sx0 = -Ws / 2 + c * ds;
+        const sx1 = sx0 + ds;
+        const tcStart = Math.max(0, Math.floor((sx0 + Wt / 2) / dt));
+        const tcEnd = Math.min(tCols - 1, Math.floor((sx1 + Wt / 2 - 1e-12) / dt));
+        for (let tr = trStart; tr <= trEnd; tr++) {
+          const ty0 = -Ht / 2 + tr * dt;
+          const ty1 = ty0 + dt;
+          const ovY = Math.max(0, Math.min(sy1, ty1) - Math.max(sy0, ty0));
+          if (ovY <= 0) continue;
+          for (let tc = tcStart; tc <= tcEnd; tc++) {
+            const tx0 = -Wt / 2 + tc * dt;
+            const tx1 = tx0 + dt;
+            const ovX = Math.max(0, Math.min(sx1, tx1) - Math.max(sx0, tx0));
+            if (ovX <= 0) continue;
+            forceGrid[tr][tc] += p * (ovX * ovY * 1e-6);
+          }
+        }
+      }
+    }
+
+    const tCellArea = dt * dt * 1e-6;
+    const p_Pa = forceGrid.map(row => row.map(f => f / tCellArea));
+    const canonicalPad = {
+      id: pad.id || 'canonical',
+      pitch_mm: dt,
+      status: pad.status || 'ok',
+      p_Pa,
+      ...(pad.shear_N !== undefined ? { shear_N: pad.shear_N } : {}),
+      ...(pad.twist_Nmm !== undefined ? { twist_Nmm: pad.twist_Nmm } : {})
+    };
+
+    const srcStats = padSummary(pad);
+    const dstStats = padSummary(canonicalPad);
+    const forceErr = Math.abs(dstStats.normal_N - srcStats.normal_N);
+    const copShift = Math.hypot(
+      dstStats.cop_mm[0] - srcStats.cop_mm[0],
+      dstStats.cop_mm[1] - srcStats.cop_mm[1]
+    );
+
+    return {
+      pad: canonicalPad,
+      source_normal_N: srcStats.normal_N,
+      canonical_normal_N: dstStats.normal_N,
+      force_conservation_error_N: forceErr,
+      coverage_ratio: srcStats.normal_N > 1e-9 ? dstStats.normal_N / srcStats.normal_N : 1.0,
+      source_cop_mm: srcStats.cop_mm.map(v => round(v, 3)),
+      canonical_cop_mm: dstStats.cop_mm.map(v => round(v, 3)),
+      cop_shift_mm: round(copShift, 4),
+      source_peak_kPa: round(srcStats.peak_Pa / 1000, 2),
+      canonical_peak_kPa: round(dstStats.peak_Pa / 1000, 2),
+      disclaimer: DISCLAIMER
+    };
+  }
+
+  class OnlineRecalibrator {
+    constructor(opts = {}) {
+      this.gain_min = Number(opts.gain_min ?? 0.55);
+      this.gain_max = Number(opts.gain_max ?? 1.85);
+      this.max_unloaded_Pa = Number(opts.max_unloaded_Pa ?? 12000);
+      this.max_unloaded_std_Pa = Number(opts.max_unloaded_std_Pa ?? 2500);
+      this.drift_warn_Pa = Number(opts.drift_warn_Pa ?? 2500);
+      this.aging_warn_ratio = Number(opts.aging_warn_ratio ?? 0.12);
+      this.ema_alpha = Number(opts.ema_alpha ?? 0.5);
+      this.reset();
+    }
+
+    reset() {
+      this.baseline_Pa = null;
+      this.gain_factor = 1.0;
+      this.unloaded_samples = 0;
+      this.ref_samples = 0;
+      this.fault = null;
+    }
+
+    observeUnloaded(pad) {
+      if (!pad || !Array.isArray(pad.p_Pa) || !pad.p_Pa.length) {
+        this.fault = 'INVALID_UNLOADED_PAD';
+        return this.snapshot();
+      }
+      const flat = pad.p_Pa.flat();
+      if (!flat.every(v => Number.isFinite(v) && v >= 0)) {
+        this.fault = 'NON_FINITE_UNLOADED_CELL';
+        return this.snapshot();
+      }
+      const mean = flat.reduce((a, b) => a + b, 0) / flat.length;
+      const variance = flat.reduce((a, b) => a + (b - mean) ** 2, 0) / flat.length;
+      const std = Math.sqrt(variance);
+      const peak = Math.max(...flat);
+
+      // Refuse zeroing if localized contact load is present!
+      if (peak > this.max_unloaded_Pa || std > this.max_unloaded_std_Pa) {
+        return { ...this.snapshot(), accepted: false, reject_reason: 'CONTACT_DETECTED_REFUSE_ZERO' };
+      }
+
+      if (!this.baseline_Pa || this.baseline_Pa.length !== pad.p_Pa.length || this.baseline_Pa[0].length !== pad.p_Pa[0].length) {
+        this.baseline_Pa = pad.p_Pa.map(row => row.slice());
+      } else {
+        const a = this.ema_alpha;
+        for (let r = 0; r < pad.p_Pa.length; r++) {
+          for (let c = 0; c < pad.p_Pa[0].length; c++) {
+            this.baseline_Pa[r][c] = (1 - a) * this.baseline_Pa[r][c] + a * pad.p_Pa[r][c];
+          }
+        }
+      }
+      this.unloaded_samples += 1;
+      return { ...this.snapshot(), accepted: true, reject_reason: null };
+    }
+
+    observeReferenceLoad(pad, referenceNormalN) {
+      const refN = Number(referenceNormalN);
+      if (!Number.isFinite(refN) || refN < 0.1) {
+        this.fault = 'INVALID_REFERENCE_LOAD';
+        return this.snapshot();
+      }
+      const sub = this._subtractBaseline(pad);
+      const measuredN = padSummary(sub).normal_N;
+      if (!Number.isFinite(measuredN) || measuredN < 0.05) {
+        this.fault = 'ZERO_SIGNAL_UNDER_LOAD';
+        return this.snapshot();
+      }
+      const rawGain = refN / measuredN;
+      // Fail-closed: extreme gain drift indicates hardware failure, not elastomer aging
+      if (rawGain < this.gain_min || rawGain > this.gain_max) {
+        this.fault = 'GAIN_OUT_OF_SAFE_BOUNDS';
+        return this.snapshot();
+      }
+      this.gain_factor = this.ref_samples === 0
+        ? rawGain
+        : (0.4 * this.gain_factor + 0.6 * rawGain);
+      this.ref_samples += 1;
+      this.fault = null;
+      return this.snapshot();
+    }
+
+    _subtractBaseline(pad) {
+      const p_Pa = pad.p_Pa.map((row, r) => row.map((v, c) => {
+        const b = this.baseline_Pa?.[r]?.[c] ?? 0;
+        return Math.max(0, v - b);
+      }));
+      return { ...pad, p_Pa };
+    }
+
+    apply(pad) {
+      if (this.fault) {
+        return { valid: false, status: 'RECALIBRATION_FAULT', fault: this.fault, pad: null, disclaimer: DISCLAIMER };
+      }
+      const sub = this._subtractBaseline(pad);
+      const p_Pa = sub.p_Pa.map(row => row.map(v => v * this.gain_factor));
+      const snap = this.snapshot();
+      return {
+        valid: true,
+        status: snap.status,
+        fault: null,
+        gain_factor: snap.gain_factor,
+        max_baseline_Pa: snap.max_baseline_Pa,
+        pad: { ...pad, p_Pa },
+        disclaimer: DISCLAIMER
+      };
+    }
+
+    snapshot() {
+      const maxBase = this.baseline_Pa ? Math.max(...this.baseline_Pa.flat()) : 0;
+      const gainDev = Math.abs(this.gain_factor - 1.0);
+      let status = 'NOMINAL';
+      if (this.fault) status = 'RECALIBRATION_FAULT';
+      else if (gainDev > this.aging_warn_ratio || maxBase > this.drift_warn_Pa) status = 'ELASTOMER_AGING_WARN';
+      else if (this.unloaded_samples > 0 || this.ref_samples > 0) status = 'DRIFT_COMPENSATED';
+      return {
+        status,
+        fault: this.fault,
+        gain_factor: round(this.gain_factor, 4),
+        gain_deviation_pct: round(gainDev * 100, 1),
+        max_baseline_Pa: round(maxBase, 1),
+        unloaded_samples: this.unloaded_samples,
+        ref_samples: this.ref_samples,
+        disclaimer: DISCLAIMER
+      };
+    }
+  }
+
+  function synthesizePhysicalLoad(archetypeId, opts = {}) {
+    const arch = SENSOR_ARCHETYPES[archetypeId];
+    if (!arch) throw new Error(`Unknown sensor archetype: ${archetypeId}`);
+    const trueNormalN = Number(opts.true_normal_N ?? 4.2);
+    const copX = Number(opts.cop_x_mm ?? 1.8);
+    const copY = Number(opts.cop_y_mm ?? -1.2);
+    const sigma = Number(opts.sigma_mm ?? 4.2);
+    const applyImperfections = opts.apply_imperfections !== false;
+
+    const { rows, cols, pitch_mm: d } = arch;
+    const W = cols * d, H = rows * d;
+    const cellArea = d * d * 1e-6;
+    const weights = Array.from({ length: rows }, (_, r) => {
+      const y = -H / 2 + (r + 0.5) * d;
+      return Array.from({ length: cols }, (_, c) => {
+        const x = -W / 2 + (c + 0.5) * d;
+        return Math.exp(-(((x - copX) ** 2 + (y - copY) ** 2) / (2 * sigma * sigma)));
+      });
+    });
+    const wSum = weights.flat().reduce((a, b) => a + b, 0);
+    const scale = trueNormalN / Math.max(1e-12, wSum * cellArea);
+    const drift = applyImperfections ? arch.baseline_drift_Pa : 0;
+    const gain = applyImperfections ? arch.gain_scale : 1.0;
+
+    const p_Pa = weights.map(row => row.map(w => Math.max(0, (w * scale) * gain + drift)));
+    const unloaded_p_Pa = Array.from({ length: rows }, () => new Array(cols).fill(drift));
+    return {
+      archetype: arch,
+      loaded_pad: { id: arch.id, pitch_mm: d, status: 'ok', p_Pa, shear_N: [0.0, trueNormalN * 0.35] },
+      unloaded_pad: { id: arch.id, pitch_mm: d, status: 'ok', p_Pa: unloaded_p_Pa }
+    };
+  }
+
+  function runTransferBenchmark() {
+    const canonicalSpec = { rows: 12, cols: 12, pitch_mm: 2.5 };
+    const trueNormalN = 4.2;
+    const trueRequiredN = 3.6;
+    const sensors = [];
+
+    for (const id of Object.keys(SENSOR_ARCHETYPES)) {
+      const synth = synthesizePhysicalLoad(id, { true_normal_N: trueNormalN, cop_x_mm: 1.8, cop_y_mm: -1.2 });
+      const rawStats = padSummary(synth.loaded_pad);
+      const naiveErrN = Math.abs(rawStats.normal_N - trueNormalN);
+      const naiveDecisionOk = rawStats.normal_N >= trueRequiredN && naiveErrN < 0.25;
+
+      // Online zero-drift + reference-load recalibration + exact 2D box-integral canonical projection
+      const recal = new OnlineRecalibrator();
+      recal.observeUnloaded(synth.unloaded_pad);
+      const refSynth = synthesizePhysicalLoad(id, { true_normal_N: 3.0, cop_x_mm: 0, cop_y_mm: 0 });
+      recal.observeReferenceLoad(refSynth.loaded_pad, 3.0);
+      const comp = recal.apply(synth.loaded_pad);
+      const proj = projectPadToCanonical(comp.pad, canonicalSpec);
+      const xferErrN = Math.abs(proj.canonical_normal_N - trueNormalN);
+      const xferDecisionOk = proj.canonical_normal_N >= trueRequiredN && xferErrN < 0.05;
+
+      sensors.push({
+        id,
+        label: synth.archetype.label,
+        grid: `${synth.archetype.cols}x${synth.archetype.rows} @ ${synth.archetype.pitch_mm}mm`,
+        drift_Pa: synth.archetype.baseline_drift_Pa,
+        gain_scale: synth.archetype.gain_scale,
+        recal_status: comp.status,
+        recal_gain_hat: comp.gain_factor,
+        naive: {
+          measured_N: round(rawStats.normal_N, 3),
+          force_err_N: round(naiveErrN, 3),
+          decision_ok: naiveDecisionOk
+        },
+        canonical_transfer: {
+          measured_N: round(proj.canonical_normal_N, 4),
+          force_err_N: round(xferErrN, 6),
+          conservation_err_N: Number(proj.force_conservation_error_N.toExponential(2)),
+          cop_shift_mm: proj.cop_shift_mm,
+          decision_ok: xferDecisionOk
+        }
+      });
+    }
+
+    const naivePass = sensors.filter(s => s.naive.decision_ok).length;
+    const xferPass = sensors.filter(s => s.canonical_transfer.decision_ok).length;
+    const naiveMae = sensors.reduce((a, s) => a + s.naive.force_err_N, 0) / sensors.length;
+    const xferMae = sensors.reduce((a, s) => a + s.canonical_transfer.force_err_N, 0) / sensors.length;
+
+    return {
+      canonical_grid: `${canonicalSpec.cols}x${canonicalSpec.rows} @ ${canonicalSpec.pitch_mm}mm`,
+      true_normal_N: trueNormalN,
+      total_sensors: sensors.length,
+      summary: {
+        naive_transfer: {
+          passed: naivePass,
+          total: sensors.length,
+          agreement_pct: round(100 * naivePass / sensors.length, 1),
+          mean_force_mae_N: round(naiveMae, 3)
+        },
+        physical_canonical_transfer: {
+          passed: xferPass,
+          total: sensors.length,
+          agreement_pct: round(100 * xferPass / sensors.length, 1),
+          mean_force_mae_N: round(xferMae, 6)
+        }
+      },
+      sensors,
+      disclaimer: DISCLAIMER
+    };
+  }
+
+  return {
+    SENSOR_ARCHETYPES,
+    DISCLAIMER,
+    padSummary,
+    projectPadToCanonical,
+    OnlineRecalibrator,
+    synthesizePhysicalLoad,
+    runTransferBenchmark
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = Transfer;
+</script>
+<script>
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal, Exploration, WorldModel, Transfer */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -6238,6 +6661,7 @@ if (typeof module !== 'undefined') module.exports = WorldModel;
   let thermSim=null, thermSnap=null, thermTrace=[], thermShieldOut=null;
   let expSim=null, expSnap=null, expTrace=[];
   let wmSim=null, wmSnap=null, wmTrace=[], wmRefTrace=[];
+  let xferSim=null, xferSnap=null;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -6603,6 +7027,50 @@ if (typeof module !== 'undefined') module.exports = WorldModel;
     }
     ctx.fillStyle='#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='center';
     ctx.fillText('+0ms',rx+14,ry+rh+15);ctx.fillText('+100ms',rx+rw/2,ry+rh+15);ctx.fillText('+200ms',rx+rw-16,ry+rh+15);
+  }
+
+  function drawTransferPanel(snap){
+    const panel=$('xferPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const xfLabels={NOMINAL:'标定正常 (NOMINAL)',DRIFT_COMPENSATED:'零漂已补偿 (DRIFT_COMPENSATED)',
+      ELASTOMER_AGING_WARN:'检出弹性体老化 · 已补偿',RECALIBRATION_FAULT:'⚠ 增益超界 · fail-closed',UNCOMPENSATED:'⚠ 未再标定（朴素迁移）'};
+    txt('xfStatus',xfLabels[snap.status]??snap.status);
+    panel.dataset.alert=snap.force_err_N>0.25?'danger':(snap.status==='ELASTOMER_AGING_WARN'?'true':'false');
+    txt('xfRaw',`真值 ${fmt(snap.true_N,2)} N / 原始 ${fmt(snap.raw_N,3)} N`);
+    txt('xfCanon',`${fmt(snap.proj.canonical_normal_N,3)} N（误差 ${fmt(snap.force_err_N,4)} N）`);
+    txt('xfConsErr',`${snap.proj.force_conservation_error_N.toExponential(1)} N`);
+    txt('xfCop',`${fmt(snap.proj.cop_shift_mm,2)} mm`);
+    txt('xfGain',snap.recal_on?`×${fmt(snap.gain_factor,3)} / 零漂 ${fmt(snap.max_baseline_Pa/1000,2)} kPa`:'未启用补偿（×1.000）');
+    txt('xfAgree',snap.force_err_N<0.05?'通过（跨传感器策略一致）':`偏差 ${fmt(snap.force_err_N,3)} N（策略漂移）`);
+    const sem=Semantic.tokenizeStep({result,transfer:{status:snap.status,gain_factor:snap.gain_factor}});
+    txt('xfTokens',sem.token_string);
+
+    const cv=$('xferCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    const drawHeat=(pad,ox,oy,box,title,sub)=>{
+      const rows=pad.p_Pa.length, cols=pad.p_Pa[0].length;
+      const cw=box/cols, ch=box/rows;
+      ctx.fillStyle='#506666';ctx.font='600 11.5px sans-serif';ctx.textAlign='center';
+      ctx.fillText(title,ox+box/2,oy-10);
+      for(let r=0;r<rows;r++){
+        for(let c=0;c<cols;c++){
+          const ci=Math.min(255,Math.max(0,Math.round((pad.p_Pa[r][c]/100000)*255)));
+          ctx.fillStyle=colors[ci];
+          ctx.fillRect(ox+c*cw,oy+r*ch,Math.ceil(cw),Math.ceil(ch));
+        }
+      }
+      ctx.strokeStyle='#b9c8c4';ctx.strokeRect(ox,oy,box,box);
+      ctx.fillStyle='#3d5555';ctx.font='11px Consolas, monospace';ctx.textAlign='center';
+      ctx.fillText(sub,ox+box/2,oy+box+18);
+    };
+    drawHeat(snap.raw_pad,32,42,216,`源传感器 (${snap.arch.cols}×${snap.arch.rows} @ ${snap.arch.pitch_mm}mm)`,`原始合力 ${fmt(snap.raw_N,3)} N`);
+    ctx.fillStyle='#147a72';ctx.font='600 11px sans-serif';ctx.textAlign='center';
+    ctx.fillText('2D 盒积分',320,136);
+    ctx.fillText(snap.recal_on?'+ 再标定':'(无再标定)',320,152);
+    ctx.strokeStyle='#147a72';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(266,166);ctx.lineTo(368,166);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(362,160);ctx.lineTo(372,166);ctx.lineTo(362,172);ctx.fill();
+    drawHeat(snap.proj.pad,392,42,216,'规范物理网格 (12×12 @ 2.5mm)',`投影合力 ${fmt(snap.proj.canonical_normal_N,3)} N`);
   }
 
   function drawCablePanel(snap){
@@ -7708,9 +8176,9 @@ if (typeof module !== 'undefined') module.exports = WorldModel;
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -7725,6 +8193,7 @@ if (typeof module !== 'undefined') module.exports = WorldModel;
     drawThermalPanel(!data && scene===23 ? thermSnap : null, !data && scene===23 ? thermShieldOut : null);
     drawExplorePanel(!data && scene===24 ? expSnap : null);
     drawWorldModelPanel(!data && scene===25 ? wmSnap : null);
+    drawTransferPanel(!data && scene===26 ? xferSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -7994,6 +8463,33 @@ if (typeof module !== 'undefined') module.exports = WorldModel;
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===26 && xferSim){
+      const s=xferSim;
+      const tMs=s.stepIdx*25;
+      const trueN=4.2+0.4*Math.sin(s.stepIdx*0.12);
+      const copX=1.8*Math.cos(s.stepIdx*0.09), copY=-1.2*Math.sin(s.stepIdx*0.09);
+      const synth=Transfer.synthesizePhysicalLoad(s.sensorId,{true_normal_N:trueN,cop_x_mm:copX,cop_y_mm:copY});
+      const rawN=Transfer.padSummary(synth.loaded_pad).normal_N;
+      let padIn=synth.loaded_pad, status='UNCOMPENSATED', gainFactor=1.0, maxBase=0;
+      if(s.recalOn){
+        const comp=s.recal.apply(synth.loaded_pad);
+        padIn=comp.pad;status=comp.status;gainFactor=comp.gain_factor;maxBase=comp.max_baseline_Pa;
+      }
+      const proj=Transfer.projectPadToCanonical(padIn,{rows:12,cols:12,pitch_mm:2.5});
+      const errN=Math.abs(proj.canonical_normal_N-trueN);
+      xferSnap={arch:synth.archetype,raw_pad:synth.loaded_pad,raw_N:rawN,true_N:trueN,proj,status,gain_factor:gainFactor,max_baseline_Pa:maxBase,recal_on:s.recalOn,force_err_N:errN};
+      s.stepIdx+=1;
+      t=tMs;q=proj.canonical_normal_N;
+      const shearSide=trueN*0.35;
+      current={t_ms:t,phase:'free',slip:false,load_N:shearSide*2,pads:[
+        {...proj.pad,id:'L',shear_N:[0,shearSide]},
+        {...proj.pad,id:'R',shear_N:[0,shearSide]}
+      ]};
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -8024,7 +8520,7 @@ if (typeof module !== 'undefined') module.exports = WorldModel;
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;expSim=null;expSnap=null;expTrace=[];wmSim=null;wmSnap=null;wmTrace=[];wmRefTrace=[];
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;expSim=null;expSnap=null;expTrace=[];wmSim=null;wmSnap=null;wmTrace=[];wmRefTrace=[];xferSim=null;xferSnap=null;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -8039,6 +8535,7 @@ if (typeof module !== 'undefined') module.exports = WorldModel;
     $('thermalControls').hidden=scene!==23;
     $('exploreControls').hidden=scene!==24;
     $('wmControls').hidden=scene!==25;
+    $('xferControls').hidden=scene!==26;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -8059,7 +8556,18 @@ if (typeof module !== 'undefined') module.exports = WorldModel;
       scene===23 ? '瞬态热触觉材质辨识与防烫：加热指腹（34°C）触碰不同热蓄积系数物体时，依据双体瞬态导热模型推断候选材质档位；无温差时诚实拒识，遇 72°C 热咖啡杯立即触发高温警报并联动 CBF 护盾硬否决。' :
       scene===24 ? '主动触觉探索与轮廓重建：无视觉环境下用环形高斯过程实时融合 12 次盲触采样，对比「GP 信息增益 NBV」与「随机/顺序扫描」的轮廓误差与不确定性收敛速度，自动避开马克杯把手并推荐安全对向抓握轴。' :
       scene===25 ? '短视界触觉预测世界模型（75 ms 执行时延）：滑动窗回归保守预测增载与摩擦衰减，结合 Smith Predictor 在途指令管线向后推演 200 ms 扇形风险带，提前抢先补力防止掉落与过压；尖点冲突时严格 fail-closed 输出 null。' :
+      scene===26 ? '跨传感器物理域迁移与在线再标定：通过精确 2D 面积重叠盒积分将任意异构触觉阵列（16×24 光学 / 4×4 uSkin / 老化漂移 FSR / 增益偏差皮肤）投影至统一 12×12 @ 2.5 mm 规范网格（法向力守恒误差 < 1e-9 N），取消勾选再标定可直观对比朴素迁移偏差。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===26){
+      const sensorId=$('xferSensor').value, recalOn=$('xferRecal').checked;
+      const recal=new Transfer.OnlineRecalibrator();
+      const s0=Transfer.synthesizePhysicalLoad(sensorId,{true_normal_N:3.0,cop_x_mm:0,cop_y_mm:0});
+      recal.observeUnloaded(s0.unloaded_pad);
+      recal.observeReferenceLoad(s0.loaded_pad,3.0);
+      xferSim={sensorId,recalOn,recal,stepIdx:0};
+      cfg={model:'pinch',load_N:2.94,mu:0.60,factor:1.4,limit_N:10,limit_Pa:140000,rate_N_s:4};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===25){
       const scId=$('wmScenario').value, pol=$('wmPolicy').value;
       const sc=WorldModel.SCENARIOS[scId];
@@ -8212,6 +8720,8 @@ if (typeof module !== 'undefined') module.exports = WorldModel;
   $('exploreStrategy').onchange=init;
   $('wmScenario').onchange=init;
   $('wmPolicy').onchange=init;
+  $('xferSensor').onchange=init;
+  $('xferRecal').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -8265,7 +8775,7 @@ if (typeof module !== 'undefined') module.exports = WorldModel;
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

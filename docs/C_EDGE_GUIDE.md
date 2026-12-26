@@ -12,10 +12,11 @@
 
 ---
 
-## 2. 五个核心入口函数
+## 2. 六个核心入口函数
 
 | API | 对应 JS 内核 | 适用场景 |
 |---|---|---|
+| `tgl_project_canonical(src, ..., dst, ...)` | `Transfer.projectPadToCanonical()` | 异构触觉阵列精确 2D 面积重叠盒积分重映射（法向力守恒误差 `< 1e-9 N`） |
 | `tgl_pad_features(&in, &out)` | `Grip.features()` | 任意单触面网格积分、峰压、有效面积、压力中心 CoP、边缘占比与印迹形态 |
 | `tgl_pinch_step(&cfg, pads, ...)` | `Grip.Advisor` (`pinch`) | 双指平行夹爪快速集成（2 触面） |
 | `tgl_multifinger_step(&cfg, pads, ...)` | `Grip.Advisor` (`tripod` / `multifinger`) | 2–16 指对向灵巧手（支持逐指 `limit_N` / `limit_Pa` / `mu` / `torsion_radius_mm` 抗扭预算与 `uncertainty_N`） |

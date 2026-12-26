@@ -9,6 +9,7 @@ const Grip = require('../src/grip');
 const Lab = require('../src/lab');
 const Shield = require('../src/shield');
 const WorldModel = require('../src/worldmodel');
+const Transfer = require('../src/transfer');
 
 const root = path.resolve(__dirname, '..');
 const headerDir = path.join(root, 'bridges');
@@ -208,6 +209,15 @@ ${dexFrameC}
     tgl_worldmodel_observe(&wm, 5000.0, 4.2, 1.5, 0.42, 60.0, 0, &f2);
     printf("WM_RIM %d %d %d %d\\n", firstInf, rCrush, (int)f1.reason, (int)f2.reason);
   }
+
+  /* Exact 2D area-overlap cross-sensor canonical projection parity (4x4 uSkin -> 12x12 @ 2.5mm) */
+  {
+    double uskin[16] = { ${Transfer.synthesizePhysicalLoad('uskin_4x4', { true_normal_N: 4.2, apply_imperfections: false }).loaded_pad.p_Pa.flat().join(', ')} };
+    double canon[144];
+    tgl_project_stats_t pstats;
+    int pok = tgl_project_canonical(uskin, 4, 4, 4.7, canon, 12, 12, 2.5, &pstats);
+    printf("PROJ %d %.12f %.12f %.12e %.6f\\n", pok, pstats.source_normal_N, pstats.canonical_normal_N, pstats.force_conservation_error_N, canon[77]);
+  }
   return 0;
 }
 `;
@@ -282,6 +292,16 @@ ${dexFrameC}
     assert.equal(Number(wmRim[2]), 0, 'C99 rim conflict must have 0 overpressure frames');
     assert.equal(Number(wmRim[3]), 2, 'NON_MONOTONIC_TIME fault');
     assert.equal(Number(wmRim[4]), 3, 'STALE_GAP fault');
+
+    // Verify exact 2D area-conserving canonical projection parity (<1e-9 N & exact cell pressure match)
+    const jsUskin = Transfer.synthesizePhysicalLoad('uskin_4x4', { true_normal_N: 4.2, apply_imperfections: false });
+    const jsProj = Transfer.projectPadToCanonical(jsUskin.loaded_pad, { rows: 12, cols: 12, pitch_mm: 2.5 });
+    const pParts = lines[11].split(' ');
+    assert.equal(pParts[0], 'PROJ');
+    assert.equal(Number(pParts[1]), 1);
+    assert.ok(Number(pParts[4]) < 1e-9, `C99 projection conservation err ${pParts[4]}`);
+    assert.ok(Math.abs(Number(pParts[3]) - jsProj.canonical_normal_N) < 1e-9);
+    assert.ok(Math.abs(Number(pParts[5]) - jsProj.pad.p_Pa[6][5]) < 1e-4, 'C99 vs JS canonical cell pressure match');
 
     // Verify C++17 warning-free compilation (note: replace C99 compound literal in C++ harness)
     if (hasCompiler('g++')) {

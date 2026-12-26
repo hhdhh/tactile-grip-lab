@@ -755,7 +755,20 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(wmDone.overflow,false,'horizontal overflow in worldmodel MPC preset');
     if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-worldmodel-mpc.png'),true);
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 26 offline presets');
+    // Verify Cross-Sensor Area-Conserving Transfer & Recalibration preset (26): 0 error & <XFER:...> token!
+    await tab.evalJS(`document.querySelector('button[data-scene="26"]').click(); true`);
+    const xferOk=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('xferPanel');
+      const st=document.getElementById('xfStatus')?.textContent||'';
+      const tok=document.getElementById('xfTokens')?.textContent||'';
+      const agree=document.getElementById('xfAgree')?.textContent||'';
+      if(!panel || panel.hidden || !agree.includes('策略一致') || !tok.includes('<XFER:'))return null;
+      return {st,tok,agree,consErr:document.getElementById('xfConsErr')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),4000,'cross-sensor transfer preset calibrated');
+    assert.equal(xferOk.overflow,false,'horizontal overflow in cross-sensor transfer preset');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-transfer-recal.png'),true);
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 27 offline presets');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -798,6 +811,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         thermal_aluminum:thAl.br,thermal_hot:thHot.br,
         explore_nbv_rmse:expDone.rmse,explore_nbv_grasp:expDone.grasp,
         worldmodel_mpc_status:wmDone.st,worldmodel_mpc_outcome:wmDone.out,
+        transfer_status:xferOk.st,transfer_cons_err:xferOk.consErr,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});

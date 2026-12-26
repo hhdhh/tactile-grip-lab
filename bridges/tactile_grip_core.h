@@ -956,6 +956,102 @@ static inline void tgl_worldmodel_observe(
   out->mu_rate_neg_per_s = mu_rate_neg;
 }
 
+/* ---------- Exact 2D Area-Overlap Conservative Cross-Sensor Projection ---------- */
+
+typedef struct {
+  int valid;
+  double source_normal_N;
+  double canonical_normal_N;
+  double force_conservation_error_N;
+  double coverage_ratio;
+} tgl_project_stats_t;
+
+static inline int tgl_project_canonical(
+  const double *src_p_Pa,
+  int s_rows,
+  int s_cols,
+  double ds_mm,
+  double *dst_p_Pa,
+  int t_rows,
+  int t_cols,
+  double dt_mm,
+  tgl_project_stats_t *stats
+) {
+  int r, c, tr, tc, total_dst;
+  double ws, hs, wt, ht, s_area, t_area, f_in = 0.0, f_out = 0.0;
+
+  if (stats) {
+    stats->valid = 0;
+    stats->source_normal_N = 0.0;
+    stats->canonical_normal_N = 0.0;
+    stats->force_conservation_error_N = 0.0;
+    stats->coverage_ratio = 0.0;
+  }
+  if (!src_p_Pa || !dst_p_Pa || s_rows <= 0 || s_cols <= 0 || t_rows <= 0 || t_cols <= 0) return 0;
+  if (s_rows > 256 || s_cols > 256 || t_rows > 256 || t_cols > 256) return 0;
+  if (!tgl_isfinite_range(ds_mm, 0.001, 1000.0) || !tgl_isfinite_range(dt_mm, 0.001, 1000.0)) return 0;
+
+  total_dst = t_rows * t_cols;
+  for (r = 0; r < total_dst; r++) dst_p_Pa[r] = 0.0;
+
+  ws = (double)s_cols * ds_mm;
+  hs = (double)s_rows * ds_mm;
+  wt = (double)t_cols * dt_mm;
+  ht = (double)t_rows * dt_mm;
+  s_area = ds_mm * ds_mm * 1e-6;
+  t_area = dt_mm * dt_mm * 1e-6;
+
+  for (r = 0; r < s_rows; r++) {
+    double sy0 = -hs * 0.5 + (double)r * ds_mm;
+    double sy1 = sy0 + ds_mm;
+    int tr_start = (int)floor((sy0 + ht * 0.5) / dt_mm);
+    int tr_end = (int)floor((sy1 + ht * 0.5 - 1e-12) / dt_mm);
+    if (tr_start < 0) tr_start = 0;
+    if (tr_end >= t_rows) tr_end = t_rows - 1;
+    for (c = 0; c < s_cols; c++) {
+      double p = src_p_Pa[r * s_cols + c];
+      double sx0, sx1;
+      int tc_start, tc_end;
+      if (!tgl_isfinite_range(p, 0.0, 1e9)) return 0;
+      f_in += p * s_area;
+      if (p == 0.0) continue;
+      sx0 = -ws * 0.5 + (double)c * ds_mm;
+      sx1 = sx0 + ds_mm;
+      tc_start = (int)floor((sx0 + wt * 0.5) / dt_mm);
+      tc_end = (int)floor((sx1 + wt * 0.5 - 1e-12) / dt_mm);
+      if (tc_start < 0) tc_start = 0;
+      if (tc_end >= t_cols) tc_end = t_cols - 1;
+      for (tr = tr_start; tr <= tr_end; tr++) {
+        double ty0 = -ht * 0.5 + (double)tr * dt_mm;
+        double ty1 = ty0 + dt_mm;
+        double ov_y = (sy1 < ty1 ? sy1 : ty1) - (sy0 > ty0 ? sy0 : ty0);
+        if (ov_y <= 0.0) continue;
+        for (tc = tc_start; tc <= tc_end; tc++) {
+          double tx0 = -wt * 0.5 + (double)tc * dt_mm;
+          double tx1 = tx0 + dt_mm;
+          double ov_x = (sx1 < tx1 ? sx1 : tx1) - (sx0 > tx0 ? sx0 : tx0);
+          if (ov_x <= 0.0) continue;
+          dst_p_Pa[tr * t_cols + tc] += p * (ov_x * ov_y * 1e-6);
+        }
+      }
+    }
+  }
+
+  for (r = 0; r < total_dst; r++) {
+    f_out += dst_p_Pa[r];
+    dst_p_Pa[r] /= t_area;
+  }
+
+  if (stats) {
+    stats->valid = 1;
+    stats->source_normal_N = f_in;
+    stats->canonical_normal_N = f_out;
+    stats->force_conservation_error_N = fabs(f_out - f_in);
+    stats->coverage_ratio = f_in > 1e-9 ? (f_out / f_in) : 1.0;
+  }
+  return 1;
+}
+
 #ifdef __cplusplus
 }
 #endif
