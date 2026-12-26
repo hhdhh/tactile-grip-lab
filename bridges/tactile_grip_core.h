@@ -610,6 +610,352 @@ static inline void tgl_shield_filter(
   out->status = out->intervened ? TGL_SHIELD_CLAMPED : TGL_SHIELD_PASS;
 }
 
+/* ---------- Short-Horizon Predictive World Model & Smith-Predictor MPC ---------- */
+
+#define TGL_WM_MAX_WINDOW 20
+#define TGL_WM_MAX_PIPELINE 24
+
+typedef enum {
+  TGL_WM_SAFE = 0,
+  TGL_WM_PREDICTIVE_SLIP_IMMINENT = 1,
+  TGL_WM_PREDICTIVE_OVERPRESSURE = 2,
+  TGL_WM_HORIZON_INFEASIBLE = 3,
+  TGL_WM_FAULT = 4
+} tgl_wm_status_t;
+
+typedef enum {
+  TGL_WM_REASON_NONE = 0,
+  TGL_WM_REASON_INVALID_OBS = 1,
+  TGL_WM_REASON_NON_MONOTONIC = 2,
+  TGL_WM_REASON_STALE_GAP = 3,
+  TGL_WM_REASON_SLIP_VS_OVERPRESSURE = 4,
+  TGL_WM_REASON_SLEW_UNREACHABLE = 5,
+  TGL_WM_REASON_PEAK_LIMIT = 6
+} tgl_wm_reason_t;
+
+typedef struct {
+  double dt_ms;
+  int horizon_steps;
+  int window_size;
+  double max_gap_ms;
+  double latency_ms;
+  double safety_factor;
+  double max_force_N;
+  double peak_limit_kPa;
+  double max_rate_N_s;
+  double damping_rate_s;
+} tgl_wm_config_t;
+
+typedef struct {
+  double t_ms;
+  double normal_N;
+  double shear_N;
+  double mu_safe;
+  double peak_kPa;
+} tgl_wm_sample_t;
+
+typedef struct {
+  tgl_wm_config_t cfg;
+  tgl_wm_sample_t history[TGL_WM_MAX_WINDOW];
+  int history_len;
+  double cmd_pipeline[TGL_WM_MAX_PIPELINE];
+  int pipeline_len;
+  int has_alpha;
+  double alpha_ema;
+  int has_last_t;
+  double last_t_ms;
+} tgl_worldmodel_t;
+
+typedef struct {
+  tgl_wm_status_t status;
+  tgl_wm_reason_t reason;
+  int recommended_N_valid; /* 0 = fail-closed (never means release/zero!) */
+  double recommended_N;
+  int has_tts;
+  int tts_ms;
+  double current_reserve_N;
+  double min_hold_reserve_N;
+  double min_mpc_reserve_N;
+  double force_ceiling_N;
+  double shear_rate_pos_N_s;
+  double mu_rate_neg_per_s;
+} tgl_wm_result_t;
+
+static inline double tgl_clamp(double v, double lo, double hi) {
+  return v < lo ? lo : (v > hi ? hi : v);
+}
+
+static inline void tgl_worldmodel_init(tgl_worldmodel_t *wm, const tgl_wm_config_t *cfg) {
+  if (!wm) return;
+  if (cfg) {
+    wm->cfg = *cfg;
+  } else {
+    wm->cfg.dt_ms = 25.0;
+    wm->cfg.horizon_steps = 8;
+    wm->cfg.window_size = 6;
+    wm->cfg.max_gap_ms = 150.0;
+    wm->cfg.latency_ms = 75.0;
+    wm->cfg.safety_factor = 1.25;
+    wm->cfg.max_force_N = 12.0;
+    wm->cfg.peak_limit_kPa = 180.0;
+    wm->cfg.max_rate_N_s = 12.0;
+    wm->cfg.damping_rate_s = 1.2;
+  }
+  if (wm->cfg.horizon_steps < 3) wm->cfg.horizon_steps = 3;
+  if (wm->cfg.horizon_steps > 20) wm->cfg.horizon_steps = 20;
+  if (wm->cfg.window_size < 3) wm->cfg.window_size = 3;
+  if (wm->cfg.window_size > TGL_WM_MAX_WINDOW) wm->cfg.window_size = TGL_WM_MAX_WINDOW;
+  wm->history_len = 0;
+  wm->pipeline_len = 0;
+  wm->has_alpha = 0;
+  wm->alpha_ema = 14.0;
+  wm->has_last_t = 0;
+  wm->last_t_ms = 0.0;
+}
+
+static inline void tgl_wm_fit_linear(const tgl_wm_sample_t *s, int n, int field, double *slope_out, double *std_out) {
+  int i;
+  double t_last, sw = 0.0, st = 0.0, sy = 0.0, stt = 0.0, sty = 0.0, denom, slope, intercept, sse = 0.0;
+  if (n < 2) {
+    *slope_out = 0.0;
+    *std_out = 0.0;
+    return;
+  }
+  t_last = s[n - 1].t_ms;
+  for (i = 0; i < n; i++) {
+    double w = 1.0 + (double)i * 0.5;
+    double tau = (s[i].t_ms - t_last) / 1000.0;
+    double y = (field == 0) ? s[i].shear_N : s[i].mu_safe;
+    sw += w;
+    st += w * tau;
+    sy += w * y;
+    stt += w * tau * tau;
+    sty += w * tau * y;
+  }
+  denom = sw * stt - st * st;
+  if (fabs(denom) < 1e-12) {
+    *slope_out = 0.0;
+    *std_out = 0.0;
+    return;
+  }
+  slope = (sw * sty - st * sy) / denom;
+  intercept = (sy - slope * st) / sw;
+  for (i = 0; i < n; i++) {
+    double tau = (s[i].t_ms - t_last) / 1000.0;
+    double y = (field == 0) ? s[i].shear_N : s[i].mu_safe;
+    double err = y - (intercept + slope * tau);
+    sse += err * err;
+  }
+  *slope_out = slope;
+  *std_out = (n > 2) ? sqrt(sse / (double)(n - 2)) : 0.0;
+}
+
+static inline void tgl_worldmodel_observe(
+  tgl_worldmodel_t *wm,
+  double t_ms,
+  double normal_N,
+  double shear_N,
+  double mu_safe,
+  double peak_kPa,
+  int supported,
+  tgl_wm_result_t *out
+) {
+  int i, k, delay_steps, active_start, active_len, horizon_infeasible = 0;
+  double inst_alpha, t_slope, t_std, mu_slope, mu_std;
+  double shear_rate_pos, mu_rate_neg, sigma_T, n_ceil_p, n_ceil;
+  double dt_s, max_step, pred_n_after_delay, cur_res, min_hold_res, max_safe_req;
+  double prev_hold_res, backward_mpc, sim_n, mpc_min_res;
+  tgl_wm_reason_t inf_reason = TGL_WM_REASON_NONE;
+  double h_pred_T[20], h_pred_mu[20];
+
+  if (!wm || !out) return;
+  out->status = TGL_WM_FAULT;
+  out->reason = TGL_WM_REASON_INVALID_OBS;
+  out->recommended_N_valid = 0;
+  out->recommended_N = 0.0;
+  out->has_tts = 0;
+  out->tts_ms = 0;
+  out->current_reserve_N = 0.0;
+  out->min_hold_reserve_N = 0.0;
+  out->min_mpc_reserve_N = 0.0;
+  out->force_ceiling_N = 0.0;
+  out->shear_rate_pos_N_s = 0.0;
+  out->mu_rate_neg_per_s = 0.0;
+
+  if (!isfinite(t_ms) || !isfinite(normal_N) || normal_N < 0.0 ||
+      !isfinite(shear_N) || shear_N < 0.0 || !isfinite(mu_safe) || mu_safe <= 0.02 ||
+      !isfinite(peak_kPa) || peak_kPa < 0.0) {
+    return;
+  }
+
+  if (wm->has_last_t) {
+    double dt = t_ms - wm->last_t_ms;
+    if (dt <= 0.0) { out->reason = TGL_WM_REASON_NON_MONOTONIC; return; }
+    if (dt > wm->cfg.max_gap_ms) { out->reason = TGL_WM_REASON_STALE_GAP; return; }
+  }
+  wm->has_last_t = 1;
+  wm->last_t_ms = t_ms;
+
+  inst_alpha = normal_N > 0.25 ? (peak_kPa / normal_N) : (wm->has_alpha ? wm->alpha_ema : 14.0);
+  wm->alpha_ema = wm->has_alpha ? (0.65 * wm->alpha_ema + 0.35 * inst_alpha) : inst_alpha;
+  wm->has_alpha = 1;
+
+  if (wm->history_len == wm->cfg.window_size) {
+    for (i = 1; i < wm->history_len; i++) wm->history[i - 1] = wm->history[i];
+    wm->history_len--;
+  }
+  wm->history[wm->history_len].t_ms = t_ms;
+  wm->history[wm->history_len].normal_N = normal_N;
+  wm->history[wm->history_len].shear_N = shear_N;
+  wm->history[wm->history_len].mu_safe = mu_safe;
+  wm->history[wm->history_len].peak_kPa = peak_kPa;
+  wm->history_len++;
+
+  tgl_wm_fit_linear(wm->history, wm->history_len, 0, &t_slope, &t_std);
+  tgl_wm_fit_linear(wm->history, wm->history_len, 1, &mu_slope, &mu_std);
+  (void)mu_std;
+
+  shear_rate_pos = tgl_clamp(t_slope > 0.0 ? t_slope : 0.0, 0.0, 25.0);
+  mu_rate_neg = tgl_clamp(mu_slope < 0.0 ? mu_slope : 0.0, -2.0, 0.0);
+  sigma_T = t_std < 0.6 ? t_std : 0.6;
+
+  n_ceil_p = wm->cfg.peak_limit_kPa / (wm->alpha_ema > 1e-3 ? wm->alpha_ema : 1e-3);
+  n_ceil = wm->cfg.max_force_N < n_ceil_p ? wm->cfg.max_force_N : n_ceil_p;
+
+  dt_s = wm->cfg.dt_ms / 1000.0;
+  max_step = wm->cfg.max_rate_N_s * dt_s;
+  delay_steps = (int)floor(wm->cfg.latency_ms / wm->cfg.dt_ms + 0.5);
+  if (delay_steps < 0) delay_steps = 0;
+  if (delay_steps > TGL_WM_MAX_PIPELINE - 2) delay_steps = TGL_WM_MAX_PIPELINE - 2;
+
+  /* Smith Predictor: propagate in-flight queued commands through slew limit */
+  pred_n_after_delay = normal_N;
+  active_len = wm->pipeline_len < delay_steps ? wm->pipeline_len : delay_steps;
+  active_start = wm->pipeline_len - active_len;
+  for (i = 0; i < active_len; i++) {
+    pred_n_after_delay = tgl_clamp(wm->cmd_pipeline[active_start + i],
+      pred_n_after_delay - max_step, pred_n_after_delay + max_step);
+  }
+
+  cur_res = mu_safe * normal_N - shear_N;
+  min_hold_res = cur_res;
+  max_safe_req = (wm->cfg.safety_factor * shear_N) / mu_safe;
+  prev_hold_res = cur_res;
+  backward_mpc = max_safe_req;
+  if (cur_res <= 0.0) { out->has_tts = 1; out->tts_ms = 0; }
+
+  for (k = 1; k <= wm->cfg.horizon_steps; k++) {
+    double tau_s = (double)k * dt_s;
+    double tau_eff = wm->cfg.damping_rate_s > 0.0
+      ? (1.0 - exp(-wm->cfg.damping_rate_s * tau_s)) / wm->cfg.damping_rate_s
+      : tau_s;
+    double pred_T = shear_N + shear_rate_pos * tau_eff + 1.25 * sigma_T;
+    double pred_mu = mu_safe + mu_rate_neg * tau_eff;
+    double hold_res, hard_req, safe_req, req_now, max_reach;
+    int actionable, reach_steps;
+    if (pred_T < 0.0) pred_T = 0.0;
+    if (pred_mu < 0.08) pred_mu = 0.08;
+    h_pred_T[k - 1] = pred_T;
+    h_pred_mu[k - 1] = pred_mu;
+
+    hold_res = pred_mu * normal_N - pred_T;
+    hard_req = pred_T / pred_mu;
+    safe_req = (wm->cfg.safety_factor * pred_T) / pred_mu;
+    if (hold_res < min_hold_res) min_hold_res = hold_res;
+    if (safe_req > max_safe_req) max_safe_req = safe_req;
+
+    if (!out->has_tts && hold_res <= 0.0) {
+      double denom_r = prev_hold_res - hold_res;
+      double frac = prev_hold_res > 0.0 ? prev_hold_res / (denom_r > 1e-6 ? denom_r : 1e-6) : 0.0;
+      frac = tgl_clamp(frac, 0.0, 1.0);
+      out->has_tts = 1;
+      out->tts_ms = (int)floor((((double)(k - 1) + frac) * wm->cfg.dt_ms) + 0.5);
+    }
+    prev_hold_res = hold_res;
+
+    if (hard_req > n_ceil + 1e-6) {
+      horizon_infeasible = 1;
+      inf_reason = TGL_WM_REASON_SLIP_VS_OVERPRESSURE;
+    }
+
+    actionable = k - delay_steps - 1;
+    if (actionable < 0) actionable = 0;
+    req_now = safe_req - (double)actionable * max_step;
+    if (req_now > backward_mpc) backward_mpc = req_now;
+
+    reach_steps = k - delay_steps;
+    if (reach_steps < 1) reach_steps = 1;
+    max_reach = pred_n_after_delay + (double)reach_steps * max_step;
+    if (max_reach > n_ceil) max_reach = n_ceil;
+    if (k == wm->cfg.horizon_steps && hard_req > max_reach + 0.45) {
+      horizon_infeasible = 1;
+      if (inf_reason == TGL_WM_REASON_NONE) inf_reason = TGL_WM_REASON_SLEW_UNREACHABLE;
+    }
+  }
+
+  if (peak_kPa > wm->cfg.peak_limit_kPa + 1e-3) {
+    horizon_infeasible = 1;
+    inf_reason = TGL_WM_REASON_PEAK_LIMIT;
+  }
+
+  {
+    double push_cmd;
+    int max_pipe = delay_steps + 2;
+    if (max_pipe < 1) max_pipe = 1;
+    if (max_pipe > TGL_WM_MAX_PIPELINE) max_pipe = TGL_WM_MAX_PIPELINE;
+
+    if (horizon_infeasible) {
+      out->status = TGL_WM_HORIZON_INFEASIBLE;
+      out->reason = inf_reason;
+      out->recommended_N_valid = 0;
+      push_cmd = pred_n_after_delay < n_ceil ? pred_n_after_delay : n_ceil;
+    } else {
+      double desired = max_safe_req > backward_mpc ? max_safe_req : backward_mpc;
+      double next_N;
+      if (desired > n_ceil) desired = n_ceil;
+      next_N = tgl_clamp(desired, pred_n_after_delay - max_step, pred_n_after_delay + max_step);
+      if (!supported && next_N < pred_n_after_delay) next_N = pred_n_after_delay;
+      if (next_N > n_ceil) next_N = n_ceil;
+      out->recommended_N = next_N;
+      out->recommended_N_valid = 1;
+      out->reason = TGL_WM_REASON_NONE;
+      push_cmd = next_N;
+      if (out->has_tts) out->status = TGL_WM_PREDICTIVE_SLIP_IMMINENT;
+      else if (wm->alpha_ema * next_N >= wm->cfg.peak_limit_kPa * 0.92) out->status = TGL_WM_PREDICTIVE_OVERPRESSURE;
+      else out->status = TGL_WM_SAFE;
+    }
+
+    if (wm->pipeline_len >= max_pipe) {
+      for (i = 1; i < wm->pipeline_len; i++) wm->cmd_pipeline[i - 1] = wm->cmd_pipeline[i];
+      wm->pipeline_len--;
+    }
+    wm->cmd_pipeline[wm->pipeline_len++] = push_cmd;
+  }
+
+  mpc_min_res = cur_res;
+  sim_n = normal_N;
+  for (i = 0; i < wm->cfg.horizon_steps; i++) {
+    double mpc_res;
+    if (i < active_len) {
+      sim_n = tgl_clamp(wm->cmd_pipeline[active_start + i], sim_n - max_step, sim_n + max_step);
+    } else if (!horizon_infeasible) {
+      double target_step = sim_n + max_step;
+      if (target_step > max_safe_req) target_step = max_safe_req;
+      if (target_step > n_ceil) target_step = n_ceil;
+      sim_n = target_step;
+    }
+    mpc_res = h_pred_mu[i] * sim_n - h_pred_T[i];
+    if (mpc_res < mpc_min_res) mpc_min_res = mpc_res;
+  }
+
+  out->current_reserve_N = cur_res;
+  out->min_hold_reserve_N = min_hold_res;
+  out->min_mpc_reserve_N = mpc_min_res;
+  out->force_ceiling_N = n_ceil;
+  out->shear_rate_pos_N_s = shear_rate_pos;
+  out->mu_rate_neg_per_s = mu_rate_neg;
+}
+
 #ifdef __cplusplus
 }
 #endif

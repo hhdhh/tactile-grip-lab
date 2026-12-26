@@ -8,17 +8,18 @@
 
 - **单头文件即插即用**：仅需 `#include "tactile_grip_core.h"`，兼容纯 **C99**（`-std=c99`）与 **C++17**（`-std=c++17`，含 `extern "C"` 保护）。
 - **硬实时友好**：全栈变量、零堆内存分配（`0 malloc`）、确定性 $O(R \times C)$ 复杂度，单步 CBF 护盾执行耗时 `< 5 μs`，适配 STM32 / FreeRTOS / Jetson RT-Preempt 与 ROS 2 `ros2_control` 1 kHz 回路。
-- **跨语言数值一致**：由 [test/c-parity.test.js](../test/c-parity.test.js) 在每次 `node --test` 中调用 `gcc -Wall -Wextra -Werror` 与 `g++ -Werror` 自动编译，逐帧核验双指（`pinch.json`）、五指灵巧手含抗扭与不确定度（`dexterous.json`）及 120 帧对抗性 CBF 安全护盾与 Node.js 内核 `< 1e-6` 一致。
+- **跨语言数值一致**：由 [test/c-parity.test.js](../test/c-parity.test.js) 在每次 `node --test` 中调用 `gcc -Wall -Wextra -Werror` 与 `g++ -Werror` 自动编译，逐帧核验双指（`pinch.json`）、五指灵巧手含抗扭与不确定度（`dexterous.json`）、120 帧对抗性 CBF 安全护盾与 75 ms 时延短视界世界模型 MPC（含尖点冲突 `HORIZON_INFEASIBLE` 同毫秒拦截）与 Node.js 内核的数值一致性。
 
 ---
 
-## 2. 三个核心入口函数
+## 2. 五个核心入口函数
 
 | API | 对应 JS 内核 | 适用场景 |
 |---|---|---|
 | `tgl_pad_features(&in, &out)` | `Grip.features()` | 任意单触面网格积分、峰压、有效面积、压力中心 CoP、边缘占比与印迹形态 |
 | `tgl_pinch_step(&cfg, pads, ...)` | `Grip.Advisor` (`pinch`) | 双指平行夹爪快速集成（2 触面） |
 | `tgl_multifinger_step(&cfg, pads, ...)` | `Grip.Advisor` (`tripod` / `multifinger`) | 2–16 指对向灵巧手（支持逐指 `limit_N` / `limit_Pa` / `mu` / `torsion_radius_mm` 抗扭预算与 `uncertainty_N`） |
+| `tgl_worldmodel_observe(&wm, ...)` | `WorldModel.TactileWorldModel` | 滑动窗趋势回归 + Smith Predictor 时延补偿 + 200 ms 视界 MPC（提前预测 `tts_ms`，冲突时 `recommended_N_valid == 0` fail-closed） |
 | `tgl_shield_filter(&scfg, proposed_N, &sctx, &sout)` | `Shield.TactileSafetyShield` | RL / VLA / 外部控制输出前的确定性 CBF 包络滤波与 7 类硬否决位掩码 |
 
 ---

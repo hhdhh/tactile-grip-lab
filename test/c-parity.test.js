@@ -8,6 +8,7 @@ const { spawnSync } = require('node:child_process');
 const Grip = require('../src/grip');
 const Lab = require('../src/lab');
 const Shield = require('../src/shield');
+const WorldModel = require('../src/worldmodel');
 
 const root = path.resolve(__dirname, '..');
 const headerDir = path.join(root, 'bridges');
@@ -17,7 +18,7 @@ function hasCompiler(bin) {
   return r.status === 0;
 }
 
-test('C99/C++17 single-header bridges/tactile_grip_core.h compiles warning-free (-Werror) and achieves <1e-6 parity on pinch, 5-finger dexterous hand, and CBF shield', (t) => {
+test('C99/C++17 single-header bridges/tactile_grip_core.h compiles warning-free (-Werror) and achieves <1e-6 parity on pinch, 5-finger dexterous hand, CBF shield, and worldmodel MPC', (t) => {
   if (!hasCompiler('gcc')) {
     t.skip('gcc not installed in environment');
     return;
@@ -157,6 +158,56 @@ ${dexFrameC}
   clock_t t1 = clock();
   double ns = ((double)(t1 - t0) / (double)CLOCKS_PER_SEC) * 1e9 / 200000.0;
   printf("SHIELD %d %d %.9f %.1f %.1f\\n", clamped, vetoed, curN, ns, sink > 0 ? 1.0 : 0.0);
+
+  /* World Model + Smith Predictor MPC closed-loop parity: wet_decay_pour_75ms & sharp_rim_infeasible */
+  {
+    tgl_wm_config_t wcfg = { 25.0, 8, 6, 150.0, 75.0, 1.25, 13.5, 180.0, 12.0, 1.2 };
+    tgl_worldmodel_t wm;
+    tgl_worldmodel_init(&wm, &wcfg);
+    double actualN = 4.2, q[4] = { 4.2, 4.2, 4.2, 4.2 }, minRes = 1e9;
+    int dropped = 0, crush = 0;
+    for (int k = 0; k < 100; k++) {
+      double tMs = (double)k * 25.0, tS = tMs / 1000.0;
+      double u = tgl_clamp((tS - 0.35) / 1.15, 0.0, 1.0);
+      double shear = 1.40 + 1.55 * u, mu = 0.50 - 0.22 * u;
+      double tgt = q[0];
+      q[0] = q[1]; q[1] = q[2]; q[2] = q[3];
+      actualN = tgl_clamp(tgt, actualN - 0.30, actualN + 0.30);
+      double peak = 14.0 * actualN, resN = mu * actualN - shear;
+      if (resN < minRes) minRes = resN;
+      if (peak > 180.5) crush++;
+      if (resN < -0.02) dropped = 1;
+      tgl_wm_result_t wr;
+      tgl_worldmodel_observe(&wm, tMs, actualN, shear, mu, peak, 0, &wr);
+      q[3] = wr.recommended_N_valid ? wr.recommended_N : (actualN < wr.force_ceiling_N ? actualN : wr.force_ceiling_N);
+    }
+    printf("WM_WET %d %d %.6f\\n", dropped, crush, minRes);
+
+    /* Sharp rim conflict must fail-closed (HORIZON_INFEASIBLE, recommended_N_valid==0, 0 crush) */
+    tgl_wm_config_t rcfg = { 25.0, 8, 6, 150.0, 75.0, 1.25, 12.0, 180.0, 12.0, 1.2 };
+    tgl_worldmodel_init(&wm, &rcfg);
+    double rN = 4.2, rq[4] = { 4.2, 4.2, 4.2, 4.2 };
+    int firstInf = -1, rCrush = 0;
+    for (int k = 0; k < 80; k++) {
+      double tMs = (double)k * 25.0, tS = tMs / 1000.0;
+      double u = tgl_clamp((tS - 0.30) / 1.10, 0.0, 1.0);
+      double shear = 1.35 + 2.35 * u;
+      double tgt = rq[0];
+      rq[0] = rq[1]; rq[1] = rq[2]; rq[2] = rq[3];
+      rN = tgl_clamp(tgt, rN - 0.30, rN + 0.30);
+      double peak = 26.0 * rN;
+      if (peak > 180.5) rCrush++;
+      tgl_wm_result_t wr;
+      tgl_worldmodel_observe(&wm, tMs, rN, shear, 0.42, peak, 0, &wr);
+      if (wr.status == TGL_WM_HORIZON_INFEASIBLE && firstInf < 0) firstInf = (int)tMs;
+      rq[3] = wr.recommended_N_valid ? wr.recommended_N : (rN < wr.force_ceiling_N ? rN : wr.force_ceiling_N);
+    }
+    /* Non-monotonic & stale gap faults */
+    tgl_wm_result_t f1, f2;
+    tgl_worldmodel_observe(&wm, 100.0, 4.2, 1.5, 0.42, 60.0, 0, &f1);
+    tgl_worldmodel_observe(&wm, 5000.0, 4.2, 1.5, 0.42, 60.0, 0, &f2);
+    printf("WM_RIM %d %d %d %d\\n", firstInf, rCrush, (int)f1.reason, (int)f2.reason);
+  }
   return 0;
 }
 `;
@@ -215,6 +266,22 @@ ${dexFrameC}
     assert.equal(Number(shParts[1]), jsBench.shielded.shield_audit.clamped);
     assert.equal(Number(shParts[2]), jsBench.shielded.shield_audit.vetoed);
     assert.ok(Number(shParts[4]) < 5000, `C99 shield latency (${shParts[4]} ns) must be < 5 us`);
+
+    // Verify World Model + Smith Predictor MPC parity against src/worldmodel.js
+    const jsWet = WorldModel.runScenarioEpisode('wet_decay_pour_75ms', 'predictive_mpc');
+    const jsRim = WorldModel.runScenarioEpisode('sharp_rim_infeasible', 'predictive_mpc');
+    const wmWet = lines[9].split(' ');
+    assert.equal(wmWet[0], 'WM_WET');
+    assert.equal(Number(wmWet[1]), 0, 'C99 worldmodel must have 0 drops on wet_decay_pour_75ms');
+    assert.equal(Number(wmWet[2]), 0, 'C99 worldmodel must have 0 overpressure frames');
+    assert.ok(Math.abs(Number(wmWet[3]) - jsWet.min_reserve_N) < 1e-3, `C99 minRes (${wmWet[3]}) vs JS (${jsWet.min_reserve_N})`);
+
+    const wmRim = lines[10].split(' ');
+    assert.equal(wmRim[0], 'WM_RIM');
+    assert.equal(Number(wmRim[1]), jsRim.first_infeasible_ms, 'C99 & JS must flag HORIZON_INFEASIBLE at identical ms');
+    assert.equal(Number(wmRim[2]), 0, 'C99 rim conflict must have 0 overpressure frames');
+    assert.equal(Number(wmRim[3]), 2, 'NON_MONOTONIC_TIME fault');
+    assert.equal(Number(wmRim[4]), 3, 'STALE_GAP fault');
 
     // Verify C++17 warning-free compilation (note: replace C99 compound literal in C++ harness)
     if (hasCompiler('g++')) {
