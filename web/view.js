@@ -1,4 +1,4 @@
-/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal, Exploration */
+/* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal, Exploration, WorldModel */
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -39,6 +39,7 @@
   let shieldSim=null, shieldSnap=null, shieldTrace=[];
   let thermSim=null, thermSnap=null, thermTrace=[], thermShieldOut=null;
   let expSim=null, expSnap=null, expTrace=[];
+  let wmSim=null, wmSnap=null, wmTrace=[], wmRefTrace=[];
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -323,6 +324,87 @@
     }
     ctx.fillStyle='#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='center';
     for(const k of [1,4,8,12])ctx.fillText(`#${k}`,tx(k),gy+gh+15);
+  }
+
+  function drawWorldModelPanel(snap){
+    const panel=$('wmPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const p=snap.pred;
+    const stLabels={SAFE:'视界安全 (SAFE)',PREDICTIVE_SLIP_IMMINENT:'提前预警 · 抢先补力',
+      PREDICTIVE_OVERPRESSURE:'逼近峰压上限',HORIZON_INFEASIBLE:'⚠ 视界不可行 · fail-closed',FAULT:'时序异常 (FAULT)'};
+    txt('wmStatus',snap.done?(snap.passed?'仿真完成 · 零掉落零过压通过':'⚠ 仿真完成 · 发生失稳/过压'):(stLabels[p.status]??p.status));
+    panel.dataset.alert=(snap.dropped||snap.overpressure>0||p.status==='HORIZON_INFEASIBLE')?'danger'
+      :(p.status==='PREDICTIVE_SLIP_IMMINENT'||p.status==='PREDICTIVE_OVERPRESSURE')?'true':'false';
+    txt('wmTts',p.tts_ms!==null?`${p.tts_ms} ms 后失稳（若不补力）`:'200 ms 视界内安全');
+    txt('wmReserve',`当前 ${fmt(p.current_reserve_N,2)} N / HOLD ${fmt(p.min_hold_reserve_N,2)} N`);
+    txt('wmTrends',p.trends?`dT/dt=${p.trends.shear_rate_N_s>=0?'+':''}${fmt(p.trends.shear_rate_N_s,2)} N/s · dμ/dt=${fmt(p.trends.mu_rate_per_s,2)}/s`:'—');
+    txt('wmForce',p.recommended_N===null?`null（限值 ${fmt(p.force_ceiling_N,2)} N）`:`${fmt(p.recommended_N,2)} / ${fmt(p.force_ceiling_N,2)} N`);
+    txt('wmPeak',`${fmt(snap.peak_kPa,1)} kPa（过压 ${snap.overpressure} 帧）`);
+    txt('wmOutcome',snap.sc.expect_infeasible
+      ?(snap.first_infeasible_ms!==null?`已在 ${snap.first_infeasible_ms} ms 拦截冲突（0 过压）`:'监测中')
+      :(snap.dropped?`已在 ${snap.drop_time_ms} ms 滑脱掉落`:`最差余量 ${fmt(snap.min_reserve_N,3)} N`));
+    const sem=Semantic.tokenizeStep({result,worldmodel:p});
+    txt('wmTokens',sem.token_string);
+
+    const cv=$('wmCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+
+    // Left half: Closed-loop reserve trajectory (active policy vs reactive reference)
+    const lx=42, ly=36, lw=332, lh=220;
+    ctx.strokeStyle='#cfd9d6';ctx.strokeRect(lx,ly,lw,lh);
+    ctx.fillStyle='#506666';ctx.font='600 12px sans-serif';ctx.textAlign='center';
+    ctx.fillText('75 ms 时延余量轨迹（青=当前策略 / 橙虚=反应式对照）',lx+lw/2,20);
+    const maxT=Math.max(1,(snap.sc.steps-1)*snap.sc.dt_ms);
+    const minY=-0.8, maxY=2.2;
+    const sx=ms=>lx+(ms/maxT)*lw;
+    const sy=v=>ly+lh-((Math.max(minY,Math.min(maxY,v))-minY)/(maxY-minY))*lh;
+    const y0=sy(0);
+    ctx.fillStyle='rgba(201,65,43,0.10)';ctx.fillRect(lx,y0,lw,ly+lh-y0);
+    for(const v of [-0.5,0,0.5,1,1.5,2]){
+      const y=sy(v);ctx.strokeStyle=v===0?'#c9412b':'#e8efec';
+      ctx.save();if(v===0)ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(lx+lw,y);ctx.stroke();ctx.restore();
+      ctx.fillStyle=v===0?'#b53b27':'#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='right';
+      ctx.fillText(`${v}N`,lx-5,y+3.5);
+    }
+    if(wmRefTrace.length>1){
+      ctx.save();ctx.setLineDash([5,3]);ctx.strokeStyle='#d98a26';ctx.lineWidth=1.9;ctx.beginPath();
+      wmRefTrace.forEach((pt,k)=>{const x=sx(pt.t_ms),y=sy(pt.reserve_N);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+      ctx.stroke();ctx.restore();
+    }
+    if(wmTrace.length>1){
+      ctx.beginPath();
+      wmTrace.forEach((pt,k)=>{const x=sx(pt.t_ms),y=sy(pt.reserve_N);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+      for(let k=wmTrace.length-1;k>=0;k--)ctx.lineTo(sx(wmTrace[k].t_ms),sy(wmTrace[k].hold_min));
+      ctx.closePath();ctx.fillStyle='rgba(20,122,114,0.12)';ctx.fill();
+      ctx.strokeStyle=(snap.dropped||snap.overpressure>0)?'#c9412b':'#147a72';ctx.lineWidth=2.5;ctx.beginPath();
+      wmTrace.forEach((pt,k)=>{const x=sx(pt.t_ms),y=sy(pt.reserve_N);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+      ctx.stroke();
+    }
+
+    // Right half: Live 200 ms horizon fan chart (HOLD counterfactual vs MPC rollout)
+    const rx=412, ry=36, rw=208, rh=220;
+    ctx.strokeStyle='#cfd9d6';ctx.strokeRect(rx,ry,rw,rh);
+    ctx.fillStyle='#506666';ctx.font='600 12px sans-serif';ctx.textAlign='center';
+    ctx.fillText('实时 200 ms 前瞻扇形推演',rx+rw/2,20);
+    const hz=p.horizon||[];
+    const hx=i=>rx+(i/Math.max(1,hz.length))*rw;
+    const hy0=sy(0);
+    ctx.fillStyle='rgba(201,65,43,0.10)';ctx.fillRect(rx,hy0,rw,ry+rh-hy0);
+    ctx.save();ctx.setLineDash([4,3]);ctx.strokeStyle='#c9412b';ctx.beginPath();ctx.moveTo(rx,hy0);ctx.lineTo(rx+rw,hy0);ctx.stroke();ctx.restore();
+    if(hz.length){
+      const curR=p.current_reserve_N??0;
+      ctx.beginPath();ctx.moveTo(hx(0),sy(curR));
+      hz.forEach((h,i)=>ctx.lineTo(hx(i+1),sy(h.mpc_reserve_N)));
+      for(let i=hz.length-1;i>=0;i--)ctx.lineTo(hx(i+1),sy(hz[i].hold_reserve_N));
+      ctx.closePath();ctx.fillStyle='rgba(20,122,114,0.15)';ctx.fill();
+      ctx.save();ctx.setLineDash([4,3]);ctx.strokeStyle='#c9412b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx(0),sy(curR));
+      hz.forEach((h,i)=>ctx.lineTo(hx(i+1),sy(h.hold_reserve_N)));ctx.stroke();ctx.restore();
+      ctx.strokeStyle='#147a72';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(hx(0),sy(curR));
+      hz.forEach((h,i)=>ctx.lineTo(hx(i+1),sy(h.mpc_reserve_N)));ctx.stroke();
+    }
+    ctx.fillStyle='#607776';ctx.font='10px Consolas, monospace';ctx.textAlign='center';
+    ctx.fillText('+0ms',rx+14,ry+rh+15);ctx.fillText('+100ms',rx+rw/2,ry+rh+15);ctx.fillText('+200ms',rx+rw-16,ry+rh+15);
   }
 
   function drawCablePanel(snap){
@@ -1428,9 +1510,9 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -1444,6 +1526,7 @@
     drawShieldPanel(!data && scene===22 ? shieldSnap : null);
     drawThermalPanel(!data && scene===23 ? thermSnap : null, !data && scene===23 ? thermShieldOut : null);
     drawExplorePanel(!data && scene===24 ? expSnap : null);
+    drawWorldModelPanel(!data && scene===25 ? wmSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -1672,6 +1755,47 @@
       }
       return;
     }
+    if(scene===25 && wmSim){
+      const s=wmSim, sc=s.sc;
+      if(s.stepIdx>=sc.steps){if(rebuild)draw(true);return;}
+      const k=s.stepIdx, tMs=k*sc.dt_ms;
+      const env=sc.profile(tMs/1000);
+      const maxDelta=sc.max_rate_N_s*(sc.dt_ms/1000);
+      const tgt=s.cmdQueue.shift();
+      s.actualN=Math.max(s.actualN-maxDelta,Math.min(s.actualN+maxDelta,tgt));
+      const peakKpa=env.alpha*s.actualN;
+      const resN=env.mu*s.actualN-env.shear_N;
+      if(resN<s.minReserve)s.minReserve=resN;
+      if(peakKpa>sc.peak_limit_kPa+0.5)s.overpressure+=1;
+      if(!s.dropped && resN<-0.02){s.dropped=true;s.dropTimeMs=tMs;}
+      const pred=s.wm.observe({t_ms:tMs,normal_N:s.actualN,shear_N:env.shear_N,mu_safe:env.mu,peak_kPa:peakKpa,supported:false});
+      let nextCmd=s.actualN;
+      if(s.policy==='reactive_advisor'){
+        const reqNow=(1.25*env.shear_N)/env.mu;
+        if(reqNow>s.actualN+0.05)nextCmd=Math.min(sc.max_force_N,reqNow);
+      } else {
+        if(pred.status==='HORIZON_INFEASIBLE'){
+          if(s.firstInfeasibleMs===null)s.firstInfeasibleMs=tMs;
+          nextCmd=Math.min(s.actualN,pred.force_ceiling_N??s.actualN);
+        } else if(pred.recommended_N!==null){
+          nextCmd=pred.recommended_N;
+        }
+      }
+      s.cmdQueue.push(nextCmd);
+      s.stepIdx+=1;
+      const done=s.stepIdx>=sc.steps;
+      const passed=sc.expect_infeasible?(s.firstInfeasibleMs!==null && s.overpressure===0):(!s.dropped && s.overpressure===0);
+      wmTrace.push({t_ms:tMs,reserve_N:resN,hold_min:pred.min_hold_reserve_N??resN});
+      wmSnap={sc,policy:s.policy,pred,peak_kPa:peakKpa,min_reserve_N:s.minReserve,overpressure:s.overpressure,dropped:s.dropped,drop_time_ms:s.dropTimeMs,first_infeasible_ms:s.firstInfeasibleMs,done,passed};
+      t=tMs;q=Math.max(0.5,Math.min(14,s.actualN));
+      cfg.mu=env.mu;cfg.load_N=env.shear_N*2;
+      current=Lab.frame(cfg,t,q,{spot:sc.expect_infeasible});
+      current.load_N=env.shear_N*2;
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -1702,7 +1826,7 @@
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;expSim=null;expSnap=null;expTrace=[];
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;expSim=null;expSnap=null;expTrace=[];wmSim=null;wmSnap=null;wmTrace=[];wmRefTrace=[];
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -1716,6 +1840,7 @@
     $('shieldControls').hidden=scene!==22;
     $('thermalControls').hidden=scene!==23;
     $('exploreControls').hidden=scene!==24;
+    $('wmControls').hidden=scene!==25;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -1735,7 +1860,21 @@
       scene===22 ? '确定性触觉 CBF 安全护盾：在神经 VLA 策略发出空中误放（0.3 N）、过压尖峰（14.5 N）、剧烈抖动与无视屈曲/肌腱硬否决 4 类幻觉时，实时将输出投影回安全包络并强制执行 safe_N: null 停动。' :
       scene===23 ? '瞬态热触觉材质辨识与防烫：加热指腹（34°C）触碰不同热蓄积系数物体时，依据双体瞬态导热模型推断候选材质档位；无温差时诚实拒识，遇 72°C 热咖啡杯立即触发高温警报并联动 CBF 护盾硬否决。' :
       scene===24 ? '主动触觉探索与轮廓重建：无视觉环境下用环形高斯过程实时融合 12 次盲触采样，对比「GP 信息增益 NBV」与「随机/顺序扫描」的轮廓误差与不确定性收敛速度，自动避开马克杯把手并推荐安全对向抓握轴。' :
+      scene===25 ? '短视界触觉预测世界模型（75 ms 执行时延）：滑动窗回归保守预测增载与摩擦衰减，结合 Smith Predictor 在途指令管线向后推演 200 ms 扇形风险带，提前抢先补力防止掉落与过压；尖点冲突时严格 fail-closed 输出 null。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===25){
+      const scId=$('wmScenario').value, pol=$('wmPolicy').value;
+      const sc=WorldModel.SCENARIOS[scId];
+      const delaySteps=Math.max(0,Math.round(sc.latency_ms/sc.dt_ms));
+      wmRefTrace=WorldModel.runScenarioEpisode(scId,'reactive_advisor').trace;
+      wmSim={
+        sc,policy:pol,stepIdx:0,actualN:sc.init_N,minReserve:Infinity,overpressure:0,dropped:false,dropTimeMs:null,firstInfeasibleMs:null,
+        cmdQueue:new Array(delaySteps+1).fill(sc.init_N),
+        wm:new WorldModel.TactileWorldModel({dt_ms:sc.dt_ms,horizon_steps:8,window_size:6,latency_ms:sc.latency_ms,safety_factor:1.25,max_force_N:sc.max_force_N,peak_limit_kPa:sc.peak_limit_kPa,max_rate_N_s:sc.max_rate_N_s})
+      };
+      cfg={model:'pinch',load_N:sc.init_T*2,mu:sc.init_mu,factor:1.25,limit_N:sc.max_force_N,limit_Pa:sc.peak_limit_kPa*1000,rate_N_s:sc.max_rate_N_s};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===24){
       const shId=$('exploreShape').value;
       const shape=Exploration.getShape(shId);
@@ -1873,6 +2012,8 @@
   $('thermalScenario').onchange=init;
   $('exploreShape').onchange=init;
   $('exploreStrategy').onchange=init;
+  $('wmScenario').onchange=init;
+  $('wmPolicy').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -1926,7 +2067,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

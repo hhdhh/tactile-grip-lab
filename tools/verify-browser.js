@@ -740,7 +740,20 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(expDone.overflow,false,'horizontal overflow in active exploration preset');
     if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-explore-nbv.png'),true);
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 25 offline presets');
+    // Verify Short-Horizon Predictive World Model & Smith-Predictor MPC preset (25): completes 75ms delay with 0 drops & 0 crush!
+    await tab.evalJS(`document.querySelector('button[data-scene="25"]').click(); true`);
+    const wmDone=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('wmPanel');
+      const st=document.getElementById('wmStatus')?.textContent||'';
+      const tok=document.getElementById('wmTokens')?.textContent||'';
+      const out=document.getElementById('wmOutcome')?.textContent||'';
+      if(!panel || panel.hidden || !st.includes('零掉落零过压通过') || !tok.includes('<PRED:'))return null;
+      return {st,tok,out,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5500,'worldmodel MPC preset completes with zero drops and zero crush');
+    assert.equal(wmDone.overflow,false,'horizontal overflow in worldmodel MPC preset');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-worldmodel-mpc.png'),true);
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 26 offline presets');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -782,6 +795,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         shield_safe:shSafe.comp,shield_unshielded:shRaw.comp,
         thermal_aluminum:thAl.br,thermal_hot:thHot.br,
         explore_nbv_rmse:expDone.rmse,explore_nbv_grasp:expDone.grasp,
+        worldmodel_mpc_status:wmDone.st,worldmodel_mpc_outcome:wmDone.out,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});
