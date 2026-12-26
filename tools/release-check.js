@@ -16,6 +16,7 @@ const Sim2Real = require('../src/sim2real');
 const Exploration = require('../src/exploration');
 const WorldModel = require('../src/worldmodel');
 const Transfer = require('../src/transfer');
+const Lifecycle = require('../src/lifecycle');
 const SDK = require('../src/index');
 
 const root = path.resolve(__dirname, '..');
@@ -96,9 +97,15 @@ function runReleaseCheck(opts = {}) {
   const xferOk = xfer.summary.physical_canonical_transfer.agreement_pct === 100
     && xfer.summary.physical_canonical_transfer.mean_force_mae_N < 1e-4
     && xfer.summary.naive_transfer.agreement_pct < 100;
+  const lc = Lifecycle.runLifecycleBenchmark();
+  const lcOk = lc.summary.tactile_lifecycle_fsm.pass_rate_pct === 100
+    && lc.summary.tactile_lifecycle_fsm.midair_drops === 0
+    && lc.summary.tactile_lifecycle_fsm.crushes === 0
+    && lc.summary.tactile_lifecycle_fsm.premature_release_blocks >= 8
+    && lc.summary.vision_open_loop.pass_rate_pct === 0;
   const tests = checkTests(opts.skipTests === true);
 
-  const ok = audit.ok && sdk.ok && historical.ok && sweep.ok && arenaOk && stress.ok && shieldOk && s2rOk && expOk && wmOk && xferOk && tests.ok;
+  const ok = audit.ok && sdk.ok && historical.ok && sweep.ok && arenaOk && stress.ok && shieldOk && s2rOk && expOk && wmOk && xferOk && lcOk && tests.ok;
   return {
     ok,
     ready_for_local_release_review: ok,
@@ -149,6 +156,16 @@ function runReleaseCheck(opts = {}) {
         canonical_pct: xfer.summary.physical_canonical_transfer.agreement_pct,
         canonical_mae_N: xfer.summary.physical_canonical_transfer.mean_force_mae_N
       },
+      lifecycle_fsm: {
+        ok: lcOk,
+        scenarios: lc.total_scenarios,
+        open_loop_pct: lc.summary.vision_open_loop.pass_rate_pct,
+        reactive_pct: lc.summary.threshold_reactive.pass_rate_pct,
+        fsm_pct: lc.summary.tactile_lifecycle_fsm.pass_rate_pct,
+        midair_drops: lc.summary.tactile_lifecycle_fsm.midair_drops,
+        crushes: lc.summary.tactile_lifecycle_fsm.crushes,
+        premature_release_blocks: lc.summary.tactile_lifecycle_fsm.premature_release_blocks
+      },
       tests
     },
     note: 'Local verification gate only — git push and GitHub Release require explicit user authorization.'
@@ -174,6 +191,7 @@ function formatMarkdown(r) {
     `| Active Tactile Exploration (GP-NBV) | **${mark(c.active_exploration.ok)}** | ${c.active_exploration.touches} touches: Random ${c.active_exploration.random_mean_rmse_mm} mm -> GP-NBV ${c.active_exploration.gp_mean_rmse_mm} mm (${c.active_exploration.uncertainty_reduction_pct}% unc drop) |`,
     `| Short-Horizon World Model (MPC) | **${mark(c.worldmodel_mpc.ok)}** | ${c.worldmodel_mpc.latency_ms} ms delay: Open ${c.worldmodel_mpc.open_loop_pct}% / Reactive ${c.worldmodel_mpc.reactive_pct}% -> MPC ${c.worldmodel_mpc.mpc_pct}% (+${c.worldmodel_mpc.mean_lead_ms} ms lead) |`,
     `| Cross-Sensor Transfer & Recal | **${mark(c.cross_sensor_transfer.ok)}** | ${c.cross_sensor_transfer.sensors} sensors: Naive ${c.cross_sensor_transfer.naive_pct}% (MAE ${c.cross_sensor_transfer.naive_mae_N} N) -> Canonical ${c.cross_sensor_transfer.canonical_pct}% (MAE ${c.cross_sensor_transfer.canonical_mae_N} N) |`,
+    `| Manipulation Lifecycle FSM | **${mark(c.lifecycle_fsm.ok)}** | ${c.lifecycle_fsm.scenarios} hazards: Open ${c.lifecycle_fsm.open_loop_pct}% / Reactive ${c.lifecycle_fsm.reactive_pct}% -> FSM ${c.lifecycle_fsm.fsm_pct}% (${c.lifecycle_fsm.midair_drops} drops, ${c.lifecycle_fsm.crushes} crushes, ${c.lifecycle_fsm.premature_release_blocks} release vetoes) |`,
     `| Unit Test Suite | **${mark(c.tests.ok)}** | ${c.tests.skipped ? 'skipped (--skip-tests)' : `${c.tests.passed} passed, ${c.tests.failed} failed`} |`,
     '',
     `**Overall**: ${r.ok ? 'READY FOR LOCAL RELEASE REVIEW' : 'BLOCKED'}`,

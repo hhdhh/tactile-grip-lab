@@ -366,4 +366,23 @@ export namespace Transfer {
   export function runTransferBenchmark(): Record<string, unknown>;
 }
 
+export namespace Lifecycle {
+  export const PHASES: readonly string[];
+  export const DEFAULT_CFG: Readonly<Record<string, number>>;
+  export const LIFECYCLE_SCENARIOS: readonly Record<string, unknown>[];
+  export const DISCLAIMER: string;
+  export function evaluateReleaseGate(obs?: Record<string, unknown>, cfg?: Record<string, unknown>): {
+    can_release: boolean;
+    release_gate: string;
+    reason: string;
+  };
+  export class TactileLifecycleFSM {
+    constructor(cfg?: Record<string, unknown>);
+    reset(): void;
+    step(obs?: Record<string, unknown>): Record<string, unknown>;
+  }
+  export function runLifecycleEpisode(scenarioId: string, controllerId: string): Record<string, unknown>;
+  export function runLifecycleBenchmark(): Record<string, unknown>;
+}
+
 export function createPipeline(header: Record<string, unknown>, opts?: Record<string, unknown>): Pipeline.TactilePipeline;

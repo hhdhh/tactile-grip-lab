@@ -1,5 +1,5 @@
 // Unified zero-dependency SDK entrypoint for Tactile Grip Lab.
-// Re-exports all 27 core engines as a frozen namespace for Node.js & TypeScript consumers.
+// Re-exports all 28 core engines as a frozen namespace for Node.js & TypeScript consumers.
 // DISCLAIMER: Read-only research software — not hardware-certified, no actuator write path.
 'use strict';
 
@@ -30,6 +30,7 @@ const Sim2Real = require('./sim2real');
 const Exploration = require('./exploration');
 const WorldModel = require('./worldmodel');
 const Transfer = require('./transfer');
+const Lifecycle = require('./lifecycle');
 
 const VERSION = '0.4.0-dev';
 const DISCLAIMER = 'read_only_research_framework_not_hardware_certified_no_actuator_write';
@@ -38,7 +39,7 @@ const ENGINES = Object.freeze([
   'Grip', 'Input', 'Lab', 'Monitor', 'Sources', 'Wrench',
   'Incipient', 'Fingerprint', 'Hand', 'Physics', 'Compliance',
   'Pipeline', 'Manipulation', 'Texture', 'Bimanual', 'Semantic',
-  'Health', 'VisuoTactile', 'Assembly', 'Estimator', 'Cable', 'Shield', 'Thermal', 'Sim2Real', 'Exploration', 'WorldModel', 'Transfer'
+  'Health', 'VisuoTactile', 'Assembly', 'Estimator', 'Cable', 'Shield', 'Thermal', 'Sim2Real', 'Exploration', 'WorldModel', 'Transfer', 'Lifecycle'
 ]);
 
 function createPipeline(header, opts) {
@@ -76,5 +77,6 @@ module.exports = Object.freeze({
   Sim2Real,
   Exploration,
   WorldModel,
-  Transfer
+  Transfer,
+  Lifecycle
 });

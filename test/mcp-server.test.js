@@ -24,17 +24,18 @@ test('read-only MCP JSON-RPC 2.0 server handles initialize, tools/list, tools/ca
     { jsonrpc: '2.0', id: 12, method: 'tools/call', params: { name: 'tactile_active_explore', arguments: { touches: 12 } } },
     { jsonrpc: '2.0', id: 13, method: 'tools/call', params: { name: 'tactile_worldmodel_eval', arguments: {} } },
     { jsonrpc: '2.0', id: 14, method: 'tools/call', params: { name: 'tactile_sensor_transfer', arguments: {} } },
-    { jsonrpc: '2.0', id: 15, method: 'tools/call', params: { name: 'tactile_doctor', arguments: { recording_path: 'README.md' } } },
-    { jsonrpc: '2.0', id: 16, method: 'unknown/method', params: {} }
+    { jsonrpc: '2.0', id: 15, method: 'tools/call', params: { name: 'tactile_lifecycle_eval', arguments: {} } },
+    { jsonrpc: '2.0', id: 16, method: 'tools/call', params: { name: 'tactile_doctor', arguments: { recording_path: 'README.md' } } },
+    { jsonrpc: '2.0', id: 17, method: 'unknown/method', params: {} }
   ];
   const input = requests.map(r => JSON.stringify(r)).join('\n') + '\n';
   const res = spawnSync('python3', [server], { cwd: root, input, encoding: 'utf8' });
   assert.equal(res.status, 0, res.stderr);
   const lines = res.stdout.trim().split('\n').map(l => JSON.parse(l));
-  assert.equal(lines.length, 16, 'notification must produce no response');
+  assert.equal(lines.length, 17, 'notification must produce no response');
 
   assert.equal(lines[0].result.serverInfo.name, 'tactile-grip-lab-readonly');
-  assert.equal(lines[1].result.tools.length, 14);
+  assert.equal(lines[1].result.tools.length, 15);
 
   const info = JSON.parse(lines[2].result.content[0].text);
   assert.equal(lines[2].result.isError, false);
@@ -93,6 +94,12 @@ test('read-only MCP JSON-RPC 2.0 server handles initialize, tools/list, tools/ca
   assert.equal(xfer.summary.physical_canonical_transfer.agreement_pct, 100);
   assert.ok(xfer.summary.physical_canonical_transfer.mean_force_mae_N < 1e-4);
 
-  assert.equal(lines[14].result.isError, true, 'must reject non-recording file extension');
-  assert.equal(lines[15].error.code, -32601);
+  const lc = JSON.parse(lines[14].result.content[0].text);
+  assert.equal(lines[14].result.isError, false);
+  assert.equal(lc.summary.tactile_lifecycle_fsm.pass_rate_pct, 100);
+  assert.equal(lc.summary.tactile_lifecycle_fsm.midair_drops, 0);
+  assert.equal(lc.summary.tactile_lifecycle_fsm.crushes, 0);
+
+  assert.equal(lines[15].result.isError, true, 'must reject non-recording file extension');
+  assert.equal(lines[16].error.code, -32601);
 });

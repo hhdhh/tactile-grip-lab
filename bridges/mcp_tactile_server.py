@@ -129,6 +129,11 @@ TOOLS = [
         'description': 'Run the 4-sensor Cross-Sensor Physical Domain Transfer & Online Baseline-Drift/Elastomer-Aging Recalibration benchmark and return JSON.',
         'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
     },
+    {
+        'name': 'tactile_lifecycle_eval',
+        'description': 'Run the 4-scenario Manipulation Lifecycle Contact-Phase FSM & Anti-Midair-Release Safety Interlock benchmark (vision open-loop vs reactive vs tactile FSM) and return JSON.',
+        'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
+    },
 ]
 
 
@@ -208,6 +213,8 @@ def call_tool(name, arguments):
         return _run_node(['tools/worldmodel-bench.js', '--json'])
     if name == 'tactile_sensor_transfer':
         return _run_node(['tools/transfer-bench.js', '--json'])
+    if name == 'tactile_lifecycle_eval':
+        return _run_node(['tools/lifecycle-bench.js', '--json'])
     raise ValueError(f'unknown tool: {name}')
 
 

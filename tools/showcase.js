@@ -113,7 +113,7 @@ footer{margin-top:18px;font-size:12.5px;color:#526766;text-align:center}
   <text x="581" y="124" text-anchor="middle" font-size="11.5" fill="#184a48">物理粘滑沙盒 + 柔顺防压溃</text>
   <text x="581" y="148" text-anchor="middle" font-size="11.5" fill="#184a48">手内重力旋转 + Hann-FFT 纹理</text>
   <text x="581" y="172" text-anchor="middle" font-size="11.5" fill="#184a48">双臂交接 + 视触融合 + 精密插装</text>
-  <text x="581" y="196" text-anchor="middle" font-size="11.5" fill="#184a48">CBF + 热触觉 + Sim2Real + NBV + 世界模型</text>
+  <text x="581" y="196" text-anchor="middle" font-size="11.5" fill="#184a48">CBF + 热触觉 + Sim2Real + NBV + MPC + 全周期</text>
 
   <line x1="696" y1="124" x2="736" y2="124" stroke="#2c6361" stroke-width="2.2" marker-end="url(#arr)"/>
   <rect x="739" y="24" width="200" height="200" rx="8" fill="#eef3f8" stroke="#8eb0cc"/>
@@ -122,8 +122,8 @@ footer{margin-top:18px;font-size:12.5px;color:#526766;text-align:center}
   <text x="839" y="104" text-anchor="middle" font-size="11.5" fill="#274763">40Hz 实时手掌 + /semantic.json</text>
   <text x="839" y="130" text-anchor="middle" font-size="11.5" fill="#274763">Python Gym 桥 + ARS RL 训练</text>
   <text x="839" y="156" text-anchor="middle" font-size="11.5" fill="#274763">全栈 VLA 词元 + .npy / RLDS</text>
-  <text x="839" y="182" text-anchor="middle" font-size="11.5" fill="#274763">14 工具只读 MCP JSON-RPC 2.0</text>
-  <text x="839" y="206" text-anchor="middle" font-size="11.5" fill="#274763">统一 SDK (.d.ts) + 12 门禁总检</text>
+  <text x="839" y="182" text-anchor="middle" font-size="11.5" fill="#274763">15 工具只读 MCP JSON-RPC 2.0</text>
+  <text x="839" y="206" text-anchor="middle" font-size="11.5" fill="#274763">统一 SDK (.d.ts) + 13 门禁总检</text>
 </svg></section>
 
 <section><h2>多域闭环策略竞技场（${arena.challenges.length} 项物理 / 结构 / 插装 / 辨识 / 线缆 / 热防烫 / 主动触探 / 75ms MPC / 跨传感器迁移评测）</h2>

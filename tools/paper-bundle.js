@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // One-command Reproducible Research Artifact Bundle Exporter for Tactile Grip Lab.
-// Generates 6 zero-script CSP SVG HTML reports (showcase, benchmark+PCA, sim2real, GP-NBV explore, worldmodel MPC, cross-sensor transfer),
+// Generates 7 zero-script CSP SVG HTML reports (showcase, benchmark+PCA, sim2real, GP-NBV explore, worldmodel MPC, cross-sensor transfer, lifecycle FSM),
 // consolidated publication-ready LaTeX tables (tables.tex), and a SHA-256 reproducibility manifest.
 // Strictly offline & local — refuses to overwrite existing files without --force.
 'use strict';
@@ -15,6 +15,7 @@ const s2rCli = require('./sim2real-bench');
 const expCli = require('./explore-bench');
 const wmCli = require('./worldmodel-bench');
 const xferCli = require('./transfer-bench');
+const lcCli = require('./lifecycle-bench');
 
 const DISCLAIMER = 'reproducible_software_research_artifact_bundle_not_hardware_validation';
 
@@ -22,7 +23,7 @@ function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
-function buildConsolidatedLatex(arena, shield, thermal, s2r, explore, worldmodel, transfer) {
+function buildConsolidatedLatex(arena, shield, thermal, s2r, explore, worldmodel, transfer, lifecycle) {
   const arenaRows = arena.leaderboard.map(r =>
     `    ${r.label} & ${r.passed}/${r.total} & \\textbf{${r.score}} \\\\`
   );
@@ -86,6 +87,9 @@ function buildConsolidatedLatex(arena, shield, thermal, s2r, explore, worldmodel
     '% Table 6: Cross-Sensor Physical Transfer & Online Recalibration',
     xferCli.formatLatex(transfer),
     '',
+    '% Table 7: Full Manipulation Lifecycle Contact-Phase FSM & Anti-Midair-Release Interlock',
+    lcCli.formatLatex(lifecycle),
+    '',
     `% Thermal effusivity & burn-hazard benchmark summary: ${thermal.passed}/${thermal.total} (${thermal.accuracy_pct}%)`
   ].join('\n');
 }
@@ -103,6 +107,7 @@ function generatePaperBundle(outDir, opts = {}) {
   const explore = SDK.Exploration.runExplorationBenchmark({ touches: 12, seed });
   const worldmodel = SDK.WorldModel.runWorldModelBenchmark();
   const transfer = SDK.Transfer.runTransferBenchmark();
+  const lifecycle = SDK.Lifecycle.runLifecycleBenchmark();
 
   const payloads = {
     'showcase.html': buildShowcaseHtml(),
@@ -111,7 +116,8 @@ function generatePaperBundle(outDir, opts = {}) {
     'explore-report.html': expCli.buildHtmlReport(explore),
     'worldmodel-report.html': wmCli.buildHtmlReport(worldmodel),
     'transfer-report.html': xferCli.buildHtmlReport(transfer),
-    'tables.tex': buildConsolidatedLatex(arena, shield, thermal, s2r, explore, worldmodel, transfer)
+    'lifecycle-report.html': lcCli.buildHtmlReport(lifecycle),
+    'tables.tex': buildConsolidatedLatex(arena, shield, thermal, s2r, explore, worldmodel, transfer, lifecycle)
   };
 
   fs.mkdirSync(dir, { recursive: true });
@@ -143,7 +149,9 @@ function generatePaperBundle(outDir, opts = {}) {
       worldmodel_mpc_pass_pct: worldmodel.summary.predictive_mpc.pass_rate_pct,
       worldmodel_mpc_lead_ms: worldmodel.summary.predictive_mpc.mean_lead_over_reactive_ms,
       transfer_agreement_pct: transfer.summary.physical_canonical_transfer.agreement_pct,
-      transfer_mae_N: transfer.summary.physical_canonical_transfer.mean_force_mae_N
+      transfer_mae_N: transfer.summary.physical_canonical_transfer.mean_force_mae_N,
+      lifecycle_fsm_pass_pct: lifecycle.summary.tactile_lifecycle_fsm.pass_rate_pct,
+      lifecycle_premature_release_blocks: lifecycle.summary.tactile_lifecycle_fsm.premature_release_blocks
     },
     artifacts: artifactHashes,
     disclaimer: DISCLAIMER
