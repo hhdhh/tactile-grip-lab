@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // One-command Reproducible Research Artifact Bundle Exporter for Tactile Grip Lab.
-// Generates 5 zero-script CSP SVG HTML reports (showcase, benchmark+PCA, sim2real, GP-NBV explore, worldmodel MPC),
+// Generates 6 zero-script CSP SVG HTML reports (showcase, benchmark+PCA, sim2real, GP-NBV explore, worldmodel MPC, cross-sensor transfer),
 // consolidated publication-ready LaTeX tables (tables.tex), and a SHA-256 reproducibility manifest.
 // Strictly offline & local — refuses to overwrite existing files without --force.
 'use strict';
@@ -14,6 +14,7 @@ const { generateReportHtml } = require('./report');
 const s2rCli = require('./sim2real-bench');
 const expCli = require('./explore-bench');
 const wmCli = require('./worldmodel-bench');
+const xferCli = require('./transfer-bench');
 
 const DISCLAIMER = 'reproducible_software_research_artifact_bundle_not_hardware_validation';
 
@@ -21,7 +22,7 @@ function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
-function buildConsolidatedLatex(arena, shield, thermal, s2r, explore, worldmodel) {
+function buildConsolidatedLatex(arena, shield, thermal, s2r, explore, worldmodel, transfer) {
   const arenaRows = arena.leaderboard.map(r =>
     `    ${r.label} & ${r.passed}/${r.total} & \\textbf{${r.score}} \\\\`
   );
@@ -82,6 +83,9 @@ function buildConsolidatedLatex(arena, shield, thermal, s2r, explore, worldmodel
     '% Table 5: Short-Horizon Tactile World Model MPC (75 ms Latency)',
     wmCli.formatLatex(worldmodel),
     '',
+    '% Table 6: Cross-Sensor Physical Transfer & Online Recalibration',
+    xferCli.formatLatex(transfer),
+    '',
     `% Thermal effusivity & burn-hazard benchmark summary: ${thermal.passed}/${thermal.total} (${thermal.accuracy_pct}%)`
   ].join('\n');
 }
@@ -98,6 +102,7 @@ function generatePaperBundle(outDir, opts = {}) {
   const s2r = SDK.Sim2Real.runSim2RealSuite({ trialsPerRegime: trials, seed });
   const explore = SDK.Exploration.runExplorationBenchmark({ touches: 12, seed });
   const worldmodel = SDK.WorldModel.runWorldModelBenchmark();
+  const transfer = SDK.Transfer.runTransferBenchmark();
 
   const payloads = {
     'showcase.html': buildShowcaseHtml(),
@@ -105,7 +110,8 @@ function generatePaperBundle(outDir, opts = {}) {
     'sim2real-report.html': s2rCli.buildHtmlReport(s2r),
     'explore-report.html': expCli.buildHtmlReport(explore),
     'worldmodel-report.html': wmCli.buildHtmlReport(worldmodel),
-    'tables.tex': buildConsolidatedLatex(arena, shield, thermal, s2r, explore, worldmodel)
+    'transfer-report.html': xferCli.buildHtmlReport(transfer),
+    'tables.tex': buildConsolidatedLatex(arena, shield, thermal, s2r, explore, worldmodel, transfer)
   };
 
   fs.mkdirSync(dir, { recursive: true });
@@ -135,7 +141,9 @@ function generatePaperBundle(outDir, opts = {}) {
       sim2real_ci95_pct: s2r.overall.adaptive_shielded.wilson_ci95_pct,
       explore_gp_rmse_mm: explore.summary.gp_nbv_active.mean_rmse_mm,
       worldmodel_mpc_pass_pct: worldmodel.summary.predictive_mpc.pass_rate_pct,
-      worldmodel_mpc_lead_ms: worldmodel.summary.predictive_mpc.mean_lead_over_reactive_ms
+      worldmodel_mpc_lead_ms: worldmodel.summary.predictive_mpc.mean_lead_over_reactive_ms,
+      transfer_agreement_pct: transfer.summary.physical_canonical_transfer.agreement_pct,
+      transfer_mae_N: transfer.summary.physical_canonical_transfer.mean_force_mae_N
     },
     artifacts: artifactHashes,
     disclaimer: DISCLAIMER

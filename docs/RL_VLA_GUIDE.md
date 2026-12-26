@@ -85,13 +85,13 @@ const out = shield.filter(proposedForceN, {
 
 ---
 
-## 5. 13 工具只读 MCP JSON-RPC 2.0 服务端
+## 5. 14 工具只读 MCP JSON-RPC 2.0 服务端
 
-[bridges/mcp_tactile_server.py](../bridges/mcp_tactile_server.py) 无需任何第三方 SDK，可直接通过 stdio 接入任意支持 MCP 协议的 AI 智能体，暴露 13 个只读工具：
-1. `tactile_framework_info`（26 引擎、灵巧手与柔顺物体元数据）
+[bridges/mcp_tactile_server.py](../bridges/mcp_tactile_server.py) 无需任何第三方 SDK，可直接通过 stdio 接入任意支持 MCP 协议的 AI 智能体，暴露 14 个只读工具：
+1. `tactile_framework_info`（27 引擎、灵巧手与柔顺物体元数据）
 2. `tactile_doctor`（记录时序、标定与坏点体检）
 3. `tactile_annotate_recording`（`TactilePipeline` 自动分段与风险标注）
-4. `tactile_audit_repo`（零依赖、回环安全、CSP 与 26 引擎审计）
+4. `tactile_audit_repo`（零依赖、回环安全、CSP 与 27 引擎审计）
 5. `tactile_policy_arena`（11 任务多域闭环策略竞技场）
 6. `tactile_replay_diff`（单/双记录 A/B 策略差异分析）
 7. `tactile_stress_profile`（纳秒级吞吐与 p99 实时延迟压测）
@@ -101,3 +101,4 @@ const out = shield.filter(proposedForceN, {
 11. `tactile_sim2real_audit`（Sim-to-Real 硬件扰动蒙特卡洛域随机化压测与 Wilson 95% CI）
 12. `tactile_active_explore`（主动触觉环形 GP 轮廓重建与信息增益 NBV 触探评测）
 13. `tactile_worldmodel_eval`（75 ms 时延短视界触觉世界模型与 Smith Predictor MPC 基准评测）
+14. `tactile_sensor_transfer`（4 类异构传感器面积守恒跨阵重映射与在线零漂/老化再标定评测）

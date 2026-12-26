@@ -349,4 +349,21 @@ export namespace WorldModel {
   export function runWorldModelBenchmark(): Record<string, unknown>;
 }
 
+export namespace Transfer {
+  export const SENSOR_ARCHETYPES: Record<string, Record<string, unknown>>;
+  export const DISCLAIMER: string;
+  export function padSummary(pad: PadReading): Record<string, unknown>;
+  export function projectPadToCanonical(pad: PadReading, targetSpec?: Record<string, unknown>): Record<string, unknown>;
+  export class OnlineRecalibrator {
+    constructor(opts?: Record<string, unknown>);
+    reset(): void;
+    observeUnloaded(pad: PadReading): Record<string, unknown>;
+    observeReferenceLoad(pad: PadReading, referenceNormalN: number): Record<string, unknown>;
+    apply(pad: PadReading): Record<string, unknown>;
+    snapshot(): Record<string, unknown>;
+  }
+  export function synthesizePhysicalLoad(archetypeId: string, opts?: Record<string, unknown>): Record<string, unknown>;
+  export function runTransferBenchmark(): Record<string, unknown>;
+}
+
 export function createPipeline(header: Record<string, unknown>, opts?: Record<string, unknown>): Pipeline.TactilePipeline;

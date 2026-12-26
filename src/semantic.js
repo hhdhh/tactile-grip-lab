@@ -21,6 +21,7 @@ const Semantic = (() => {
     const thermal = input.thermal ?? null;
     const exploration = input.exploration ?? null;
     const worldmodel = input.worldmodel ?? null;
+    const transfer = input.transfer ?? null;
 
     const tokens = [];
     const state = result?.state ?? 'UNKNOWN';
@@ -89,6 +90,10 @@ const Semantic = (() => {
       const tts = worldmodel.tts_ms !== null && worldmodel.tts_ms !== undefined ? `_TTS${Math.round(worldmodel.tts_ms)}ms` : '';
       tokens.push(`<PRED:${worldmodel.status}${tts}>`);
     }
+    if (transfer?.status) {
+      const g = Number.isFinite(transfer.gain_factor) ? `_G${fmt(transfer.gain_factor, 2)}` : '';
+      tokens.push(`<XFER:${transfer.status}${g}>`);
+    }
 
     const zhParts = [
       `状态=${state}${risk?.level ? `（融合风险 ${risk.level}）` : ''}`,
@@ -107,7 +112,8 @@ const Semantic = (() => {
       shield?.status ? `安全护盾 ${shield.status}${shield.reasons?.length ? `（${shield.reasons.join(',')}）` : ''}` : null,
       thermal?.material_bracket ? `热触觉 ${thermal.material_bracket}${thermal.finger_temp_C !== undefined ? `（${fmt(thermal.finger_temp_C, 1)}°C）` : ''}` : null,
       exploration?.next_best_touch ? `主动触探建议 ${exploration.next_best_touch.angle_deg}°（不确定性收敛 ${Math.round(exploration.uncertainty_reduction_pct ?? 0)}%）` : null,
-      worldmodel?.status ? `短视界预测 ${worldmodel.status}${worldmodel.tts_ms !== null && worldmodel.tts_ms !== undefined ? `（预计 ${Math.round(worldmodel.tts_ms)} ms 后失稳）` : ''}` : null
+      worldmodel?.status ? `短视界预测 ${worldmodel.status}${worldmodel.tts_ms !== null && worldmodel.tts_ms !== undefined ? `（预计 ${Math.round(worldmodel.tts_ms)} ms 后失稳）` : ''}` : null,
+      transfer?.status ? `跨传感器再标定 ${transfer.status}${Number.isFinite(transfer.gain_factor) ? `（增益 ×${fmt(transfer.gain_factor, 2)}）` : ''}` : null
     ].filter(Boolean);
 
     const enParts = [
@@ -127,7 +133,8 @@ const Semantic = (() => {
       shield?.status ? `shield=${shield.status}${shield.reasons?.length ? `(${shield.reasons.join(',')})` : ''}` : null,
       thermal?.material_bracket ? `thermal=${thermal.material_bracket}${thermal.finger_temp_C !== undefined ? `(${fmt(thermal.finger_temp_C, 1)}C)` : ''}` : null,
       exploration?.next_best_touch ? `explore_nbv=${exploration.next_best_touch.angle_deg}deg(unc_drop=${Math.round(exploration.uncertainty_reduction_pct ?? 0)}%)` : null,
-      worldmodel?.status ? `worldmodel=${worldmodel.status}${worldmodel.tts_ms !== null && worldmodel.tts_ms !== undefined ? `(tts=${Math.round(worldmodel.tts_ms)}ms)` : ''}` : null
+      worldmodel?.status ? `worldmodel=${worldmodel.status}${worldmodel.tts_ms !== null && worldmodel.tts_ms !== undefined ? `(tts=${Math.round(worldmodel.tts_ms)}ms)` : ''}` : null,
+      transfer?.status ? `transfer=${transfer.status}${Number.isFinite(transfer.gain_factor) ? `(gain=${fmt(transfer.gain_factor, 2)})` : ''}` : null
     ].filter(Boolean);
 
     return {

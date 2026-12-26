@@ -124,6 +124,11 @@ TOOLS = [
         'description': 'Run the 75 ms latency Short-Horizon Tactile Predictive World Model & Smith-Predictor MPC benchmark (open-loop vs reactive vs predictive MPC) and return JSON.',
         'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
     },
+    {
+        'name': 'tactile_sensor_transfer',
+        'description': 'Run the 4-sensor Cross-Sensor Physical Domain Transfer & Online Baseline-Drift/Elastomer-Aging Recalibration benchmark and return JSON.',
+        'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
+    },
 ]
 
 
@@ -201,6 +206,8 @@ def call_tool(name, arguments):
         return _run_node(['tools/explore-bench.js', '--touches', str(touches), '--json'])
     if name == 'tactile_worldmodel_eval':
         return _run_node(['tools/worldmodel-bench.js', '--json'])
+    if name == 'tactile_sensor_transfer':
+        return _run_node(['tools/transfer-bench.js', '--json'])
     raise ValueError(f'unknown tool: {name}')
 
 
