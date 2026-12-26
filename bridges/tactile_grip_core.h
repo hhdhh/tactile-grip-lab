@@ -25,7 +25,7 @@
 extern "C" {
 #endif
 
-#define TGL_VERSION "0.4.0-dev"
+#define TGL_VERSION "0.4.0"
 #define TGL_MAX_PADS 16
 
 typedef enum {
@@ -1050,6 +1050,330 @@ static inline int tgl_project_canonical(
     stats->coverage_ratio = f_in > 1e-9 ? (f_out / f_in) : 1.0;
   }
   return 1;
+}
+
+/* ---------- Manipulation Lifecycle Contact-Phase FSM & Anti-Midair-Release Interlock ---------- */
+
+typedef enum {
+  TGL_LC_APPROACH = 0,
+  TGL_LC_UNILATERAL_CONTACT = 1,
+  TGL_LC_TOUCHDOWN = 2,
+  TGL_LC_LOAD_RAMP = 3,
+  TGL_LC_LIFT_HOLD = 4,
+  TGL_LC_PLACE_DESCENT = 5,
+  TGL_LC_TABLE_CONTACT = 6,
+  TGL_LC_UNLOAD_VERIFY = 7,
+  TGL_LC_SAFE_RELEASE = 8,
+  TGL_LC_FAULT_SAFE_HOLD = 9
+} tgl_lc_phase_t;
+
+typedef enum {
+  TGL_LC_INTENT_APPROACH = 0,
+  TGL_LC_INTENT_LIFT = 1,
+  TGL_LC_INTENT_HOLD = 2,
+  TGL_LC_INTENT_PLACE = 3,
+  TGL_LC_INTENT_RELEASE = 4
+} tgl_lc_intent_t;
+
+typedef enum {
+  TGL_LC_FAULT_NONE = 0,
+  TGL_LC_FAULT_NON_FINITE = 1,
+  TGL_LC_FAULT_SENSOR_DROPOUT = 2,
+  TGL_LC_FAULT_NON_MONOTONIC = 3,
+  TGL_LC_FAULT_STALE_GAP = 4,
+  TGL_LC_FAULT_PEAK_LIMIT = 5,
+  TGL_LC_FAULT_TABLE_OVERLOAD = 6,
+  TGL_LC_FAULT_LATCHED = 7
+} tgl_lc_fault_t;
+
+typedef struct {
+  double contact_thresh_N;
+  double balance_max_ratio;
+  double mu_safe;
+  double safety_factor;
+  double lift_shear_thresh_N;
+  double unload_frac;
+  double unload_abs_N;
+  double upward_contact_N;
+  double overload_reaction_N;
+  double peak_limit_kPa;
+  int dwell_frames;
+  double stale_ms;
+  double approach_N;
+  double touchdown_hold_N;
+  double release_step_N;
+  double center_gain_mm_per_N;
+} tgl_lc_config_t;
+
+typedef struct {
+  tgl_lc_config_t cfg;
+  tgl_lc_phase_t phase;
+  int has_last_t;
+  double last_t_ms;
+  double peak_hold_shear_N;
+  int dwell_count;
+  int premature_release_blocks;
+} tgl_lc_state_t;
+
+typedef struct {
+  tgl_lc_phase_t phase;
+  int recommended_N_valid;
+  double recommended_N;
+  int can_lift;
+  int can_release;
+  int halt_descent;
+  double center_shift_mm;
+  int premature_release_vetoed;
+  int premature_release_blocks;
+  int dwell_count;
+  tgl_lc_fault_t fault;
+} tgl_lc_result_t;
+
+static inline void tgl_lifecycle_init(tgl_lc_state_t *st, const tgl_lc_config_t *cfg) {
+  if (!st) return;
+  if (cfg) {
+    st->cfg = *cfg;
+  } else {
+    st->cfg.contact_thresh_N = 0.35;
+    st->cfg.balance_max_ratio = 2.2;
+    st->cfg.mu_safe = 0.45;
+    st->cfg.safety_factor = 1.45;
+    st->cfg.lift_shear_thresh_N = 0.85;
+    st->cfg.unload_frac = 0.30;
+    st->cfg.unload_abs_N = 0.35;
+    st->cfg.upward_contact_N = 0.25;
+    st->cfg.overload_reaction_N = 1.80;
+    st->cfg.peak_limit_kPa = 160.0;
+    st->cfg.dwell_frames = 3;
+    st->cfg.stale_ms = 150.0;
+    st->cfg.approach_N = 0.60;
+    st->cfg.touchdown_hold_N = 1.20;
+    st->cfg.release_step_N = 1.60;
+    st->cfg.center_gain_mm_per_N = 2.5;
+  }
+  st->phase = TGL_LC_APPROACH;
+  st->has_last_t = 0;
+  st->last_t_ms = 0.0;
+  st->peak_hold_shear_N = 0.0;
+  st->dwell_count = 0;
+  st->premature_release_blocks = 0;
+}
+
+static inline double tgl_lc_required_pad_N(const tgl_lc_config_t *c, double load_N) {
+  double needed = ((load_N > 0.0 ? load_N : 0.0) / (2.0 * c->mu_safe)) * c->safety_factor;
+  return needed > c->touchdown_hold_N ? needed : c->touchdown_hold_N;
+}
+
+static inline void tgl_lifecycle_step(
+  tgl_lc_state_t *st,
+  double t_ms,
+  double fL,
+  double fR,
+  double shear_z_N,
+  double peak_kPa,
+  double expected_weight_N,
+  tgl_lc_intent_t intent,
+  int sensor_ok,
+  tgl_lc_result_t *out
+) {
+  const tgl_lc_config_t *c;
+  int left_c, right_c, bal_ok;
+  double mean_N, min_N, max_N, ratio, req_N, unload_cut;
+
+  if (!out) return;
+  out->phase = TGL_LC_FAULT_SAFE_HOLD;
+  out->recommended_N_valid = 0;
+  out->recommended_N = 0.0;
+  out->can_lift = 0;
+  out->can_release = 0;
+  out->halt_descent = 1;
+  out->center_shift_mm = 0.0;
+  out->premature_release_vetoed = 0;
+  out->premature_release_blocks = st ? st->premature_release_blocks : 0;
+  out->dwell_count = 0;
+  out->fault = TGL_LC_FAULT_NON_FINITE;
+
+  if (!st) return;
+  c = &st->cfg;
+  if (!isfinite(t_ms) || !isfinite(fL) || !isfinite(fR) || !isfinite(shear_z_N) || !isfinite(peak_kPa) || fL < -1e-6 || fR < -1e-6) {
+    st->phase = TGL_LC_FAULT_SAFE_HOLD;
+    st->dwell_count = 0;
+    out->fault = TGL_LC_FAULT_NON_FINITE;
+    return;
+  }
+  if (!sensor_ok) {
+    st->last_t_ms = t_ms;
+    st->has_last_t = 1;
+    st->phase = TGL_LC_FAULT_SAFE_HOLD;
+    st->dwell_count = 0;
+    out->fault = TGL_LC_FAULT_SENSOR_DROPOUT;
+    return;
+  }
+  if (st->has_last_t) {
+    double dt = t_ms - st->last_t_ms;
+    if (dt <= 0.0) {
+      st->phase = TGL_LC_FAULT_SAFE_HOLD;
+      st->dwell_count = 0;
+      out->fault = TGL_LC_FAULT_NON_MONOTONIC;
+      return;
+    }
+    if (dt > c->stale_ms) {
+      st->last_t_ms = t_ms;
+      st->phase = TGL_LC_FAULT_SAFE_HOLD;
+      st->dwell_count = 0;
+      out->fault = TGL_LC_FAULT_STALE_GAP;
+      return;
+    }
+  }
+  st->last_t_ms = t_ms;
+  st->has_last_t = 1;
+
+  if (peak_kPa > c->peak_limit_kPa) {
+    st->phase = TGL_LC_FAULT_SAFE_HOLD;
+    st->dwell_count = 0;
+    out->fault = TGL_LC_FAULT_PEAK_LIMIT;
+    return;
+  }
+  if (shear_z_N < -c->overload_reaction_N) {
+    st->phase = TGL_LC_FAULT_SAFE_HOLD;
+    st->dwell_count = 0;
+    out->fault = TGL_LC_FAULT_TABLE_OVERLOAD;
+    return;
+  }
+  if (st->phase == TGL_LC_FAULT_SAFE_HOLD) {
+    out->fault = TGL_LC_FAULT_LATCHED;
+    return;
+  }
+
+  if (!isfinite(expected_weight_N) || expected_weight_N < 0.0) expected_weight_N = 1.6;
+  left_c = fL >= c->contact_thresh_N;
+  right_c = fR >= c->contact_thresh_N;
+  mean_N = 0.5 * (fL + fR);
+  min_N = fL < fR ? fL : fR;
+  max_N = fL > fR ? fL : fR;
+  ratio = min_N > 1e-6 ? (max_N / min_N) : (max_N >= c->contact_thresh_N ? 1e9 : 1.0);
+  bal_ok = left_c && right_c && (ratio <= c->balance_max_ratio);
+
+  out->fault = TGL_LC_FAULT_NONE;
+  out->halt_descent = 0;
+  out->recommended_N_valid = 1;
+  out->recommended_N = tgl_lc_required_pad_N(c, expected_weight_N > shear_z_N ? expected_weight_N : shear_z_N);
+
+  if (st->phase == TGL_LC_APPROACH) {
+    out->recommended_N = c->approach_N;
+    if (bal_ok) {
+      st->phase = TGL_LC_TOUCHDOWN;
+      out->recommended_N = c->touchdown_hold_N;
+    } else if ((left_c != right_c) || (left_c && right_c && ratio > c->balance_max_ratio)) {
+      double mag = fabs(fL - fR) * c->center_gain_mm_per_N + 1.5;
+      if (mag > 8.0) mag = 8.0;
+      st->phase = TGL_LC_UNILATERAL_CONTACT;
+      out->center_shift_mm = (fL > fR ? 1.0 : -1.0) * mag;
+      out->recommended_N = max_N > c->approach_N ? max_N : c->approach_N;
+    }
+  } else if (st->phase == TGL_LC_UNILATERAL_CONTACT) {
+    if (bal_ok) {
+      st->phase = TGL_LC_TOUCHDOWN;
+      out->recommended_N = c->touchdown_hold_N;
+    } else if (!left_c && !right_c) {
+      st->phase = TGL_LC_APPROACH;
+      out->recommended_N = c->approach_N;
+    } else {
+      double mag = fabs(fL - fR) * c->center_gain_mm_per_N + 1.5;
+      double cap = max_N < c->touchdown_hold_N ? max_N : c->touchdown_hold_N;
+      if (mag > 8.0) mag = 8.0;
+      out->center_shift_mm = (fL >= fR ? 1.0 : -1.0) * mag;
+      out->recommended_N = cap > c->approach_N ? cap : c->approach_N;
+    }
+  } else if (st->phase == TGL_LC_TOUCHDOWN) {
+    out->recommended_N = c->touchdown_hold_N;
+    if (!bal_ok && (left_c != right_c)) {
+      st->phase = TGL_LC_UNILATERAL_CONTACT;
+      out->center_shift_mm = fL > fR ? 2.0 : -2.0;
+    } else if (intent == TGL_LC_INTENT_LIFT || intent == TGL_LC_INTENT_HOLD || mean_N >= c->touchdown_hold_N * 0.9) {
+      st->phase = TGL_LC_LOAD_RAMP;
+      out->recommended_N = tgl_lc_required_pad_N(c, expected_weight_N);
+    }
+  } else if (st->phase == TGL_LC_LOAD_RAMP) {
+    req_N = tgl_lc_required_pad_N(c, expected_weight_N > shear_z_N ? expected_weight_N : shear_z_N);
+    out->recommended_N = req_N;
+    out->can_lift = bal_ok && (mean_N >= req_N * 0.95);
+    if (shear_z_N >= c->lift_shear_thresh_N) {
+      if (shear_z_N > st->peak_hold_shear_N) st->peak_hold_shear_N = shear_z_N;
+      st->phase = TGL_LC_LIFT_HOLD;
+    } else if (intent == TGL_LC_INTENT_RELEASE && shear_z_N > c->unload_abs_N) {
+      st->premature_release_blocks += 1;
+      out->premature_release_vetoed = 1;
+    }
+  } else if (st->phase == TGL_LC_LIFT_HOLD) {
+    double ref_load = expected_weight_N;
+    if (shear_z_N > st->peak_hold_shear_N) st->peak_hold_shear_N = shear_z_N;
+    if (st->peak_hold_shear_N > ref_load) ref_load = st->peak_hold_shear_N;
+    out->recommended_N = tgl_lc_required_pad_N(c, ref_load);
+    out->can_lift = 1;
+    if (intent == TGL_LC_INTENT_RELEASE) {
+      st->premature_release_blocks += 1;
+      out->premature_release_vetoed = 1;
+    } else if (intent == TGL_LC_INTENT_PLACE) {
+      st->phase = TGL_LC_PLACE_DESCENT;
+    }
+  } else if (st->phase == TGL_LC_PLACE_DESCENT) {
+    if (shear_z_N > st->peak_hold_shear_N) st->peak_hold_shear_N = shear_z_N;
+    if (expected_weight_N > st->peak_hold_shear_N) st->peak_hold_shear_N = expected_weight_N;
+    unload_cut = st->peak_hold_shear_N * c->unload_frac;
+    if (c->unload_abs_N > unload_cut) unload_cut = c->unload_abs_N;
+    if (shear_z_N <= unload_cut || shear_z_N <= -c->upward_contact_N) {
+      out->halt_descent = 1;
+      st->dwell_count = fabs(shear_z_N) <= c->unload_abs_N ? 1 : 0;
+      st->phase = TGL_LC_TABLE_CONTACT;
+    } else if (intent == TGL_LC_INTENT_RELEASE) {
+      st->premature_release_blocks += 1;
+      out->premature_release_vetoed = 1;
+    }
+  } else if (st->phase == TGL_LC_TABLE_CONTACT) {
+    int target_prev = c->dwell_frames - 1;
+    if (target_prev < 1) target_prev = 1;
+    out->halt_descent = 1;
+    unload_cut = st->peak_hold_shear_N * c->unload_frac;
+    if (c->unload_abs_N > unload_cut) unload_cut = c->unload_abs_N;
+    if (shear_z_N > unload_cut) {
+      st->dwell_count = 0;
+      st->phase = TGL_LC_PLACE_DESCENT;
+      out->halt_descent = 0;
+    } else {
+      if (fabs(shear_z_N) <= c->unload_abs_N) st->dwell_count += 1;
+      else st->dwell_count = 0;
+      if (st->dwell_count >= target_prev) st->phase = TGL_LC_UNLOAD_VERIFY;
+    }
+  } else if (st->phase == TGL_LC_UNLOAD_VERIFY) {
+    out->halt_descent = 1;
+    unload_cut = st->peak_hold_shear_N * c->unload_frac;
+    if (c->unload_abs_N > unload_cut) unload_cut = c->unload_abs_N;
+    if (shear_z_N > unload_cut) {
+      st->dwell_count = 0;
+      st->phase = TGL_LC_PLACE_DESCENT;
+      out->halt_descent = 0;
+    } else {
+      if (fabs(shear_z_N) <= c->unload_abs_N) st->dwell_count += 1;
+      if (st->dwell_count >= c->dwell_frames) {
+        double next_r = mean_N - c->release_step_N;
+        st->phase = TGL_LC_SAFE_RELEASE;
+        out->can_release = 1;
+        out->recommended_N = next_r > 0.0 ? next_r : 0.0;
+      } else {
+        out->recommended_N = c->touchdown_hold_N;
+      }
+    }
+  } else if (st->phase == TGL_LC_SAFE_RELEASE) {
+    double next_r = mean_N - c->release_step_N;
+    out->halt_descent = 1;
+    out->can_release = 1;
+    out->recommended_N = next_r > 0.0 ? next_r : 0.0;
+  }
+
+  out->phase = st->phase;
+  out->dwell_count = st->dwell_count;
+  out->premature_release_blocks = st->premature_release_blocks;
 }
 
 #ifdef __cplusplus

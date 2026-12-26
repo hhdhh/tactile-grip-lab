@@ -41,6 +41,7 @@
   let expSim=null, expSnap=null, expTrace=[];
   let wmSim=null, wmSnap=null, wmTrace=[], wmRefTrace=[];
   let xferSim=null, xferSnap=null;
+  let lcSim=null, lcSnap=null;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -450,6 +451,64 @@
     ctx.strokeStyle='#147a72';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(266,166);ctx.lineTo(368,166);ctx.stroke();
     ctx.beginPath();ctx.moveTo(362,160);ctx.lineTo(372,166);ctx.lineTo(362,172);ctx.fill();
     drawHeat(snap.proj.pad,392,42,216,'规范物理网格 (12×12 @ 2.5mm)',`投影合力 ${fmt(snap.proj.canonical_normal_N,3)} N`);
+  }
+
+  function drawLifecyclePanel(snap){
+    const panel=$('lcPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const pt=snap.point, ep=snap.ep, sc=snap.sc;
+    const done=snap.idx>=ep.timeline.length-1;
+    const okOut=ep.passed;
+    txt('lcStatus',done?(okOut?`✓ ${ep.outcome}`:`⚠ ${ep.outcome}`):`${pt.phase} (t=${pt.t_ms} ms)`);
+    panel.dataset.alert=done?(okOut?'false':'danger'):(pt.phase==='FAULT_SAFE_HOLD'?'danger':(pt.phase==='UNILATERAL_CONTACT'?'true':'false'));
+    txt('lcPhase',pt.phase);
+    txt('lcGate',pt.can_release?'✓ 已授权放手 (RELEASE_OK)':'🔒 锁存防误放 (REL_LOCK)');
+    txt('lcHeight',`z=${fmt(pt.z_mm,1)} mm / 真实桌面 ${sc.table_z_true_mm} mm`);
+    txt('lcShear',`${fmt(pt.shear_z_N,2)} N (峰压 ${fmt(pt.peak_kPa,1)} kPa)`);
+    txt('lcVetoes',`${ep.premature_release_blocks} 次拦截`);
+    txt('lcOutcome',done?`${ep.outcome} (${okOut?'PASS':'FAIL'})`:'执行全周期取放中...');
+    const sem=Semantic.tokenizeStep({result,lifecycle:{phase:pt.phase,can_release:pt.can_release,veto_event:ep.premature_release_blocks>0&&!pt.can_release?'PREMATURE_RELEASE_BLOCKED':null}});
+    txt('lcTokens',sem.token_string);
+
+    const cv=$('lcCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    const gx=54,gy=28,gw=W-76,gh=228;
+    ctx.strokeStyle='#dce5e2';ctx.strokeRect(gx,gy,gw,gh);
+    const maxT=Math.max(1000,ep.timeline[ep.timeline.length-1].t_ms||1000);
+    const px=ms=>gx+(ms/maxT)*gw;
+    const pyZ=z=>gy+gh-((z+18)/72)*gh;
+    const pyF=f=>gy+gh-((f+2.5)/5.5)*gh;
+
+    // Vision table (dashed orange) vs True table (solid teal)
+    ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#d98a26';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(gx,pyZ(sc.table_z_vision_mm));ctx.lineTo(gx+gw,pyZ(sc.table_z_vision_mm));ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle='#157c74';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(gx,pyZ(sc.table_z_true_mm));ctx.lineTo(gx+gw,pyZ(sc.table_z_true_mm));ctx.stroke();
+
+    ctx.font='11px sans-serif';ctx.textAlign='left';
+    ctx.fillStyle='#a86614';ctx.fillText(`视觉估计桌面 z=${sc.table_z_vision_mm} mm`,gx+8,pyZ(sc.table_z_vision_mm)-6);
+    ctx.fillStyle='#0f635c';ctx.fillText(`真实桌面 z=${sc.table_z_true_mm} mm`,gx+8,pyZ(sc.table_z_true_mm)+13);
+
+    // Height trajectory z_mm (navy) & shear_z_N (coral)
+    const slice=ep.timeline.slice(0,snap.idx+1);
+    ctx.strokeStyle='#1d4f6e';ctx.lineWidth=2.5;ctx.beginPath();
+    slice.forEach((p,i)=>{const x=px(p.t_ms),y=pyZ(p.z_mm);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+    ctx.strokeStyle='#c94a29';ctx.lineWidth=2.0;ctx.beginPath();
+    slice.forEach((p,i)=>{const x=px(p.t_ms),y=pyF(p.shear_z_N);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+
+    // Current marker
+    const cx=px(pt.t_ms);
+    ctx.fillStyle='#1d4f6e';ctx.beginPath();ctx.arc(cx,pyZ(pt.z_mm),4.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#c94a29';ctx.beginPath();ctx.arc(cx,pyF(pt.shear_z_N),4,0,Math.PI*2);ctx.fill();
+
+    // Legend & labels
+    ctx.fillStyle='#1d4f6e';ctx.fillText('— 物体高度 z (mm)',gx+gw-268,gy+16);
+    ctx.fillStyle='#c94a29';ctx.fillText('— 竖直切向载荷 F_t,z (N)',gx+gw-146,gy+16);
+    ctx.fillStyle='#506161';ctx.textAlign='right';
+    ctx.fillText('45mm',gx-6,pyZ(45)+4);ctx.fillText('0mm',gx-6,pyZ(0)+4);ctx.fillText('-10mm',gx-6,pyZ(-10)+4);
+    ctx.textAlign='center';ctx.fillText(`时间轴 0 → ${maxT} ms · 当前相态 ${pt.phase}`,gx+gw/2,H-10);
   }
 
   function drawCablePanel(snap){
@@ -1555,9 +1614,9 @@
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26 || scene===27)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26 || scene===27;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26 || scene===27;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26 || scene===27;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -1573,6 +1632,7 @@
     drawExplorePanel(!data && scene===24 ? expSnap : null);
     drawWorldModelPanel(!data && scene===25 ? wmSnap : null);
     drawTransferPanel(!data && scene===26 ? xferSnap : null);
+    drawLifecyclePanel(!data && scene===27 ? lcSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -1869,6 +1929,24 @@
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===27 && lcSim){
+      const s=lcSim, tl=s.ep.timeline;
+      const idx=Math.min(tl.length-1,s.idx);
+      const pt=tl[idx];
+      lcSnap={ep:s.ep,sc:s.sc,idx,point:pt};
+      if(s.idx<tl.length-1)s.idx+=1;
+      s.clockMs+=25;
+      t=s.clockMs;
+      const padN=Math.max(0.5,pt.normal_total_N*0.5);
+      q=padN;
+      const sh=Math.max(0,pt.shear_z_N)*0.5;
+      current=Lab.frame({...cfg,load_N:Math.max(0.2,Math.abs(pt.shear_z_N))},t,padN,{supported:pt.can_release||pt.phase==='TABLE_CONTACT'||pt.phase==='UNLOAD_VERIFY'||pt.phase==='SAFE_RELEASE'});
+      current.pads.forEach(p=>{p.shear_N=[0,sh];});
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -1899,7 +1977,7 @@
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;expSim=null;expSnap=null;expTrace=[];wmSim=null;wmSnap=null;wmTrace=[];wmRefTrace=[];xferSim=null;xferSnap=null;
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;expSim=null;expSnap=null;expTrace=[];wmSim=null;wmSnap=null;wmTrace=[];wmRefTrace=[];xferSim=null;xferSnap=null;lcSim=null;lcSnap=null;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -1915,6 +1993,7 @@
     $('exploreControls').hidden=scene!==24;
     $('wmControls').hidden=scene!==25;
     $('xferControls').hidden=scene!==26;
+    $('lcControls').hidden=scene!==27;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -1936,7 +2015,16 @@
       scene===24 ? '主动触觉探索与轮廓重建：无视觉环境下用环形高斯过程实时融合 12 次盲触采样，对比「GP 信息增益 NBV」与「随机/顺序扫描」的轮廓误差与不确定性收敛速度，自动避开马克杯把手并推荐安全对向抓握轴。' :
       scene===25 ? '短视界触觉预测世界模型（75 ms 执行时延）：滑动窗回归保守预测增载与摩擦衰减，结合 Smith Predictor 在途指令管线向后推演 200 ms 扇形风险带，提前抢先补力防止掉落与过压；尖点冲突时严格 fail-closed 输出 null。' :
       scene===26 ? '跨传感器物理域迁移与在线再标定：通过精确 2D 面积重叠盒积分将任意异构触觉阵列（16×24 光学 / 4×4 uSkin / 老化漂移 FSR / 增益偏差皮肤）投影至统一 12×12 @ 2.5 mm 规范网格（法向力守恒误差 < 1e-9 N），取消勾选再标定可直观对比朴素迁移偏差。' :
+      scene===27 ? '全周期取放接触相态状态机与防空中误放安全互锁：覆盖 APPROACH → UNILATERAL_CONTACT → TOUCHDOWN → LOAD_RAMP → LIFT_HOLD → PLACE_DESCENT → TABLE_CONTACT → UNLOAD_VERIFY → SAFE_RELEASE；桌面偏差 ±10 mm 或 VLA 幻觉发出空中释放时严格拦截（can_release=false），仅在连续确认桌面卸载驻留后才放行。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===27){
+      const scId=$('lcScenario').value, ctrlId=$('lcController').value;
+      const sc=Lifecycle.LIFECYCLE_SCENARIOS.find(s=>s.id===scId);
+      const ep=Lifecycle.runLifecycleEpisode(scId,ctrlId);
+      lcSim={sc,ep,idx:0,clockMs:0};
+      cfg={model:'pinch',load_N:sc.mass_N,mu:sc.mu_true,factor:1.45,limit_N:10,limit_Pa:sc.peak_limit_kPa*1000,rate_N_s:6};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===26){
       const sensorId=$('xferSensor').value, recalOn=$('xferRecal').checked;
       const recal=new Transfer.OnlineRecalibrator();
@@ -2101,6 +2189,8 @@
   $('wmPolicy').onchange=init;
   $('xferSensor').onchange=init;
   $('xferRecal').onchange=init;
+  $('lcScenario').onchange=init;
+  $('lcController').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -2154,7 +2244,7 @@
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26 || scene===27){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

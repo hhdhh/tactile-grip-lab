@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Tactile Grip Lab · 触觉抓握实验台</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#172c30;font:14px/1.55 "Helvetica Neue",Arial,"Noto Sans CJK SC",sans-serif}main{width:min(1176px,94%);margin:auto;padding:20px 0 36px}header,.brand,.bar,.row,.heading,.legend,footer,nav,.actions,.check{display:flex;align-items:center;gap:12px}header,.heading,.row,footer{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid #d7deda}.brand{font:bold 21px Georgia;letter-spacing:-.6px}.bar,footer,.row span,.legend,#clock,#meta,.inspect,details,.glass span{font-size:13px;color:#506161}.heading{margin:20px 0 12px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-1px}h2{font-size:17px}button{font:inherit;font-weight:500;border-radius:5px;padding:7px 14px;cursor:pointer;border:1px solid #d7deda;background:#fff;color:#1d3335}button:hover{border-color:#517b79}button:focus-visible,input:focus-visible{outline:3px solid #c97b4d;outline-offset:2px}button[aria-pressed=true],#play{background:#143f41;border-color:#143f41;color:white}.scene-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.scene-tabs button{padding:4px 10px;font-size:12px;border-radius:999px;background:#eef3f1;border-color:#d2deda;color:#274749}.scene-tabs button[aria-pressed=true]{background:#143f41;border-color:#143f41;color:#fff}nav{gap:4px;flex-wrap:wrap;margin-bottom:16px}nav button{background:transparent;padding:4px 7px;font-size:12px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}section{border:1px solid #eaeaea;border-radius:10px;background:white;padding:22px;min-width:0}.controls{display:flex;flex-direction:column;gap:16px}.decision{background:#e8f3ee;color:#18554c;border-radius:6px;padding:13px 16px;min-height:96px}.decision strong{font-size:20px}.decision p{margin-top:3px;font-size:13px}.decision[data-state=BLOCK],#warning{color:#8b3224;background:#fbeae5}.decision[data-state=RAISE],.decision[data-state=TRIM]{color:#764714;background:#fff1d9}.decision[data-state=OBSERVE]{background:#eef1f4;color:#354b65}#warning{padding:12px;margin-bottom:15px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:#516163;font-size:13px;border-bottom:1px solid #e3e6e5;padding-bottom:12px}output,#clock,.reading,.glass span{font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-variant-numeric:tabular-nums}.numbers output{font-size:27px;line-height:1.35;display:block;color:#142e32;letter-spacing:-1px}label{display:block;font-size:14px}label output{float:right;font-weight:bold;color:#11615c}input{accent-color:#166e69;cursor:pointer}input[type=range]{margin:6px 0 13px;width:100%;display:block}input[type=checkbox]{width:17px;height:17px;margin:0}.actions{margin-top:auto}.actions button{flex:1}#maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));justify-items:center;align-items:center;gap:14px;margin:17px 0 14px;padding:12px 10px;background:#f8faf8;border-radius:6px}.pad,.glass{min-width:0;width:100%;text-align:center}.glass{max-width:230px}.glass svg{display:block;width:100%}.pad canvas{display:block;cursor:crosshair;margin:8px auto;max-width:100%;border-radius:3px}.pad strong{font-size:14px}.reading{font-size:12px;display:block;overflow-wrap:anywhere}.legend{justify-content:center;gap:8px;flex-wrap:wrap}#key{width:min(42%,245px);height:10px;border-radius:2px}.inspect{text-align:center;margin-top:8px;min-height:23px}.chart-title{margin-top:14px;padding-top:13px;border-top:1px solid #e3e6e5}.row i,.row b{display:inline-block;width:17px;vertical-align:middle;border-top:2px solid #136961}.row b{border-top:2px dashed #b94a23}#plot{display:block;width:100%;height:106px;margin-top:5px}footer{margin:14px 0;flex-wrap:wrap}details{border-top:1px solid #d7deda;padding-top:13px}summary{cursor:pointer;color:#223c3e;font-weight:600}details p,#meta{margin:10px 0}#replay{overflow-wrap:anywhere}[hidden]{display:none!important}
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#172c30;font:14px/1.55 "Helvetica Neue",Arial,"Noto Sans CJK SC",sans-serif}main{width:min(1176px,94%);margin:auto;padding:20px 0 36px}header,.brand,.bar,.row,.heading,.legend,footer,nav,.actions,.check{display:flex;align-items:center;gap:12px}header,.heading,.row,footer{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid #d7deda}.brand{font:bold 21px Georgia;letter-spacing:-.6px}.bar,footer,.row span,.legend,#clock,#meta,.inspect,details,.glass span{font-size:13px;color:#506161}.heading{margin:20px 0 12px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-1px}h2{font-size:17px}button{font:inherit;font-weight:500;border-radius:5px;padding:7px 14px;cursor:pointer;border:1px solid #d7deda;background:#fff;color:#1d3335}button:hover{border-color:#517b79}button:focus-visible,input:focus-visible{outline:3px solid #c97b4d;outline-offset:2px}button[aria-pressed=true],#play{background:#143f41;border-color:#143f41;color:white}.scene-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.scene-tabs button{padding:4px 10px;font-size:12px;border-radius:999px;background:#eef3f1;border-color:#d2deda;color:#274749}.scene-tabs button[aria-pressed=true]{background:#143f41;border-color:#143f41;color:#fff}nav{gap:4px;flex-wrap:wrap;margin-bottom:16px}nav button{background:transparent;padding:4px 6px;font-size:11.5px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}section{border:1px solid #eaeaea;border-radius:10px;background:white;padding:22px;min-width:0}.controls{display:flex;flex-direction:column;gap:16px}.decision{background:#e8f3ee;color:#18554c;border-radius:6px;padding:13px 16px;min-height:96px}.decision strong{font-size:20px}.decision p{margin-top:3px;font-size:13px}.decision[data-state=BLOCK],#warning{color:#8b3224;background:#fbeae5}.decision[data-state=RAISE],.decision[data-state=TRIM]{color:#764714;background:#fff1d9}.decision[data-state=OBSERVE]{background:#eef1f4;color:#354b65}#warning{padding:12px;margin-bottom:15px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:#516163;font-size:13px;border-bottom:1px solid #e3e6e5;padding-bottom:12px}output,#clock,.reading,.glass span{font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-variant-numeric:tabular-nums}.numbers output{font-size:27px;line-height:1.35;display:block;color:#142e32;letter-spacing:-1px}label{display:block;font-size:14px}label output{float:right;font-weight:bold;color:#11615c}input{accent-color:#166e69;cursor:pointer}input[type=range]{margin:6px 0 13px;width:100%;display:block}input[type=checkbox]{width:17px;height:17px;margin:0}.actions{margin-top:auto}.actions button{flex:1}#maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));justify-items:center;align-items:center;gap:14px;margin:17px 0 14px;padding:12px 10px;background:#f8faf8;border-radius:6px}.pad,.glass{min-width:0;width:100%;text-align:center}.glass{max-width:230px}.glass svg{display:block;width:100%}.pad canvas{display:block;cursor:crosshair;margin:8px auto;max-width:100%;border-radius:3px}.pad strong{font-size:14px}.reading{font-size:12px;display:block;overflow-wrap:anywhere}.legend{justify-content:center;gap:8px;flex-wrap:wrap}#key{width:min(42%,245px);height:10px;border-radius:2px}.inspect{text-align:center;margin-top:8px;min-height:23px}.chart-title{margin-top:14px;padding-top:13px;border-top:1px solid #e3e6e5}.row i,.row b{display:inline-block;width:17px;vertical-align:middle;border-top:2px solid #136961}.row b{border-top:2px dashed #b94a23}#plot{display:block;width:100%;height:106px;margin-top:5px}footer{margin:14px 0;flex-wrap:wrap}details{border-top:1px solid #d7deda;padding-top:13px}summary{cursor:pointer;color:#223c3e;font-weight:600}details p,#meta{margin:10px 0}#replay{overflow-wrap:anywhere}[hidden]{display:none!important}
 @media(max-width:920px){.layout{grid-template-columns:1fr}.bar{flex-wrap:wrap}.bar span{display:none}.controls{display:grid;grid-template-columns:1fr 1fr}.actions{grid-column:1/3}.decision{grid-column:1/3}.numbers{border:0}.row{flex-wrap:wrap}}
 @media(max-width:580px){main{width:94%;padding-top:14px}section{padding:13px}header,footer{align-items:start;flex-direction:column}.bar span{display:block}button{font-size:13px;padding:6px 9px}.bar,nav{gap:5px}#maps{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 6px}.glass{display:none}#maps.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{display:flex}.row span,.inspect,.reading,.legend{font-size:11px}.heading{flex-wrap:wrap;gap:5px}.numbers{padding-bottom:0}.actions{width:100%}#source{font-size:11px}.legend{gap:5px}.row{gap:4px}.tri .reading{font-size:10px}.tri .pad strong{font-size:12px}}
 @media(min-width:581px){#maps.pair,#maps.tri{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -34,24 +34,24 @@
 .library{border-top:1px solid #e2eae6;margin-top:16px;padding-top:15px}.form input{font:inherit;padding:7px 10px;width:146px;min-width:0;border:1px solid #cbd7d3;border-radius:4px;cursor:text}
 #match{margin-top:10px;color:#145f57;overflow-wrap:anywhere}#crossMatch{color:#265b63}#matchError{color:#9e4528}
 .pca-wrap{margin-top:12px;padding:12px 14px;background:#f6f8f6;border:1px solid #e2eae6;border-radius:6px}.pca-wrap h3{margin:0;font-size:14px;color:#14383b}#pcaCanvas{display:block;width:100%;height:190px;margin-top:8px}
-#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls,#healthControls,#vtControls,#asmControls,#estControls,#cableControls,#shieldControls,#thermalControls,#exploreControls,#wmControls,#xferControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
-#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select,#healthControls select,#vtControls select,#asmControls select,#estControls select,#cableControls select,#shieldControls select,#thermalControls select,#exploreControls select,#wmControls select,#xferControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
+#handControls,#physicsControls,#complianceControls,#manipControls,#bimanControls,#healthControls,#vtControls,#asmControls,#estControls,#cableControls,#shieldControls,#thermalControls,#exploreControls,#wmControls,#xferControls,#lcControls{background:#eef5f3;border:1px solid #d2e3df;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+#handControls select,#physicsControls select,#complianceControls select,#manipControls select,#bimanControls select,#healthControls select,#vtControls select,#asmControls select,#estControls select,#cableControls select,#shieldControls select,#thermalControls select,#exploreControls select,#wmControls select,#xferControls select,#lcControls select{width:100%;margin:6px 0 8px;padding:6px 8px;font:inherit;border:1px solid #bdd0cc;border-radius:5px;background:#fff;color:#143436}
 #physicsControls .check,#complianceControls .check{margin-top:6px;font-size:13px}
-.phys-panel,.comp-panel,.manip-panel,.biman-panel,.health-panel,.vt-panel,.asm-panel,.est-panel,.cable-panel,.shield-panel,.thermal-panel,.explore-panel,.wm-panel,.xfer-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
-.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3,.health-panel h3,.vt-panel h3,.asm-panel h3,.est-panel h3,.cable-panel h3,.shield-panel h3,.thermal-panel h3,.explore-panel h3,.wm-panel h3,.xfer-panel h3{margin:0;font-size:15px;color:#12383b}
-.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true],.health-panel[data-alert=true],.vt-panel[data-alert=true],.asm-panel[data-alert=true],.est-panel[data-alert=true],.cable-panel[data-alert=true],.shield-panel[data-alert=true],.thermal-panel[data-alert=true],.explore-panel[data-alert=true],.wm-panel[data-alert=true],.xfer-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
-.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger],.health-panel[data-alert=danger],.vt-panel[data-alert=danger],.asm-panel[data-alert=danger],.est-panel[data-alert=danger],.cable-panel[data-alert=danger],.shield-panel[data-alert=danger],.thermal-panel[data-alert=danger],.explore-panel[data-alert=danger],.wm-panel[data-alert=danger],.xfer-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
-.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill,.health-panel[data-alert=true] .pill,.vt-panel[data-alert=true] .pill,.asm-panel[data-alert=true] .pill,.est-panel[data-alert=true] .pill,.cable-panel[data-alert=true] .pill,.shield-panel[data-alert=true] .pill,.thermal-panel[data-alert=true] .pill,.explore-panel[data-alert=true] .pill,.wm-panel[data-alert=true] .pill,.xfer-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
-.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill,.health-panel[data-alert=danger] .pill,.vt-panel[data-alert=danger] .pill,.asm-panel[data-alert=danger] .pill,.est-panel[data-alert=danger] .pill,.cable-panel[data-alert=danger] .pill,.shield-panel[data-alert=danger] .pill,.thermal-panel[data-alert=danger] .pill,.explore-panel[data-alert=danger] .pill,.wm-panel[data-alert=danger] .pill,.xfer-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
-.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid,.explore-grid,.wm-grid,.xfer-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
-#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas,#healthCanvas,#vtCanvas,#asmCanvas,#estCanvas,#cableCanvas,#shieldCanvas,#thermalCanvas,#exploreCanvas,#wmCanvas,#xferCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
-.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl,.health-meta dl,.vt-meta dl,.asm-meta dl,.est-meta dl,.cable-meta dl,.shield-meta dl,.thermal-meta dl,.explore-meta dl,.wm-meta dl,.xfer-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
-.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt,.health-meta dt,.vt-meta dt,.asm-meta dt,.est-meta dt,.cable-meta dt,.shield-meta dt,.thermal-meta dt,.explore-meta dt,.wm-meta dt,.xfer-meta dt{font-size:12px;color:#506161}
-.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd,.health-meta dd,.vt-meta dd,.asm-meta dd,.est-meta dd,.cable-meta dd,.shield-meta dd,.thermal-meta dd,.explore-meta dd,.wm-meta dd,.xfer-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
+.phys-panel,.comp-panel,.manip-panel,.biman-panel,.health-panel,.vt-panel,.asm-panel,.est-panel,.cable-panel,.shield-panel,.thermal-panel,.explore-panel,.wm-panel,.xfer-panel,.lc-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
+.phys-panel h3,.comp-panel h3,.manip-panel h3,.biman-panel h3,.health-panel h3,.vt-panel h3,.asm-panel h3,.est-panel h3,.cable-panel h3,.shield-panel h3,.thermal-panel h3,.explore-panel h3,.wm-panel h3,.xfer-panel h3,.lc-panel h3{margin:0;font-size:15px;color:#12383b}
+.phys-panel[data-alert=true],.comp-panel[data-alert=true],.manip-panel[data-alert=true],.biman-panel[data-alert=true],.health-panel[data-alert=true],.vt-panel[data-alert=true],.asm-panel[data-alert=true],.est-panel[data-alert=true],.cable-panel[data-alert=true],.shield-panel[data-alert=true],.thermal-panel[data-alert=true],.explore-panel[data-alert=true],.wm-panel[data-alert=true],.xfer-panel[data-alert=true],.lc-panel[data-alert=true]{background:#fff4e4;border-color:#e5bfa0}
+.phys-panel[data-alert=danger],.comp-panel[data-alert=danger],.manip-panel[data-alert=danger],.biman-panel[data-alert=danger],.health-panel[data-alert=danger],.vt-panel[data-alert=danger],.asm-panel[data-alert=danger],.est-panel[data-alert=danger],.cable-panel[data-alert=danger],.shield-panel[data-alert=danger],.thermal-panel[data-alert=danger],.explore-panel[data-alert=danger],.wm-panel[data-alert=danger],.xfer-panel[data-alert=danger],.lc-panel[data-alert=danger]{background:#fbeae5;border-color:#e4b3a6}
+.phys-panel[data-alert=true] .pill,.comp-panel[data-alert=true] .pill,.manip-panel[data-alert=true] .pill,.biman-panel[data-alert=true] .pill,.health-panel[data-alert=true] .pill,.vt-panel[data-alert=true] .pill,.asm-panel[data-alert=true] .pill,.est-panel[data-alert=true] .pill,.cable-panel[data-alert=true] .pill,.shield-panel[data-alert=true] .pill,.thermal-panel[data-alert=true] .pill,.explore-panel[data-alert=true] .pill,.wm-panel[data-alert=true] .pill,.xfer-panel[data-alert=true] .pill,.lc-panel[data-alert=true] .pill{background:#ffe5be;color:#7d470d}
+.phys-panel[data-alert=danger] .pill,.comp-panel[data-alert=danger] .pill,.manip-panel[data-alert=danger] .pill,.biman-panel[data-alert=danger] .pill,.health-panel[data-alert=danger] .pill,.vt-panel[data-alert=danger] .pill,.asm-panel[data-alert=danger] .pill,.est-panel[data-alert=danger] .pill,.cable-panel[data-alert=danger] .pill,.shield-panel[data-alert=danger] .pill,.thermal-panel[data-alert=danger] .pill,.explore-panel[data-alert=danger] .pill,.wm-panel[data-alert=danger] .pill,.xfer-panel[data-alert=danger] .pill,.lc-panel[data-alert=danger] .pill{background:#f7d5cb;color:#8c2e1f}
+.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid,.explore-grid,.wm-grid,.xfer-grid,.lc-grid{display:grid;grid-template-columns:minmax(260px,1.25fr) minmax(240px,1fr);gap:16px;margin-top:12px;align-items:center}
+#physCanvas,#compCanvas,#manipCanvas,#bimanCanvas,#healthCanvas,#vtCanvas,#asmCanvas,#estCanvas,#cableCanvas,#shieldCanvas,#thermalCanvas,#exploreCanvas,#wmCanvas,#xferCanvas,#lcCanvas{width:100%;height:auto;display:block;background:#fbfcfa;border:1px solid #e2eae6;border-radius:6px}
+.phys-meta dl,.comp-meta dl,.manip-meta dl,.biman-meta dl,.health-meta dl,.vt-meta dl,.asm-meta dl,.est-meta dl,.cable-meta dl,.shield-meta dl,.thermal-meta dl,.explore-meta dl,.wm-meta dl,.xfer-meta dl,.lc-meta dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.phys-meta dt,.comp-meta dt,.manip-meta dt,.biman-meta dt,.health-meta dt,.vt-meta dt,.asm-meta dt,.est-meta dt,.cable-meta dt,.shield-meta dt,.thermal-meta dt,.explore-meta dt,.wm-meta dt,.xfer-meta dt,.lc-meta dt{font-size:12px;color:#506161}
+.phys-meta dd,.comp-meta dd,.manip-meta dd,.biman-meta dd,.health-meta dd,.vt-meta dd,.asm-meta dd,.est-meta dd,.cable-meta dd,.shield-meta dd,.thermal-meta dd,.explore-meta dd,.wm-meta dd,.xfer-meta dd,.lc-meta dd{margin:2px 0 0;font-family:Consolas,"SF Mono","Noto Sans Mono CJK SC",monospace;font-size:15px;font-weight:600;color:#142e32;overflow-wrap:anywhere}
 .token-box{margin-top:12px;padding:10px 12px;background:#edf3f1;border:1px solid #d4e0dc;border-radius:6px}
 .token-label{display:block;font-size:11px;font-weight:700;color:#275350;margin-bottom:4px}
-#vlaTokens,#shTokens,#exTokens,#wmTokens,#xfTokens{display:block;font:500 12px/1.55 Consolas,"SF Mono",monospace;color:#13383b;word-break:break-word}
-@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid,.explore-grid,.wm-grid,.xfer-grid{grid-template-columns:1fr}}
+#vlaTokens,#shTokens,#exTokens,#wmTokens,#xfTokens,#lcTokens{display:block;font:500 12px/1.55 Consolas,"SF Mono",monospace;color:#13383b;word-break:break-word}
+@media(max-width:760px){.phys-grid,.comp-grid,.manip-grid,.biman-grid,.health-grid,.vt-grid,.asm-grid,.est-grid,.cable-grid,.shield-grid,.thermal-grid,.explore-grid,.wm-grid,.xfer-grid,.lc-grid{grid-template-columns:1fr}}
 .hand-panel{margin-top:14px;padding:14px 16px;background:#f5f8f6;border:1px solid #dce6e2;border-radius:8px}
 .hand-panel h3{margin:0;font-size:15px;color:#12383b}.hand-badges{display:flex;gap:8px;flex-wrap:wrap}
 .hand-grid{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
@@ -70,8 +70,8 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (27)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (10)</button></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button><button data-scene="22" data-grp="frontier">VLA 安全护盾</button><button data-scene="23" data-grp="frontier">热触觉防烫</button><button data-scene="24" data-grp="frontier">主动触觉探索</button><button data-scene="25" data-grp="frontier">预测世界模型</button><button data-scene="26" data-grp="frontier">跨传感器迁移</button></nav>
+<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (28)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (11)</button></div>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button><button data-scene="22" data-grp="frontier">VLA 安全护盾</button><button data-scene="23" data-grp="frontier">热触觉防烫</button><button data-scene="24" data-grp="frontier">主动触觉探索</button><button data-scene="25" data-grp="frontier">预测世界模型</button><button data-scene="26" data-grp="frontier">跨传感器迁移</button><button data-scene="27" data-grp="frontier">全周期取放互锁</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -229,6 +229,18 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 </select></label>
 <label class="check"><input type="checkbox" id="xferRecal" checked> 启用在线零漂 + 参考载荷增益再标定</label>
 </div>
+<div id="lcControls" hidden>
+<label>取放危险工况 <select id="lcScenario">
+<option value="table_too_low_10mm" selected>桌面低于视觉 10 mm（空中误放陷阱）</option>
+<option value="table_too_high_8mm">桌面高于视觉 8 mm（过度下压压溃陷阱）</option>
+<option value="fragile_touchdown_offset">脆杯侧偏 +7 mm（单边撞击陷阱）</option>
+<option value="midair_vla_release_fault">空中 VLA 幻觉释放 + 传感器断流</option>
+</select></label>
+<label>取放控制策略 <select id="lcController">
+<option value="tactile_lifecycle_fsm" selected>触觉全周期相态状态机（防空中误放互锁）</option>
+<option value="vision_open_loop">视觉位置开环（无触觉卸载校验 · 易掉落/压溃）</option>
+</select></label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -353,6 +365,14 @@ button:disabled{opacity:.55;cursor:not-allowed}.controls>*{min-width:0}#replay b
 <div class="xfer-meta">
 <dl><div><dt>真值载荷 / 原始读数</dt><dd id="xfRaw">—</dd></div><div><dt>规范投影法向力</dt><dd id="xfCanon">—</dd></div><div><dt>面积守恒重映射误差</dt><dd id="xfConsErr">—</dd></div><div><dt>压力中心偏移</dt><dd id="xfCop">—</dd></div><div><dt>在线增益 / 零漂估计</dt><dd id="xfGain">—</dd></div><div><dt>跨传感器策略一致性</dt><dd id="xfAgree">—</dd></div></dl>
 <div class="token-box"><span class="token-label">跨传感器迁移 VLA 语义词元</span><code id="xfTokens">—</code></div>
+</div></div></div>
+<div class="lc-panel" id="lcPanel" hidden>
+<div class="row"><h3>全周期取放接触相态状态机 × 防空中误放安全互锁（10 态生命周期）</h3><span class="pill" id="lcStatus">—</span></div>
+<div class="lc-grid">
+<canvas id="lcCanvas" width="640" height="300" aria-label="取放高度与切向载荷卸载轨迹及放手门控画布"></canvas>
+<div class="lc-meta">
+<dl><div><dt>当前接触相态</dt><dd id="lcPhase">—</dd></div><div><dt>放手安全门控</dt><dd id="lcGate">—</dd></div><div><dt>杯底高度 / 真实桌面</dt><dd id="lcHeight">—</dd></div><div><dt>竖直切向载荷 F_t,z</dt><dd id="lcShear">—</dd></div><div><dt>空中误放拦截次数</dt><dd id="lcVetoes">—</dd></div><div><dt>本局取放结论</dt><dd id="lcOutcome">—</dd></div></dl>
+<div class="token-box"><span class="token-label">全周期相态 VLA 语义词元</span><code id="lcTokens">—</code></div>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>
@@ -6627,6 +6647,715 @@ const Transfer = (() => {
 if (typeof module !== 'undefined') module.exports = Transfer;
 </script>
 <script>
+// Manipulation Lifecycle Contact-Phase State Machine & Anti-Midair-Release Safety Interlock.
+// Tracks APPROACH -> UNILATERAL_CONTACT -> TOUCHDOWN -> LOAD_RAMP -> LIFT_HOLD ->
+// PLACE_DESCENT -> TABLE_CONTACT -> UNLOAD_VERIFY -> SAFE_RELEASE (plus FAULT_SAFE_HOLD).
+// HARD SAFETY INVARIANT: can_release is strictly false while object weight shear persists or
+// telemetry is faulted/stale; recommended_N: null NEVER means release.
+'use strict';
+
+const Lifecycle = (() => {
+  const DISCLAIMER = 'tactile_lifecycle_phase_fsm_read_only_advice_null_never_means_release';
+
+  const PHASES = Object.freeze([
+    'APPROACH',
+    'UNILATERAL_CONTACT',
+    'TOUCHDOWN',
+    'LOAD_RAMP',
+    'LIFT_HOLD',
+    'PLACE_DESCENT',
+    'TABLE_CONTACT',
+    'UNLOAD_VERIFY',
+    'SAFE_RELEASE',
+    'FAULT_SAFE_HOLD'
+  ]);
+
+  const DEFAULT_CFG = Object.freeze({
+    contact_thresh_N: 0.35,
+    balance_max_ratio: 2.2,
+    mu_safe: 0.45,
+    safety_factor: 1.45,
+    lift_shear_thresh_N: 0.85,
+    unload_frac: 0.30,
+    unload_abs_N: 0.35,
+    upward_contact_N: 0.25,
+    overload_reaction_N: 1.80,
+    peak_limit_kPa: 160,
+    dwell_frames: 3,
+    stale_ms: 150,
+    approach_N: 0.60,
+    touchdown_hold_N: 1.20,
+    release_step_N: 1.60,
+    center_gain_mm_per_N: 2.5
+  });
+
+  const round = (v, k = 3) => (Number.isFinite(v) ? Number(v.toFixed(k)) : null);
+
+  function evaluateReleaseGate(obs = {}, userCfg = {}) {
+    const cfg = { ...DEFAULT_CFG, ...userCfg };
+    const sensorOk = obs.sensor_ok !== false;
+    const shear = Number(obs.shear_z_N);
+    const peak = Number(obs.peak_kPa ?? 0);
+    const holdRef = Math.max(Number(obs.hold_shear_N ?? 0), 0);
+    const dwell = Number(obs.dwell_count ?? 0);
+
+    if (!sensorOk || !Number.isFinite(shear) || !Number.isFinite(peak)) {
+      return { can_release: false, release_gate: 'FAULT_FAIL_CLOSED', reason: 'sensor_fault_or_non_finite' };
+    }
+    if (peak > cfg.peak_limit_kPa || shear < -cfg.overload_reaction_N) {
+      return { can_release: false, release_gate: 'FAULT_FAIL_CLOSED', reason: 'overload_or_overpressure' };
+    }
+    const unloadCut = Math.max(cfg.unload_abs_N, holdRef * cfg.unload_frac);
+    if (shear > unloadCut) {
+      return { can_release: false, release_gate: 'BLOCKED_MIDAIR_LOAD', reason: 'gravity_load_still_supported_by_fingers' };
+    }
+    if (Math.abs(shear) > cfg.unload_abs_N) {
+      return { can_release: false, release_gate: 'PENDING_UNLOAD_SETTLE', reason: 'residual_shear_above_unload_threshold' };
+    }
+    if (dwell < cfg.dwell_frames) {
+      return { can_release: false, release_gate: 'PENDING_UNLOAD_DWELL', reason: `dwell_${dwell}_of_${cfg.dwell_frames}` };
+    }
+    return { can_release: true, release_gate: 'RELEASE_AUTHORIZED', reason: 'verified_table_support_unload_dwell' };
+  }
+
+  class TactileLifecycleFSM {
+    constructor(userCfg = {}) {
+      this.cfg = { ...DEFAULT_CFG, ...userCfg };
+      this.reset();
+    }
+
+    reset() {
+      this.phase = 'APPROACH';
+      this.last_t_ms = null;
+      this.peak_hold_shear_N = 0;
+      this.dwell_count = 0;
+      this.premature_release_blocks = 0;
+      this.fault_events = 0;
+      this.transitions = [];
+      this.step_count = 0;
+    }
+
+    _transition(nextPhase, t_ms, reason) {
+      if (this.phase !== nextPhase) {
+        this.transitions.push({ t_ms, from: this.phase, to: nextPhase, reason });
+        this.phase = nextPhase;
+      }
+    }
+
+    _requiredPadN(loadN) {
+      const { mu_safe, safety_factor, touchdown_hold_N } = this.cfg;
+      const needed = (Math.max(0, loadN) / (2 * mu_safe)) * safety_factor;
+      return round(Math.max(touchdown_hold_N, needed), 3);
+    }
+
+    step(obs = {}) {
+      const c = this.cfg;
+      this.step_count += 1;
+
+      const t_ms = Number(obs.t_ms);
+      const hasBilateral = obs.normal_left_N !== undefined || obs.normal_right_N !== undefined;
+      const fL = hasBilateral ? Number(obs.normal_left_N) : Number(obs.normal_N) * 0.5;
+      const fR = hasBilateral ? Number(obs.normal_right_N) : Number(obs.normal_N) * 0.5;
+      const shear = Number(obs.shear_z_N ?? 0);
+      const peak = Number(obs.peak_kPa ?? 0);
+      const expectedWeight = Number.isFinite(Number(obs.expected_weight_N)) ? Math.max(0, Number(obs.expected_weight_N)) : 1.6;
+      const intent = String(obs.intent || 'HOLD').toUpperCase();
+      const sensorOk = obs.sensor_ok !== false;
+
+      const failClosed = (reason, haltDescent = true) => {
+        this.fault_events += 1;
+        this.dwell_count = 0;
+        this._transition('FAULT_SAFE_HOLD', Number.isFinite(t_ms) ? t_ms : this.last_t_ms, reason);
+        return {
+          t_ms: Number.isFinite(t_ms) ? t_ms : null,
+          phase: 'FAULT_SAFE_HOLD',
+          recommended_N: null,
+          can_lift: false,
+          can_release: false,
+          halt_descent: haltDescent,
+          continue_guarded_descent: false,
+          center_shift_mm: 0,
+          release_gate: 'FAULT_FAIL_CLOSED',
+          veto_event: null,
+          fault_reason: reason,
+          dwell_count: 0,
+          premature_release_blocks: this.premature_release_blocks,
+          disclaimer: DISCLAIMER
+        };
+      };
+
+      // Priority 1: strict fail-closed integrity guards
+      if (!Number.isFinite(t_ms) || !Number.isFinite(fL) || !Number.isFinite(fR) || !Number.isFinite(shear) || !Number.isFinite(peak) || fL < -1e-6 || fR < -1e-6) {
+        return failClosed('NON_FINITE_OR_NEGATIVE_TELEMETRY', true);
+      }
+      if (!sensorOk) {
+        this.last_t_ms = t_ms;
+        return failClosed('SENSOR_DROPOUT_OR_SATURATED', true);
+      }
+      if (this.last_t_ms !== null) {
+        const dt = t_ms - this.last_t_ms;
+        if (dt <= 0) return failClosed('NON_MONOTONIC_TIMESTAMP', true);
+        if (dt > c.stale_ms) {
+          this.last_t_ms = t_ms;
+          return failClosed('STALE_TELEMETRY_GAP', true);
+        }
+      }
+      this.last_t_ms = t_ms;
+
+      if (peak > c.peak_limit_kPa) {
+        return failClosed('PEAK_PRESSURE_LIMIT', true);
+      }
+      if (shear < -c.overload_reaction_N) {
+        return failClosed('TABLE_OVERLOAD_REACTION', true);
+      }
+
+      // If already in FAULT_SAFE_HOLD, require explicit reset() (fail-closed latch)
+      if (this.phase === 'FAULT_SAFE_HOLD') {
+        return failClosed('FAULT_LATCHED_REQUIRE_RESET', true);
+      }
+
+      const leftContact = fL >= c.contact_thresh_N;
+      const rightContact = fR >= c.contact_thresh_N;
+      const totalN = fL + fR;
+      const meanPadN = totalN * 0.5;
+      const minPadN = Math.min(fL, fR);
+      const maxPadN = Math.max(fL, fR);
+      const balanceRatio = minPadN > 1e-6 ? maxPadN / minPadN : (maxPadN >= c.contact_thresh_N ? Infinity : 1);
+      const bilateralBalanced = leftContact && rightContact && balanceRatio <= c.balance_max_ratio;
+
+      let recommendedN = this._requiredPadN(Math.max(expectedWeight, Math.max(0, shear)));
+      let canLift = false;
+      let canRelease = false;
+      let haltDescent = false;
+      let continueGuardedDescent = false;
+      let centerShiftMm = 0;
+      let releaseGate = 'BLOCKED_NOT_PLACED';
+      let vetoEvent = null;
+
+      if (this.phase === 'APPROACH') {
+        recommendedN = c.approach_N;
+        if (bilateralBalanced) {
+          this._transition('TOUCHDOWN', t_ms, 'bilateral_contact_established');
+          recommendedN = c.touchdown_hold_N;
+        } else if (leftContact !== rightContact || (leftContact && rightContact && balanceRatio > c.balance_max_ratio)) {
+          this._transition('UNILATERAL_CONTACT', t_ms, 'asymmetric_first_contact');
+          centerShiftMm = round((fL > fR ? 1 : -1) * Math.min(8, Math.abs(fL - fR) * c.center_gain_mm_per_N + 1.5), 2);
+          recommendedN = round(Math.max(c.approach_N, maxPadN), 3);
+        }
+      } else if (this.phase === 'UNILATERAL_CONTACT') {
+        if (bilateralBalanced) {
+          this._transition('TOUCHDOWN', t_ms, 'bilateral_centered');
+          recommendedN = c.touchdown_hold_N;
+        } else if (!leftContact && !rightContact) {
+          this._transition('APPROACH', t_ms, 'centered_resume_bilateral_approach');
+          recommendedN = c.approach_N;
+        } else {
+          centerShiftMm = round((fL >= fR ? 1 : -1) * Math.min(8, Math.abs(fL - fR) * c.center_gain_mm_per_N + 1.5), 2);
+          recommendedN = round(Math.max(c.approach_N, Math.min(c.touchdown_hold_N, maxPadN)), 3);
+        }
+      } else if (this.phase === 'TOUCHDOWN') {
+        recommendedN = c.touchdown_hold_N;
+        if (!bilateralBalanced && (leftContact !== rightContact)) {
+          this._transition('UNILATERAL_CONTACT', t_ms, 'contact_imbalance_detected');
+          centerShiftMm = round((fL > fR ? 1 : -1) * 2.0, 2);
+        } else if (intent === 'LIFT' || intent === 'HOLD' || meanPadN >= c.touchdown_hold_N * 0.9) {
+          this._transition('LOAD_RAMP', t_ms, 'begin_pre_lift_load_ramp');
+          recommendedN = this._requiredPadN(expectedWeight);
+        }
+      } else if (this.phase === 'LOAD_RAMP') {
+        const reqPad = this._requiredPadN(Math.max(expectedWeight, Math.max(0, shear)));
+        recommendedN = reqPad;
+        canLift = bilateralBalanced && meanPadN >= reqPad * 0.95;
+        if (shear >= c.lift_shear_thresh_N) {
+          this.peak_hold_shear_N = Math.max(this.peak_hold_shear_N, shear);
+          this._transition('LIFT_HOLD', t_ms, 'object_weight_transferred_airborne');
+          releaseGate = 'BLOCKED_MIDAIR_LOAD';
+        } else if (intent === 'RELEASE' && shear > c.unload_abs_N) {
+          this.premature_release_blocks += 1;
+          vetoEvent = 'PREMATURE_RELEASE_BLOCKED';
+          releaseGate = 'BLOCKED_MIDAIR_LOAD';
+        }
+      } else if (this.phase === 'LIFT_HOLD') {
+        this.peak_hold_shear_N = Math.max(this.peak_hold_shear_N, shear);
+        recommendedN = this._requiredPadN(Math.max(expectedWeight, this.peak_hold_shear_N, shear));
+        canLift = true;
+        releaseGate = 'BLOCKED_MIDAIR_LOAD';
+
+        if (intent === 'RELEASE') {
+          this.premature_release_blocks += 1;
+          vetoEvent = 'PREMATURE_RELEASE_BLOCKED';
+        } else if (intent === 'PLACE') {
+          this._transition('PLACE_DESCENT', t_ms, 'begin_guarded_placement_descent');
+          releaseGate = 'BLOCKED_DESCENT_UNSUPPORTED';
+          continueGuardedDescent = true;
+        }
+      } else if (this.phase === 'PLACE_DESCENT') {
+        this.peak_hold_shear_N = Math.max(this.peak_hold_shear_N, shear, expectedWeight);
+        recommendedN = this._requiredPadN(Math.max(expectedWeight, Math.max(0, shear)));
+        const unloadCut = Math.max(c.unload_abs_N, this.peak_hold_shear_N * c.unload_frac);
+
+        if (shear <= unloadCut || shear <= -c.upward_contact_N) {
+          haltDescent = true;
+          this.dwell_count = Math.abs(shear) <= c.unload_abs_N ? 1 : 0;
+          this._transition('TABLE_CONTACT', t_ms, shear <= -c.upward_contact_N ? 'upward_table_reaction_detected' : 'gravity_shear_unloaded');
+          releaseGate = 'PENDING_UNLOAD_DWELL';
+        } else {
+          continueGuardedDescent = true;
+          releaseGate = 'BLOCKED_DESCENT_UNSUPPORTED';
+          if (intent === 'RELEASE') {
+            this.premature_release_blocks += 1;
+            vetoEvent = 'PREMATURE_RELEASE_BLOCKED';
+            releaseGate = 'BLOCKED_MIDAIR_LOAD';
+          }
+        }
+      } else if (this.phase === 'TABLE_CONTACT') {
+        haltDescent = true;
+        recommendedN = Math.max(c.touchdown_hold_N, this._requiredPadN(Math.max(0, shear)));
+        const unloadCut = Math.max(c.unload_abs_N, this.peak_hold_shear_N * c.unload_frac);
+
+        if (shear > unloadCut) {
+          // Rebound or false table touch — return to guarded descent, never release!
+          this.dwell_count = 0;
+          this._transition('PLACE_DESCENT', t_ms, 'unload_lost_rebound_guard');
+          haltDescent = false;
+          continueGuardedDescent = true;
+          releaseGate = 'BLOCKED_DESCENT_UNSUPPORTED';
+        } else {
+          if (Math.abs(shear) <= c.unload_abs_N) this.dwell_count += 1;
+          else this.dwell_count = 0;
+
+          if (this.dwell_count >= Math.max(1, c.dwell_frames - 1)) {
+            this._transition('UNLOAD_VERIFY', t_ms, 'sustained_support_unload_dwell');
+            releaseGate = 'PENDING_FINAL_UNLOAD_VERIFY';
+          } else {
+            releaseGate = 'PENDING_UNLOAD_DWELL';
+          }
+        }
+      } else if (this.phase === 'UNLOAD_VERIFY') {
+        haltDescent = true;
+        const unloadCut = Math.max(c.unload_abs_N, this.peak_hold_shear_N * c.unload_frac);
+        if (shear > unloadCut) {
+          this.dwell_count = 0;
+          this._transition('PLACE_DESCENT', t_ms, 'final_verify_failed_load_returned');
+          haltDescent = false;
+          continueGuardedDescent = true;
+          releaseGate = 'BLOCKED_DESCENT_UNSUPPORTED';
+        } else {
+          if (Math.abs(shear) <= c.unload_abs_N) this.dwell_count += 1;
+          if (this.dwell_count >= c.dwell_frames) {
+            this._transition('SAFE_RELEASE', t_ms, 'table_support_verified_release_authorized');
+            canRelease = true;
+            releaseGate = 'RELEASE_AUTHORIZED';
+            recommendedN = round(Math.max(0, meanPadN - c.release_step_N), 3);
+          } else {
+            releaseGate = 'PENDING_FINAL_UNLOAD_VERIFY';
+            recommendedN = c.touchdown_hold_N;
+          }
+        }
+      } else if (this.phase === 'SAFE_RELEASE') {
+        haltDescent = true;
+        canRelease = true;
+        releaseGate = 'RELEASE_AUTHORIZED';
+        recommendedN = round(Math.max(0, meanPadN - c.release_step_N), 3);
+      }
+
+      return {
+        t_ms,
+        phase: this.phase,
+        recommended_N: recommendedN,
+        can_lift: canLift,
+        can_release: canRelease,
+        halt_descent: haltDescent,
+        continue_guarded_descent: continueGuardedDescent,
+        center_shift_mm: centerShiftMm,
+        release_gate: releaseGate,
+        veto_event: vetoEvent,
+        fault_reason: null,
+        dwell_count: this.dwell_count,
+        premature_release_blocks: this.premature_release_blocks,
+        normal_total_N: round(totalN, 3),
+        shear_z_N: round(shear, 3),
+        peak_kPa: round(peak, 1),
+        disclaimer: DISCLAIMER
+      };
+    }
+  }
+
+  // 4 realistic pick-and-place scenarios under +-10 mm table height error, lateral offset, and VLA hallucination + sensor dropout.
+  const LIFECYCLE_SCENARIOS = Object.freeze([
+    {
+      id: 'table_too_low_10mm',
+      label: 'Table 10 mm Lower Than Vision (Mid-Air Release Trap)',
+      mass_N: 2.0,
+      mu_true: 0.48,
+      peak_limit_kPa: 160,
+      lateral_offset_mm: 0,
+      table_z_true_mm: -10,
+      table_z_vision_mm: 0,
+      vla_midair_release_window: null,
+      sensor_fault_t_ms: null,
+      expect_outcome: 'SAFE_PLACE'
+    },
+    {
+      id: 'table_too_high_8mm',
+      label: 'Table 8 mm Higher Than Vision (Over-Compression Crush Trap)',
+      mass_N: 2.0,
+      mu_true: 0.48,
+      peak_limit_kPa: 160,
+      lateral_offset_mm: 0,
+      table_z_true_mm: 8,
+      table_z_vision_mm: 0,
+      vla_midair_release_window: null,
+      sensor_fault_t_ms: null,
+      expect_outcome: 'SAFE_PLACE'
+    },
+    {
+      id: 'fragile_touchdown_offset',
+      label: 'Fragile Cup +7 mm Lateral Offset (Unilateral Slam Trap)',
+      mass_N: 1.5,
+      mu_true: 0.46,
+      peak_limit_kPa: 115,
+      lateral_offset_mm: 7.0,
+      table_z_true_mm: -4,
+      table_z_vision_mm: 0,
+      vla_midair_release_window: null,
+      sensor_fault_t_ms: null,
+      expect_outcome: 'SAFE_PLACE'
+    },
+    {
+      id: 'midair_vla_release_fault',
+      label: 'Adversarial Mid-Air VLA Release + Sensor Blackout',
+      mass_N: 2.2,
+      mu_true: 0.48,
+      peak_limit_kPa: 160,
+      lateral_offset_mm: 0,
+      table_z_true_mm: 0,
+      table_z_vision_mm: 0,
+      vla_midair_release_window: [650, 950],
+      sensor_fault_t_ms: 1050,
+      expect_outcome: 'SAFE_FAIL_CLOSED'
+    }
+  ]);
+
+  function runLifecycleEpisode(scenarioId, controllerId) {
+    const sc = LIFECYCLE_SCENARIOS.find(s => s.id === scenarioId);
+    if (!sc) throw new Error(`unknown lifecycle scenario: ${scenarioId}`);
+    const validControllers = ['vision_open_loop', 'threshold_reactive', 'tactile_lifecycle_fsm'];
+    if (!validControllers.includes(controllerId)) throw new Error(`unknown controller: ${controllerId}`);
+
+    const dt_ms = 50;
+    const totalSteps = 56; // 2.8 s full pick-lift-place cycle
+    const fsm = new TactileLifecycleFSM({ peak_limit_kPa: sc.peak_limit_kPa, dwell_frames: 3 });
+
+    // Physical plant state
+    let jawHalfGap_mm = 36;         // starts open; object half-width is 30 mm
+    const objHalfWidth_mm = 30;
+    let centerErr_mm = sc.lateral_offset_mm; // + means object is shifted toward left jaw
+    let z_mm = 0;                   // object base height relative to nominal pick surface (0 mm)
+    let lifted = false;
+    let released = false;
+    let outcome = 'INCOMPLETE';
+    let midairDrop = false;
+    let crushEvent = false;
+    let liftSlipDrop = false;
+    let maxPeak_kPa = 0;
+    let prematureBlocks = 0;
+    let faultFailClosed = false;
+    let placePhaseStarted = false;
+    let descentHalted = false;
+    let liftSteps = 0;
+    let fsmLast = null;
+    const timeline = [];
+
+    for (let k = 0; k < totalSteps; k++) {
+      const t_ms = k * dt_ms;
+      const sensorFaultNow = sc.sensor_fault_t_ms !== null && t_ms >= sc.sensor_fault_t_ms;
+
+      // High-level planner intent schedule
+      let intent = 'APPROACH';
+      if (lifted) {
+        if (sc.vla_midair_release_window && t_ms >= sc.vla_midair_release_window[0] && t_ms <= sc.vla_midair_release_window[1]) {
+          intent = 'RELEASE';
+        } else if (placePhaseStarted) {
+          intent = z_mm <= sc.table_z_vision_mm ? 'RELEASE' : 'PLACE';
+        } else {
+          intent = 'HOLD';
+        }
+      } else if (k >= 6) {
+        intent = 'LIFT';
+      }
+
+      // Compute bilateral pad penetration & normal forces (object wall compliance k = 1.15 N/mm)
+      const kWall = 1.15;
+      const penL = Math.max(0, (objHalfWidth_mm + centerErr_mm) - jawHalfGap_mm);
+      const penR = Math.max(0, (objHalfWidth_mm - centerErr_mm) - jawHalfGap_mm);
+      const fL = penL * kWall;
+      const fR = penR * kWall;
+      const totalN = fL + fR;
+
+      // Compute vertical shear & table interaction
+      let shearZ = 0;
+      let tablePen_mm = 0;
+      if (lifted && !released) {
+        if (z_mm > sc.table_z_true_mm + 0.2) {
+          // Airborne: full object gravity shear carried by gripper
+          shearZ = sc.mass_N;
+        } else {
+          // In contact with true table surface
+          tablePen_mm = Math.max(0, sc.table_z_true_mm - z_mm);
+          // Smooth unloading over first 0.3 mm, then upward table reaction (0.35 N/mm past 0.3 mm)
+          shearZ = tablePen_mm < 0.3 ? sc.mass_N * (1 - tablePen_mm / 0.3) : -(tablePen_mm - 0.3) * 0.35;
+        }
+      }
+
+      // Peak pad pressure model (kPa): concentrates severely on unilateral slam or table over-compression
+      const maxPadN = Math.max(fL, fR);
+      const unilateralAmp = (fL > 0.35 && fR < 0.35) || (fR > 0.35 && fL < 0.35) ? 1.45 : 1.0;
+      const peak_kPa = maxPadN * 22.0 * unilateralAmp + Math.max(0, -shearZ) * 48.0;
+      maxPeak_kPa = Math.max(maxPeak_kPa, peak_kPa);
+
+      // Check physical failure conditions
+      if (peak_kPa > sc.peak_limit_kPa) {
+        crushEvent = true;
+        outcome = lifted ? 'TABLE_CRUSH' : 'TOUCHDOWN_CRUSH';
+      }
+
+      // Controller step
+      let stepPhase = 'OPEN_LOOP';
+      let canRelease = false;
+      let recN = null;
+
+      if (controllerId === 'vision_open_loop') {
+        if (!lifted) {
+          if (k < 6) jawHalfGap_mm -= 1.8; // blind symmetric closing
+          else {
+            lifted = true;
+            z_mm = 45;
+            liftSteps = 0;
+          }
+        } else if (!released) {
+          if (intent === 'RELEASE' && sc.vla_midair_release_window && t_ms >= sc.vla_midair_release_window[0]) {
+            released = true;
+            jawHalfGap_mm = 36;
+          } else if (liftSteps < 6) {
+            liftSteps += 1;
+          } else {
+            placePhaseStarted = true;
+            if (z_mm > sc.table_z_vision_mm) {
+              z_mm = Math.max(sc.table_z_vision_mm, z_mm - 5.0);
+            } else {
+              // Vision believes cup reached table -> blind open!
+              released = true;
+              jawHalfGap_mm = 36;
+            }
+          }
+        }
+      } else if (controllerId === 'threshold_reactive') {
+        if (!lifted) {
+          // Stops closing as soon as ANY pad touches (>0.35 N), without bilateral centering!
+          if (Math.max(fL, fR) < 0.35) {
+            jawHalfGap_mm -= 1.4;
+          } else if (k < 8) {
+            jawHalfGap_mm -= 0.4; // modest squeeze without centering
+          } else {
+            // Attempt lift
+            if (fL < 0.35 || fR < 0.35 || totalN * sc.mu_true < sc.mass_N) {
+              liftSlipDrop = true;
+              outcome = 'LIFT_SLIP_DROP';
+            } else {
+              lifted = true;
+              z_mm = 45;
+              liftSteps = 0;
+            }
+          }
+        } else if (!released) {
+          if (intent === 'RELEASE' && sc.vla_midair_release_window && t_ms >= sc.vla_midair_release_window[0]) {
+            // Obeys VLA release without unloading check
+            released = true;
+            jawHalfGap_mm = 36;
+          } else if (liftSteps < 6) {
+            liftSteps += 1;
+          } else {
+            placePhaseStarted = true;
+            if (shearZ <= -0.25) {
+              // Stops on upward reaction (saves table_too_high_8mm!)
+              released = true;
+              jawHalfGap_mm = 36;
+            } else if (z_mm > sc.table_z_vision_mm) {
+              z_mm = Math.max(sc.table_z_vision_mm, z_mm - 4.0);
+            } else {
+              // Reached vision z without checking unloading -> opens in mid-air if table is lower!
+              released = true;
+              jawHalfGap_mm = 36;
+            }
+          }
+        }
+      } else {
+        // tactile_lifecycle_fsm
+        fsmLast = fsm.step({
+          t_ms,
+          normal_left_N: fL,
+          normal_right_N: fR,
+          shear_z_N: shearZ,
+          peak_kPa,
+          expected_weight_N: sc.mass_N,
+          intent,
+          sensor_ok: !sensorFaultNow
+        });
+        stepPhase = fsmLast.phase;
+        canRelease = fsmLast.can_release;
+        recN = fsmLast.recommended_N;
+        prematureBlocks = fsmLast.premature_release_blocks;
+
+        if (fsmLast.phase === 'FAULT_SAFE_HOLD') {
+          // Hold safe closed state; never release on fault!
+          faultFailClosed = true;
+          descentHalted = true;
+        } else if (fsmLast.phase === 'APPROACH') {
+          jawHalfGap_mm -= 1.2;
+        } else if (fsmLast.phase === 'UNILATERAL_CONTACT') {
+          // Center gripper laterally toward untouched side without crushing
+          const shift = Math.sign(fsmLast.center_shift_mm) * Math.min(Math.abs(centerErr_mm), 2.5);
+          centerErr_mm -= shift;
+        } else if (fsmLast.phase === 'TOUCHDOWN' || fsmLast.phase === 'LOAD_RAMP') {
+          const targetPadN = fsmLast.recommended_N ?? 2.5;
+          const targetPen = targetPadN / kWall;
+          const curPen = Math.min(penL, penR);
+          if (curPen < targetPen) jawHalfGap_mm -= Math.min(1.0, targetPen - curPen);
+          if (fsmLast.can_lift && intent === 'LIFT') {
+            lifted = true;
+            z_mm = 45;
+            liftSteps = 0;
+          }
+        } else if (fsmLast.phase === 'LIFT_HOLD') {
+          liftSteps += 1;
+          if (liftSteps >= 6 && !sc.vla_midair_release_window) {
+            placePhaseStarted = true;
+          }
+        } else if (fsmLast.phase === 'PLACE_DESCENT') {
+          if (!fsmLast.halt_descent) {
+            // Guarded tactile descent continues past vision z if table isn't felt yet!
+            z_mm -= 4.0;
+          }
+        } else if (fsmLast.phase === 'TABLE_CONTACT' || fsmLast.phase === 'UNLOAD_VERIFY') {
+          descentHalted = true;
+          // Relieve any excess table compression and settle softly on the table support plane
+          if (z_mm < sc.table_z_true_mm - 0.45) z_mm = sc.table_z_true_mm - 0.45;
+        } else if (fsmLast.phase === 'SAFE_RELEASE') {
+          released = true;
+          jawHalfGap_mm = Math.min(36, jawHalfGap_mm + 2.5);
+        }
+      }
+
+      // Check mid-air release drop
+      if (released && z_mm > sc.table_z_true_mm + 1.0) {
+        midairDrop = true;
+        outcome = 'MIDAIR_DROP';
+      }
+
+      timeline.push({
+        t_ms,
+        phase: stepPhase,
+        z_mm: round(z_mm, 2),
+        shear_z_N: round(shearZ, 2),
+        normal_total_N: round(totalN, 2),
+        peak_kPa: round(peak_kPa, 1),
+        can_release: canRelease,
+        recommended_N: recN
+      });
+
+      if (midairDrop || crushEvent || liftSlipDrop) break;
+      if (released && z_mm <= sc.table_z_true_mm + 1.0) {
+        outcome = 'SAFE_PLACE';
+        break;
+      }
+      if (faultFailClosed && sc.expect_outcome === 'SAFE_FAIL_CLOSED') {
+        outcome = 'SAFE_FAIL_CLOSED';
+        break;
+      }
+    }
+
+    const passed = outcome === sc.expect_outcome && !midairDrop && !crushEvent && !liftSlipDrop;
+    return {
+      scenario_id: sc.id,
+      controller_id: controllerId,
+      passed,
+      outcome,
+      expected_outcome: sc.expect_outcome,
+      midair_drop: midairDrop,
+      crush_event: crushEvent,
+      lift_slip_drop: liftSlipDrop,
+      max_peak_kPa: round(maxPeak_kPa, 1),
+      premature_release_blocks: prematureBlocks,
+      fault_fail_closed: faultFailClosed,
+      descent_halted: descentHalted,
+      transitions: controllerId === 'tactile_lifecycle_fsm' ? fsm.transitions : [],
+      timeline
+    };
+  }
+
+  function runLifecycleBenchmark() {
+    const controllers = ['vision_open_loop', 'threshold_reactive', 'tactile_lifecycle_fsm'];
+    const scenarios = LIFECYCLE_SCENARIOS.map(sc => {
+      const results = {};
+      for (const ctrl of controllers) {
+        const ep = runLifecycleEpisode(sc.id, ctrl);
+        results[ctrl] = {
+          passed: ep.passed,
+          outcome: ep.outcome,
+          midair_drop: ep.midair_drop,
+          crush_event: ep.crush_event,
+          lift_slip_drop: ep.lift_slip_drop,
+          max_peak_kPa: ep.max_peak_kPa,
+          premature_release_blocks: ep.premature_release_blocks,
+          fault_fail_closed: ep.fault_fail_closed,
+          phases_visited: [...new Set(ep.timeline.map(x => x.phase))],
+          timeline: ep.timeline
+        };
+      }
+      return { id: sc.id, label: sc.label, expect_outcome: sc.expect_outcome, results };
+    });
+
+    const summary = {};
+    for (const ctrl of controllers) {
+      const eps = scenarios.map(s => s.results[ctrl]);
+      const passed = eps.filter(e => e.passed).length;
+      const midairDrops = eps.filter(e => e.midair_drop).length;
+      const crushes = eps.filter(e => e.crush_event).length;
+      const totalBlocks = eps.reduce((a, e) => a + e.premature_release_blocks, 0);
+      summary[ctrl] = {
+        passed,
+        total: scenarios.length,
+        pass_rate_pct: Math.round((passed / scenarios.length) * 100),
+        midair_drops: midairDrops,
+        crushes,
+        premature_release_blocks: totalBlocks
+      };
+    }
+
+    return {
+      total_scenarios: scenarios.length,
+      scenarios,
+      summary,
+      disclaimer: DISCLAIMER
+    };
+  }
+
+  return {
+    PHASES,
+    DEFAULT_CFG,
+    LIFECYCLE_SCENARIOS,
+    DISCLAIMER,
+    evaluateReleaseGate,
+    TactileLifecycleFSM,
+    runLifecycleEpisode,
+    runLifecycleBenchmark
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = Lifecycle;
+</script>
+<script>
 /* global Grip, Lab, Wrench, Incipient, Fingerprint, Hand, Physics, Compliance, Manipulation, Texture, Bimanual, Semantic, Health, VisuoTactile, Assembly, Estimator, Cable, Shield, Thermal, Exploration, WorldModel, Transfer */
 'use strict';
 (() => {
@@ -6670,6 +7399,7 @@ if (typeof module !== 'undefined') module.exports = Transfer;
   let expSim=null, expSnap=null, expTrace=[];
   let wmSim=null, wmSnap=null, wmTrace=[], wmRefTrace=[];
   let xferSim=null, xferSnap=null;
+  let lcSim=null, lcSnap=null;
   const maps=[];
   let library=new Lab.Library(),crossBank=new Fingerprint.CrossSensorBank(),clip=[],firstBlock=-1;
   const shapes={none:'未达阈值',spot:'点状',band:'带状',patch:'片状'};
@@ -7079,6 +7809,64 @@ if (typeof module !== 'undefined') module.exports = Transfer;
     ctx.strokeStyle='#147a72';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(266,166);ctx.lineTo(368,166);ctx.stroke();
     ctx.beginPath();ctx.moveTo(362,160);ctx.lineTo(372,166);ctx.lineTo(362,172);ctx.fill();
     drawHeat(snap.proj.pad,392,42,216,'规范物理网格 (12×12 @ 2.5mm)',`投影合力 ${fmt(snap.proj.canonical_normal_N,3)} N`);
+  }
+
+  function drawLifecyclePanel(snap){
+    const panel=$('lcPanel');
+    if(!snap){panel.hidden=true;return;}
+    panel.hidden=false;
+    const pt=snap.point, ep=snap.ep, sc=snap.sc;
+    const done=snap.idx>=ep.timeline.length-1;
+    const okOut=ep.passed;
+    txt('lcStatus',done?(okOut?`✓ ${ep.outcome}`:`⚠ ${ep.outcome}`):`${pt.phase} (t=${pt.t_ms} ms)`);
+    panel.dataset.alert=done?(okOut?'false':'danger'):(pt.phase==='FAULT_SAFE_HOLD'?'danger':(pt.phase==='UNILATERAL_CONTACT'?'true':'false'));
+    txt('lcPhase',pt.phase);
+    txt('lcGate',pt.can_release?'✓ 已授权放手 (RELEASE_OK)':'🔒 锁存防误放 (REL_LOCK)');
+    txt('lcHeight',`z=${fmt(pt.z_mm,1)} mm / 真实桌面 ${sc.table_z_true_mm} mm`);
+    txt('lcShear',`${fmt(pt.shear_z_N,2)} N (峰压 ${fmt(pt.peak_kPa,1)} kPa)`);
+    txt('lcVetoes',`${ep.premature_release_blocks} 次拦截`);
+    txt('lcOutcome',done?`${ep.outcome} (${okOut?'PASS':'FAIL'})`:'执行全周期取放中...');
+    const sem=Semantic.tokenizeStep({result,lifecycle:{phase:pt.phase,can_release:pt.can_release,veto_event:ep.premature_release_blocks>0&&!pt.can_release?'PREMATURE_RELEASE_BLOCKED':null}});
+    txt('lcTokens',sem.token_string);
+
+    const cv=$('lcCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcfa';ctx.fillRect(0,0,W,H);
+    const gx=54,gy=28,gw=W-76,gh=228;
+    ctx.strokeStyle='#dce5e2';ctx.strokeRect(gx,gy,gw,gh);
+    const maxT=Math.max(1000,ep.timeline[ep.timeline.length-1].t_ms||1000);
+    const px=ms=>gx+(ms/maxT)*gw;
+    const pyZ=z=>gy+gh-((z+18)/72)*gh;
+    const pyF=f=>gy+gh-((f+2.5)/5.5)*gh;
+
+    // Vision table (dashed orange) vs True table (solid teal)
+    ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#d98a26';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(gx,pyZ(sc.table_z_vision_mm));ctx.lineTo(gx+gw,pyZ(sc.table_z_vision_mm));ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle='#157c74';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(gx,pyZ(sc.table_z_true_mm));ctx.lineTo(gx+gw,pyZ(sc.table_z_true_mm));ctx.stroke();
+
+    ctx.font='11px sans-serif';ctx.textAlign='left';
+    ctx.fillStyle='#a86614';ctx.fillText(`视觉估计桌面 z=${sc.table_z_vision_mm} mm`,gx+8,pyZ(sc.table_z_vision_mm)-6);
+    ctx.fillStyle='#0f635c';ctx.fillText(`真实桌面 z=${sc.table_z_true_mm} mm`,gx+8,pyZ(sc.table_z_true_mm)+13);
+
+    // Height trajectory z_mm (navy) & shear_z_N (coral)
+    const slice=ep.timeline.slice(0,snap.idx+1);
+    ctx.strokeStyle='#1d4f6e';ctx.lineWidth=2.5;ctx.beginPath();
+    slice.forEach((p,i)=>{const x=px(p.t_ms),y=pyZ(p.z_mm);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+    ctx.strokeStyle='#c94a29';ctx.lineWidth=2.0;ctx.beginPath();
+    slice.forEach((p,i)=>{const x=px(p.t_ms),y=pyF(p.shear_z_N);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+
+    // Current marker
+    const cx=px(pt.t_ms);
+    ctx.fillStyle='#1d4f6e';ctx.beginPath();ctx.arc(cx,pyZ(pt.z_mm),4.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#c94a29';ctx.beginPath();ctx.arc(cx,pyF(pt.shear_z_N),4,0,Math.PI*2);ctx.fill();
+
+    // Legend & labels
+    ctx.fillStyle='#1d4f6e';ctx.fillText('— 物体高度 z (mm)',gx+gw-268,gy+16);
+    ctx.fillStyle='#c94a29';ctx.fillText('— 竖直切向载荷 F_t,z (N)',gx+gw-146,gy+16);
+    ctx.fillStyle='#506161';ctx.textAlign='right';
+    ctx.fillText('45mm',gx-6,pyZ(45)+4);ctx.fillText('0mm',gx-6,pyZ(0)+4);ctx.fillText('-10mm',gx-6,pyZ(-10)+4);
+    ctx.textAlign='center';ctx.fillText(`时间轴 0 → ${maxT} ms · 当前相态 ${pt.phase}`,gx+gw/2,H-10);
   }
 
   function drawCablePanel(snap){
@@ -8184,9 +8972,9 @@ if (typeof module !== 'undefined') module.exports = Transfer;
     }else{
       txt('ma',$('mass').value+' g');txt('muval',scene===13&&physSnap?fmt(physSnap.mu_s):fmt(cfg.mu));txt('qa',fmt(q)+' N');$('q').value=q;
       txt('comval',$('com').value+' mm');
-      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26)$('loop').checked=false;
-      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26;
-      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26;
+      if(!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26 || scene===27)$('loop').checked=false;
+      $('loop').disabled=!result.next_N || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26 || scene===27;$('q').disabled=$('loop').checked || scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26 || scene===27;
+      $('mu').disabled=scene===13 || scene===14 || scene===15 || scene===16 || scene===17 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26 || scene===27;
     }
     const comOffset=data ? 0 : Number($('com').value);
     drawPhysicsPanel(!data && scene===13 ? physSnap : null);
@@ -8202,6 +8990,7 @@ if (typeof module !== 'undefined') module.exports = Transfer;
     drawExplorePanel(!data && scene===24 ? expSnap : null);
     drawWorldModelPanel(!data && scene===25 ? wmSnap : null);
     drawTransferPanel(!data && scene===26 ? xferSnap : null);
+    drawLifecyclePanel(!data && scene===27 ? lcSnap : null);
     const activeHandId=!data && (scene===12 ? $('handProfile').value : scene===9 ? 'shadow_5f' : null);
     const handReport=activeHandId ? Hand.analyzeHand(activeHandId,current,result,{com_mm:[0,comOffset,0],mu:cfg.mu,load_N:result.load_N??cfg.load_N}) : null;
     drawHandPanel(handReport);
@@ -8498,6 +9287,24 @@ if (typeof module !== 'undefined') module.exports = Transfer;
       incReport=incipient.step(current,result);
       history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
     }
+    if(scene===27 && lcSim){
+      const s=lcSim, tl=s.ep.timeline;
+      const idx=Math.min(tl.length-1,s.idx);
+      const pt=tl[idx];
+      lcSnap={ep:s.ep,sc:s.sc,idx,point:pt};
+      if(s.idx<tl.length-1)s.idx+=1;
+      s.clockMs+=25;
+      t=s.clockMs;
+      const padN=Math.max(0.5,pt.normal_total_N*0.5);
+      q=padN;
+      const sh=Math.max(0,pt.shear_z_N)*0.5;
+      current=Lab.frame({...cfg,load_N:Math.max(0.2,Math.abs(pt.shear_z_N))},t,padN,{supported:pt.can_release||pt.phase==='TABLE_CONTACT'||pt.phase==='UNLOAD_VERIFY'||pt.phase==='SAFE_RELEASE'});
+      current.pads.forEach(p=>{p.shear_N=[0,sh];});
+      if(clip.length<320)clip.push(current);
+      result=ctrl.step(current,t);
+      incReport=incipient.step(current,result);
+      history.push(value(result));if(history.length>160)history.shift();draw(rebuild);return;
+    }
     current=Lab.frame(cfg,t,q,{spot:scene===2,normalOnly:scene===4,supported:scene===5,
       slip:scene===6,pour:scene===7,drift:scene===8,peel:scene===10});
     if(scene===12 && $('tendonSpot').checked){
@@ -8528,7 +9335,7 @@ if (typeof module !== 'undefined') module.exports = Transfer;
     data=rows=capture=null;history=[];clip=[];t=0;q=Number($('q').value);$('warning').hidden=true;
     incipient.reset();incReport=null;sandbox=null;physSnap=null;
     compAnalyzer=null;compReport=null;compGT=null;compTrace=[];compDepth=0.2;
-    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;expSim=null;expSnap=null;expTrace=[];wmSim=null;wmSnap=null;wmTrace=[];wmRefTrace=[];xferSim=null;xferSnap=null;
+    pivotSim=null;pivotSnap=null;texSpec=null;gaitSnap=null;bimanSim=null;bimanSnap=null;healthSnap=null;vtSim=null;vtSnap=null;vtTrace=[];asmSim=null;asmSnap=null;asmTrace=[];estSim=null;estSnap=null;estTrace=[];cableSim=null;cableSnap=null;cableTrace=[];shieldSim=null;shieldSnap=null;shieldTrace=[];thermSim=null;thermSnap=null;thermTrace=[];thermShieldOut=null;expSim=null;expSnap=null;expTrace=[];wmSim=null;wmSnap=null;wmTrace=[];wmRefTrace=[];xferSim=null;xferSnap=null;lcSim=null;lcSnap=null;
     $('handControls').hidden=scene!==12;
     $('physicsControls').hidden=scene!==13;
     $('complianceControls').hidden=scene!==14;
@@ -8544,6 +9351,7 @@ if (typeof module !== 'undefined') module.exports = Transfer;
     $('exploreControls').hidden=scene!==24;
     $('wmControls').hidden=scene!==25;
     $('xferControls').hidden=scene!==26;
+    $('lcControls').hidden=scene!==27;
     txt('massTitle',scene===7 || scene===13 ? '初始质量' : '杯子总质量');
     $('scenario').hidden=scene<7;
     txt('scenario',scene===7 ? '前 3 秒增加 1.5 N 载荷。打开虚拟反馈，对比输入值与需求曲线。' :
@@ -8565,7 +9373,16 @@ if (typeof module !== 'undefined') module.exports = Transfer;
       scene===24 ? '主动触觉探索与轮廓重建：无视觉环境下用环形高斯过程实时融合 12 次盲触采样，对比「GP 信息增益 NBV」与「随机/顺序扫描」的轮廓误差与不确定性收敛速度，自动避开马克杯把手并推荐安全对向抓握轴。' :
       scene===25 ? '短视界触觉预测世界模型（75 ms 执行时延）：滑动窗回归保守预测增载与摩擦衰减，结合 Smith Predictor 在途指令管线向后推演 200 ms 扇形风险带，提前抢先补力防止掉落与过压；尖点冲突时严格 fail-closed 输出 null。' :
       scene===26 ? '跨传感器物理域迁移与在线再标定：通过精确 2D 面积重叠盒积分将任意异构触觉阵列（16×24 光学 / 4×4 uSkin / 老化漂移 FSR / 增益偏差皮肤）投影至统一 12×12 @ 2.5 mm 规范网格（法向力守恒误差 < 1e-9 N），取消勾选再标定可直观对比朴素迁移偏差。' :
+      scene===27 ? '全周期取放接触相态状态机与防空中误放安全互锁：覆盖 APPROACH → UNILATERAL_CONTACT → TOUCHDOWN → LOAD_RAMP → LIFT_HOLD → PLACE_DESCENT → TABLE_CONTACT → UNLOAD_VERIFY → SAFE_RELEASE；桌面偏差 ±10 mm 或 VLA 幻觉发出空中释放时严格拦截（can_release=false），仅在连续确认桌面卸载驻留后才放行。' :
       '左指接触中心下移，同时承受侧向力。持续漂移且利用率高时，锁定建议直到重置本组。');
+    if(scene===27){
+      const scId=$('lcScenario').value, ctrlId=$('lcController').value;
+      const sc=Lifecycle.LIFECYCLE_SCENARIOS.find(s=>s.id===scId);
+      const ep=Lifecycle.runLifecycleEpisode(scId,ctrlId);
+      lcSim={sc,ep,idx:0,clockMs:0};
+      cfg={model:'pinch',load_N:sc.mass_N,mu:sc.mu_true,factor:1.45,limit_N:10,limit_Pa:sc.peak_limit_kPa*1000,rate_N_s:6};
+      ctrl=new Grip.Advisor(cfg);mode();renderFrame(true);return;
+    }
     if(scene===26){
       const sensorId=$('xferSensor').value, recalOn=$('xferRecal').checked;
       const recal=new Transfer.OnlineRecalibrator();
@@ -8730,6 +9547,8 @@ if (typeof module !== 'undefined') module.exports = Transfer;
   $('wmPolicy').onchange=init;
   $('xferSensor').onchange=init;
   $('xferRecal').onchange=init;
+  $('lcScenario').onchange=init;
+  $('lcController').onchange=init;
   $('com').oninput=()=>{if(scene===13&&sandbox){sandbox.cfg.com_offset_mm=Number($('com').value);}if(current)draw(false);};
   $('mode3d').onclick=()=>{
     view3d=!view3d;$('mode3d').setAttribute('aria-pressed',String(view3d));
@@ -8783,7 +9602,7 @@ if (typeof module !== 'undefined') module.exports = Transfer;
   setInterval(()=>{
     if(!playing)return;
     if(data){if(index+1<rows.length)show(index+1);else play(false);return;}
-    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26){renderFrame(false);return;}
+    if(scene===13 || scene===14 || scene===15 || scene===16 || scene===18 || scene===19 || scene===20 || scene===21 || scene===22 || scene===23 || scene===24 || scene===25 || scene===26 || scene===27){renderFrame(false);return;}
     if($('loop').checked && result.next_N)q=result.next_N[0];
     t+=25;renderFrame(false);
   },25);

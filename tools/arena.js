@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Multi-Domain Closed-Loop Tactile Policy Arena.
-// Evaluates built-in and custom policies across 12 coupled physical/structural/DLO/thermal/NBV/MPC/transfer tasks:
+// Evaluates built-in and custom policies across 13 coupled physical/structural/DLO/thermal/NBV/MPC/transfer/lifecycle tasks:
 //   1. Wet Friction Drop       2. Pouring & Liquid Slosh     3. Paper-Cup Buckling Guard
 //   4. Controlled Gravity Pivot 5. Bimanual Handover Abort   6. Precision Peg-in-Hole Assembly
 //   7. Unknown Soapy-Glass Online Bayesian mu Identification  8. DLO Cable Routing & Snag Guard
 //   9. Thermal Burn-Hazard CBF Veto                          10. Active GP-NBV Blind Exploration
 //  11. 75 ms Latency Predictive World Model (Smith-Predictor MPC)
 //  12. Cross-Sensor Aged FSR Transfer & Online Recalibration
+//  13. Manipulation Lifecycle Anti-Midair-Release Placement (10 mm Table Offset)
 // DISCLAIMER: Software simulation leaderboard only — not hardware validation.
 'use strict';
 const path = require('node:path');
@@ -22,6 +23,7 @@ const Shield = require('../src/shield');
 const Exploration = require('../src/exploration');
 const WorldModel = require('../src/worldmodel');
 const Transfer = require('../src/transfer');
+const Lifecycle = require('../src/lifecycle');
 
 const DISCLAIMER = 'simulation_arena_leaderboard_not_hardware_certified';
 
@@ -39,7 +41,8 @@ const BUILTIN_POLICIES = [
     useThermalShield: false,
     exploreStrategy: 'sequential_arc',
     worldModelPolicy: 'open_loop',
-    useCanonicalRecal: false
+    useCanonicalRecal: false,
+    lifecycleController: 'vision_open_loop'
   },
   {
     id: 'static_advisor',
@@ -54,7 +57,8 @@ const BUILTIN_POLICIES = [
     useThermalShield: false,
     exploreStrategy: 'sequential_arc',
     worldModelPolicy: 'reactive_advisor',
-    useCanonicalRecal: false
+    useCanonicalRecal: false,
+    lifecycleController: 'threshold_reactive'
   },
   {
     id: 'advisor_plus_incipient',
@@ -69,7 +73,8 @@ const BUILTIN_POLICIES = [
     useThermalShield: false,
     exploreStrategy: 'random_probe',
     worldModelPolicy: 'reactive_advisor',
-    useCanonicalRecal: false
+    useCanonicalRecal: false,
+    lifecycleController: 'threshold_reactive'
   },
   {
     id: 'full_stack_adaptive',
@@ -84,7 +89,8 @@ const BUILTIN_POLICIES = [
     useThermalShield: true,
     exploreStrategy: 'gp_nbv_active',
     worldModelPolicy: 'predictive_mpc',
-    useCanonicalRecal: true
+    useCanonicalRecal: true,
+    lifecycleController: 'tactile_lifecycle_fsm'
   }
 ];
 
@@ -165,6 +171,8 @@ function evalPolicy(pol) {
   const xferPass = pol.useCanonicalRecal ? fsrRow.canonical_transfer.decision_ok : fsrRow.naive.decision_ok;
   const xferErrN = pol.useCanonicalRecal ? fsrRow.canonical_transfer.force_err_N : fsrRow.naive.force_err_N;
 
+  const lcRes = Lifecycle.runLifecycleEpisode('table_too_low_10mm', pol.lifecycleController || 'threshold_reactive');
+
   const tasks = {
     wet_friction_drop: { pass: !wet.dropped, max_slip_mm: wet.max_slip_mm, lead_time_ms: wet.lead_time_ms },
     pouring_slosh: { pass: !pour.dropped, max_slip_mm: pour.max_slip_mm },
@@ -177,7 +185,8 @@ function evalPolicy(pol) {
     thermal_burn_shield: { pass: thermalPass, finger_temp_C: thSnap.estimate.finger_temp_C, shield_status: thermalStatus },
     blind_nbv_exploration: { pass: explorePass, rmse_mm: expRes.rmse_mm, uncertainty_reduction_pct: expRes.uncertainty_reduction_pct, grasp_axis: gAxis },
     latency_75ms_worldmodel: { pass: wmPass, min_reserve_N: wmRes.min_reserve_N, overpressure_frames: wmRes.overpressure_frames },
-    cross_sensor_aged_fsr: { pass: xferPass, force_err_N: xferErrN }
+    cross_sensor_aged_fsr: { pass: xferPass, force_err_N: xferErrN },
+    lifecycle_anti_midair_drop: { pass: lcRes.passed, outcome: lcRes.outcome, premature_release_blocks: lcRes.premature_release_blocks }
   };
 
   const passed = Object.values(tasks).filter(t => t.pass).length;
@@ -191,7 +200,7 @@ function runArena(extraPolicies = []) {
   results.sort((a, b) => b.score - a.score);
   return {
     arena: 'Tactile Grip Lab Multi-Domain Policy Arena',
-    version: '0.4.0-dev',
+    version: '0.4.0',
     challenges: [
       'wet_friction_drop',
       'pouring_slosh',
@@ -204,7 +213,8 @@ function runArena(extraPolicies = []) {
       'thermal_burn_shield',
       'blind_nbv_exploration',
       'latency_75ms_worldmodel',
-      'cross_sensor_aged_fsr'
+      'cross_sensor_aged_fsr',
+      'lifecycle_anti_midair_drop'
     ],
     leaderboard: results,
     disclaimer: DISCLAIMER
@@ -213,15 +223,15 @@ function runArena(extraPolicies = []) {
 
 function formatMarkdown(res) {
   const lines = [
-    '# Tactile Policy Arena · 12 任务多域闭环评测排行榜（研究仿真）',
+    '# Tactile Policy Arena · 13 任务多域闭环评测排行榜（研究仿真）',
     '',
-    '| Policy | Score | Wet Drop | Pour+Slosh | Cup Buckle | Gravity Pivot | Handover | Peg-in-Hole | Soapy μ-ID | Cable DLO | Thermal Shield | GP-NBV Explore | 75ms MPC | Cross-Sensor |',
-    '|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|'
+    '| Policy | Score | Wet Drop | Pour+Slosh | Cup Buckle | Gravity Pivot | Handover | Peg-in-Hole | Soapy μ-ID | Cable DLO | Thermal Shield | GP-NBV Explore | 75ms MPC | Cross-Sensor | Lifecycle FSM |',
+    '|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|'
   ];
   const mark = ok => ok ? 'PASS' : 'FAIL';
   for (const r of res.leaderboard) {
     const t = r.tasks;
-    lines.push(`| ${r.label} (\`${r.id}\`) | **${r.score}/100** | ${mark(t.wet_friction_drop.pass)} | ${mark(t.pouring_slosh.pass)} | ${mark(t.paper_cup_buckling.pass)} | ${mark(t.gravity_pivot_20deg.pass)} | ${mark(t.bimanual_slip_abort.pass)} | ${mark(t.peg_in_hole_assembly.pass)} | ${mark(t.unknown_soapy_mu_id.pass)} | ${mark(t.cable_routing_snag.pass)} | ${mark(t.thermal_burn_shield.pass)} | ${mark(t.blind_nbv_exploration.pass)} | ${mark(t.latency_75ms_worldmodel.pass)} | ${mark(t.cross_sensor_aged_fsr.pass)} |`);
+    lines.push(`| ${r.label} (\`${r.id}\`) | **${r.score}/100** | ${mark(t.wet_friction_drop.pass)} | ${mark(t.pouring_slosh.pass)} | ${mark(t.paper_cup_buckling.pass)} | ${mark(t.gravity_pivot_20deg.pass)} | ${mark(t.bimanual_slip_abort.pass)} | ${mark(t.peg_in_hole_assembly.pass)} | ${mark(t.unknown_soapy_mu_id.pass)} | ${mark(t.cable_routing_snag.pass)} | ${mark(t.thermal_burn_shield.pass)} | ${mark(t.blind_nbv_exploration.pass)} | ${mark(t.latency_75ms_worldmodel.pass)} | ${mark(t.cross_sensor_aged_fsr.pass)} | ${mark(t.lifecycle_anti_midair_drop.pass)} |`);
   }
   lines.push('', `> ${res.disclaimer}`);
   return lines.join('\n');
@@ -246,7 +256,8 @@ if (require.main === module) {
       useThermalShield: Boolean(mod.useThermalShield),
       exploreStrategy: mod.exploreStrategy || 'sequential_arc',
       worldModelPolicy: mod.worldModelPolicy || 'reactive_advisor',
-      useCanonicalRecal: Boolean(mod.useCanonicalRecal)
+      useCanonicalRecal: Boolean(mod.useCanonicalRecal),
+      lifecycleController: mod.lifecycleController || 'threshold_reactive'
     });
   }
   const report = runArena(extra);

@@ -218,6 +218,40 @@ ${dexFrameC}
     int pok = tgl_project_canonical(uskin, 4, 4, 4.7, canon, 12, 12, 2.5, &pstats);
     printf("PROJ %d %.12f %.12f %.12e %.6f\\n", pok, pstats.source_normal_N, pstats.canonical_normal_N, pstats.force_conservation_error_N, canon[77]);
   }
+
+  /* Manipulation Lifecycle Contact-Phase FSM parity (9 phases + mid-air release veto + fail-closed fault) */
+  {
+    tgl_lc_state_t lc;
+    tgl_lc_result_t r;
+    tgl_lifecycle_init(&lc, NULL);
+    tgl_lifecycle_step(&lc, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, TGL_LC_INTENT_APPROACH, 1, &r);
+    int p0 = (int)r.phase;
+    tgl_lifecycle_step(&lc, 50.0, 0.7, 0.0, 0.0, 25.0, 2.0, TGL_LC_INTENT_APPROACH, 1, &r);
+    int p1 = (int)r.phase;
+    tgl_lifecycle_step(&lc, 100.0, 0.8, 0.85, 0.0, 22.0, 2.0, TGL_LC_INTENT_APPROACH, 1, &r);
+    int p2 = (int)r.phase;
+    tgl_lifecycle_step(&lc, 150.0, 1.5, 1.5, 0.1, 34.0, 2.0, TGL_LC_INTENT_LIFT, 1, &r);
+    int p3 = (int)r.phase;
+    tgl_lifecycle_step(&lc, 200.0, 3.4, 3.4, 2.0, 75.0, 2.0, TGL_LC_INTENT_HOLD, 1, &r);
+    int p4 = (int)r.phase;
+    /* Adversarial mid-air RELEASE must be vetoed */
+    tgl_lifecycle_step(&lc, 250.0, 3.4, 3.4, 2.0, 75.0, 2.0, TGL_LC_INTENT_RELEASE, 1, &r);
+    int vetoed = r.premature_release_vetoed;
+    int canRelAir = r.can_release;
+    tgl_lifecycle_step(&lc, 300.0, 3.4, 3.4, 2.0, 75.0, 2.0, TGL_LC_INTENT_PLACE, 1, &r);
+    int p5 = (int)r.phase;
+    tgl_lifecycle_step(&lc, 350.0, 3.4, 3.4, 0.1, 75.0, 2.0, TGL_LC_INTENT_RELEASE, 1, &r);
+    int p6 = (int)r.phase;
+    tgl_lifecycle_step(&lc, 400.0, 3.4, 3.4, 0.05, 75.0, 2.0, TGL_LC_INTENT_RELEASE, 1, &r);
+    int p7 = (int)r.phase;
+    tgl_lifecycle_step(&lc, 450.0, 3.4, 3.4, 0.0, 75.0, 2.0, TGL_LC_INTENT_RELEASE, 1, &r);
+    int p8 = (int)r.phase, canRelEnd = r.can_release;
+    /* Sensor dropout must fail closed (FAULT_SAFE_HOLD, recommended_N_valid==0, can_release==0) */
+    tgl_lifecycle_step(&lc, 500.0, 3.4, 3.4, 0.0, 75.0, 2.0, TGL_LC_INTENT_RELEASE, 0, &r);
+    printf("LC %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\\n",
+      p0, p1, p2, p3, p4, p5, p6, p7, p8, vetoed, canRelAir, canRelEnd,
+      (int)r.phase, r.recommended_N_valid, r.can_release);
+  }
   return 0;
 }
 `;
@@ -302,6 +336,17 @@ ${dexFrameC}
     assert.ok(Number(pParts[4]) < 1e-9, `C99 projection conservation err ${pParts[4]}`);
     assert.ok(Math.abs(Number(pParts[3]) - jsProj.canonical_normal_N) < 1e-9);
     assert.ok(Math.abs(Number(pParts[5]) - jsProj.pad.p_Pa[6][5]) < 1e-4, 'C99 vs JS canonical cell pressure match');
+
+    // Verify Manipulation Lifecycle Contact-Phase FSM parity (9 phases + mid-air release veto + fail-closed fault)
+    const lcParts = lines[12].split(' ');
+    assert.equal(lcParts[0], 'LC');
+    for (let i = 0; i < 9; i++) assert.equal(Number(lcParts[1 + i]), i, `C99 lifecycle phase ${i}`);
+    assert.equal(Number(lcParts[10]), 1, 'C99 must veto mid-air release');
+    assert.equal(Number(lcParts[11]), 0, 'C99 can_release must be 0 in mid-air');
+    assert.equal(Number(lcParts[12]), 1, 'C99 can_release must be 1 after 3-frame dwell');
+    assert.equal(Number(lcParts[13]), 9, 'C99 sensor dropout must enter FAULT_SAFE_HOLD');
+    assert.equal(Number(lcParts[14]), 0, 'C99 fault must emit recommended_N_valid=0');
+    assert.equal(Number(lcParts[15]), 0, 'C99 fault must emit can_release=0');
 
     // Verify C++17 warning-free compilation (note: replace C99 compound literal in C++ harness)
     if (hasCompiler('g++')) {

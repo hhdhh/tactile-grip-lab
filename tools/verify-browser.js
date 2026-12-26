@@ -768,7 +768,19 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
     assert.equal(xferOk.overflow,false,'horizontal overflow in cross-sensor transfer preset');
     if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-transfer-recal.png'),true);
 
-    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 27 offline presets');
+    // Verify Manipulation Lifecycle Contact-Phase FSM & Anti-Midair-Release preset (27)!
+    await tab.evalJS(`document.querySelector('button[data-scene="27"]').click(); true`);
+    const lcOk=await waitFor(()=>tab.evalJS(`(()=>{
+      const panel=document.getElementById('lcPanel');
+      const out=document.getElementById('lcOutcome')?.textContent||'';
+      const tok=document.getElementById('lcTokens')?.textContent||'';
+      if(!panel || panel.hidden || !out.includes('SAFE_PLACE') || !tok.includes('<PHASE:'))return null;
+      return {out,tok,vetoes:document.getElementById('lcVetoes')?.textContent,overflow:document.documentElement.scrollWidth>window.innerWidth};
+    })()`),5000,'manipulation lifecycle FSM preset completed');
+    assert.equal(lcOk.overflow,false,'horizontal overflow in manipulation lifecycle preset');
+    if(shotsDir)await tab.screenshot(path.join(shotsDir,'offline-lifecycle-fsm.png'),true);
+
+    assert.deepEqual(tab.errors,[],'unexpected browser errors on all 28 offline presets');
     const srvErr=await srv.stop();
     assert.equal(srvErr,'');
 
@@ -812,6 +824,7 @@ async function verifyDexterousWorkbenches(cdpBase,shotsDir){
         explore_nbv_rmse:expDone.rmse,explore_nbv_grasp:expDone.grasp,
         worldmodel_mpc_status:wmDone.st,worldmodel_mpc_outcome:wmDone.out,
         transfer_status:xferOk.st,transfer_cons_err:xferOk.consErr,
+        lifecycle_outcome:lcOk.out,lifecycle_vetoes:lcOk.vetoes,
         live_hand_zones:liveHand.maps,live_hand_conflict:true,live_hand_narrow_overflow:false};
     } finally {
       await srvInspire.stop().catch(()=>{});

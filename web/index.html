@@ -8,8 +8,8 @@
 <header><div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#103e42" rx="6"/><path stroke="#f6f6ef" stroke-width="3.5" stroke-dasharray="4 3" d="M8 10h18M8 17h18M8 24h18"/><rect x="15" y="15" width="4" height="4" fill="#fb8955"/></svg>Tactile Grip Lab</div>
 <div class="bar"><span id="source">合成信号 · 本地运行</span><button id="audio" aria-pressed="false" title="可选 Web Audio 触觉听觉化提示，默认静音">提示音：关</button><button id="open">导入记录</button><input hidden id="file" type="file" accept="application/json,.json,.jsonl,.ndjson"><button id="save">导出当前帧</button><button id="segment" title="保留合成信号前 320 帧；导入时导出完整标准化片段">导出片段</button></div></header>
 <div class="heading"><h1>触觉抓握实验台</h1><span id="clock"></span></div>
-<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (27)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (10)</button></div>
-<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button><button data-scene="22" data-grp="frontier">VLA 安全护盾</button><button data-scene="23" data-grp="frontier">热触觉防烫</button><button data-scene="24" data-grp="frontier">主动触觉探索</button><button data-scene="25" data-grp="frontier">预测世界模型</button><button data-scene="26" data-grp="frontier">跨传感器迁移</button></nav>
+<div class="scene-tabs" id="sceneGroups" role="tablist" aria-label="预设分类筛选"><button type="button" data-group="all" aria-pressed="true">全部预设 (28)</button><button type="button" data-group="safety" aria-pressed="false">安全基线 (8)</button><button type="button" data-group="hand3d" aria-pressed="false">灵巧手与 3D (5)</button><button type="button" data-group="physics" aria-pressed="false">物理与健康 (4)</button><button type="button" data-group="frontier" aria-pressed="false">前沿操作与融合 (11)</button></div>
+<nav aria-label="实验预设" id="scenes"><button data-scene="0" data-grp="safety">双指夹杯</button><button data-scene="1" data-grp="safety">摩擦下降</button><button data-scene="2" data-grp="safety">局部过压</button><button data-scene="3" data-grp="hand3d">三指对握</button><button data-scene="9" data-grp="hand3d">五指对握</button><button data-scene="12" data-grp="hand3d">灵巧手适配</button><button data-scene="4" data-grp="safety">仅法向压力</button><button data-scene="5" data-grp="safety">有支撑减力</button><button data-scene="6" data-grp="safety">滑移报警</button><button data-scene="7" data-grp="safety">杯中加水</button><button data-scene="8" data-grp="safety">接触漂移</button><button data-scene="10" data-grp="hand3d">边缘剥离</button><button data-scene="11" data-grp="hand3d">偏心倾覆 3D</button><button data-scene="13" data-grp="physics">物理闭环沙盒</button><button data-scene="14" data-grp="physics">柔顺防压溃</button><button data-scene="15" data-grp="physics">手内旋转与纹理</button><button data-scene="16" data-grp="frontier">双手协同与交接</button><button data-scene="17" data-grp="physics">坏点修复与自检</button><button data-scene="18" data-grp="frontier">视触融合遮挡</button><button data-scene="19" data-grp="frontier">精密插装防卡滞</button><button data-scene="20" data-grp="frontier">未知物体辨识</button><button data-scene="21" data-grp="frontier">线缆触觉随动</button><button data-scene="22" data-grp="frontier">VLA 安全护盾</button><button data-scene="23" data-grp="frontier">热触觉防烫</button><button data-scene="24" data-grp="frontier">主动触觉探索</button><button data-scene="25" data-grp="frontier">预测世界模型</button><button data-scene="26" data-grp="frontier">跨传感器迁移</button><button data-scene="27" data-grp="frontier">全周期取放互锁</button></nav>
 <div id="warning" role="alert" hidden></div>
 <div class="layout">
 <section class="board"><div class="row"><h2>接触压力场</h2><div class="view-tools"><span id="dims"></span><button id="mode3d" aria-pressed="false" title="切换 2D 热力图与可拖拽旋转的 2.5D 压力立体地形">2.5D 立体地形</button></div></div>
@@ -167,6 +167,18 @@
 </select></label>
 <label class="check"><input type="checkbox" id="xferRecal" checked> 启用在线零漂 + 参考载荷增益再标定</label>
 </div>
+<div id="lcControls" hidden>
+<label>取放危险工况 <select id="lcScenario">
+<option value="table_too_low_10mm" selected>桌面低于视觉 10 mm（空中误放陷阱）</option>
+<option value="table_too_high_8mm">桌面高于视觉 8 mm（过度下压压溃陷阱）</option>
+<option value="fragile_touchdown_offset">脆杯侧偏 +7 mm（单边撞击陷阱）</option>
+<option value="midair_vla_release_fault">空中 VLA 幻觉释放 + 传感器断流</option>
+</select></label>
+<label>取放控制策略 <select id="lcController">
+<option value="tactile_lifecycle_fsm" selected>触觉全周期相态状态机（防空中误放互锁）</option>
+<option value="vision_open_loop">视觉位置开环（无触觉卸载校验 · 易掉落/压溃）</option>
+</select></label>
+</div>
 <label><span id="massTitle">杯子总质量</span> <output id="ma"></output><input id="mass" type="range" min="50" max="650" step="10" value="300"></label>
 <label>静摩擦系数下界 μ <output id="muval"></output><input id="mu" type="range" min="0.15" max="0.9" step="0.01" value="0.6"></label>
 <label>单侧法向力 <output id="qa"></output><input id="q" type="range" min="0.5" max="9" step="0.01" value="4"></label>
@@ -291,6 +303,14 @@
 <div class="xfer-meta">
 <dl><div><dt>真值载荷 / 原始读数</dt><dd id="xfRaw">—</dd></div><div><dt>规范投影法向力</dt><dd id="xfCanon">—</dd></div><div><dt>面积守恒重映射误差</dt><dd id="xfConsErr">—</dd></div><div><dt>压力中心偏移</dt><dd id="xfCop">—</dd></div><div><dt>在线增益 / 零漂估计</dt><dd id="xfGain">—</dd></div><div><dt>跨传感器策略一致性</dt><dd id="xfAgree">—</dd></div></dl>
 <div class="token-box"><span class="token-label">跨传感器迁移 VLA 语义词元</span><code id="xfTokens">—</code></div>
+</div></div></div>
+<div class="lc-panel" id="lcPanel" hidden>
+<div class="row"><h3>全周期取放接触相态状态机 × 防空中误放安全互锁（10 态生命周期）</h3><span class="pill" id="lcStatus">—</span></div>
+<div class="lc-grid">
+<canvas id="lcCanvas" width="640" height="300" aria-label="取放高度与切向载荷卸载轨迹及放手门控画布"></canvas>
+<div class="lc-meta">
+<dl><div><dt>当前接触相态</dt><dd id="lcPhase">—</dd></div><div><dt>放手安全门控</dt><dd id="lcGate">—</dd></div><div><dt>杯底高度 / 真实桌面</dt><dd id="lcHeight">—</dd></div><div><dt>竖直切向载荷 F_t,z</dt><dd id="lcShear">—</dd></div><div><dt>空中误放拦截次数</dt><dd id="lcVetoes">—</dd></div><div><dt>本局取放结论</dt><dd id="lcOutcome">—</dd></div></dl>
+<div class="token-box"><span class="token-label">全周期相态 VLA 语义词元</span><code id="lcTokens">—</code></div>
 </div></div></div>
 <div class="hand-panel" id="handPanel" hidden>
 <div class="row"><h3>灵巧手解剖触觉映射与肌腱耦合分析</h3><div class="hand-badges"><span class="pill" id="hTaxonomy">—</span><span class="pill" id="hDof">—</span></div></div>
