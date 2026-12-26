@@ -1,6 +1,6 @@
 # Tactile Grip Lab · 通用机器人触觉感知与反馈框架
 
-**简体中文** · [English](README.en.md)　|　[技术方案](docs/DESIGN.md) · [扩展开发指南](docs/EXTENDING.md) · [具身 RL / VLA 指南](docs/RL_VLA_GUIDE.md) · [C/C++ 嵌入式边缘指南](docs/C_EDGE_GUIDE.md) · [旧版 PDF（v0.2.0）](docs/Tactile-Grip-Lab.pdf) · [数据接口](docs/PROTOCOL.md) · [试验与验收](docs/VALIDATION.md) · [v0.3.0 更新说明](docs/RELEASE_NOTES-v0.3.0.md) · [MIT](LICENSE)
+**简体中文** · [English](README.en.md)　|　[全景架构](docs/ARCHITECTURE.md) · [技术方案](docs/DESIGN.md) · [扩展开发指南](docs/EXTENDING.md) · [具身 RL / VLA 指南](docs/RL_VLA_GUIDE.md) · [C/C++ 嵌入式边缘指南](docs/C_EDGE_GUIDE.md) · [旧版 PDF（v0.2.0）](docs/Tactile-Grip-Lab.pdf) · [数据接口](docs/PROTOCOL.md) · [试验与验收](docs/VALIDATION.md) · [v0.3.0 更新说明](docs/RELEASE_NOTES-v0.3.0.md) · [MIT](LICENSE)
 
 机械手夹住一只玻璃杯。往杯里倒水，杯子变重了，指腹上的压力图却可能几乎不变。这时该加力吗？如果夹爪只压在杯沿的一小块区域，还能继续夹紧吗？
 
@@ -127,7 +127,7 @@ node tools/package.js --out ../tactile-grip-lab-dev.zip
 
 如果使用 Python，可运行 `python3 examples/emit.py | node tools/stream.js`，把示例中的 `samples()` 换成自己的已标定数据源。流接口逐行处理，不打开串口或网络端口。
 
-`node tools/package.js --check` 校验 161 个打包清单文件，`node tools/package.js --out <新路径.zip>` 创建不含 `.git` 的本地 ZIP（切勿覆盖已发布版本的旧包）。打包脚本只负责本地归档，不会发布任何内容。
+`node tools/package.js --check` 校验 162 个打包清单文件，`node tools/package.js --out <新路径.zip>` 创建不含 `.git` 的本地 ZIP（切勿覆盖已发布版本的旧包）。打包脚本只负责本地归档，不会发布任何内容。
 
 回放逐帧输出 JSON Lines。`pinch.json` 样本依次为 `RAISE → RAISE → HOLD → BLOCK`。图像命令导出第 0 帧左指的 **16 位灰度 PNG**，每个码值代表 10 Pa，不是网页截图；为保护已有文件，输出路径必须不存在。
 

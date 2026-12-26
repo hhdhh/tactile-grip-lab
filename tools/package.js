@@ -9,7 +9,7 @@ const {spawnSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const files=[
   '.gitignore','CONTRIBUTING.md','LICENSE','README.md','README.en.md','demo.html',
-  'docs/C_EDGE_GUIDE.md','docs/COMPARISON.md','docs/DESIGN.md','docs/EXTENDING.md','docs/PROTOCOL.md','docs/RELEASE_NOTES-v0.3.0.md',
+  'docs/ARCHITECTURE.md','docs/C_EDGE_GUIDE.md','docs/COMPARISON.md','docs/DESIGN.md','docs/EXTENDING.md','docs/PROTOCOL.md','docs/RELEASE_NOTES-v0.3.0.md',
   'docs/RELEASE_NOTES-v0.4.0.md','docs/RL_VLA_GUIDE.md','docs/Tactile-Grip-Lab.pdf','docs/VALIDATION.md',
   'docs/assets/diagnostics.png','docs/assets/flow.svg','docs/assets/forces.svg',
   'docs/assets/pressure.svg','docs/assets/preview.png',

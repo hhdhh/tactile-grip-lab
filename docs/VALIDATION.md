@@ -28,7 +28,7 @@
 | 参数组合扫描 | `node tools/sweep.js` | `2250` 组通过，`BLOCK 1472`、`OBSERVE 350`、`RAISE 154`、`HOLD 146`、`TRIM 128` |
 | 11 任务策略竞技场 | `node tools/tactile.js arena` | 11 项闭环任务梯度通过：`Full-Stack Tactile Lab 100/100 (11/11)` > `Advisor + Incipient Peel 36/100 (4/11)` > `Static Friction Advisor 18/100 (2/11)` > `Open-Loop Fixed Force 0/100 (0/11)` |
 | 纳秒级实时性能压测 | `node tools/tactile.js stress --frames 400` | 4 条主链路全部通过 100 Hz (`< 10 ms`) 实时预算：768 taxels `p99 < 0.08 ms`（>55 kHz）、1920 taxels 5 指 3D `p99 < 0.25 ms`（>20 kHz）、全栈 + VLA `p99 < 0.15 ms`（>25 kHz）、实时监测摄入 `p99 < 0.25 ms`（>13 kHz） |
-| 打包清单校验与空目录解包 | `node tools/package.js --check` | 通过，显式清单 `161` 个文件（不含 `.git`，独立空目录解压复跑全套 11 门禁全部通过） |
+| 打包清单校验与空目录解包 | `node tools/package.js --check` | 通过，显式清单 `162` 个文件（不含 `.git`，独立空目录解压复跑全套 11 门禁全部通过） |
 | JSONL 混合输入与 A/B 差异 | `node tools/tactile.js diff --input examples/pinch.json --mu-a 0.65 --mu-b 0.28` | 4 帧对比通过：一致率 `25%`，最大 `required_N` 差 `4.188 N`，B 策略提前介入 `225 ms` |
 | 5 指灵巧手诊断与回放 | `node tools/doctor.js examples/dexterous.json` | 4 帧通过：`RAISE=2, HOLD=1, BLOCK=1`，首拦截为第 4 帧 `CONE`（关键触面 `P`），`max_skew=2 ms`，`hardware_validated: false` |
 | 多策略抓握基准评测 | `node tools/benchmark.js` | 6 场景 × 3 策略软件对照通过：局部过压场景 0 过压帧（对比固定 6 N 省力 `+74.7%`）、五指加水 0 摩擦锥越界帧、30 mm 偏心 60/60 检出 3D 倾覆告警且其余 5 场景 0 误报 |

@@ -40,9 +40,9 @@
 ### 7. 手内灵巧操作规划、FFT 触觉微振频谱与一键健康审计
 - **手内重力旋转走廊与多指步态重抓规划**（`src/manipulation.js`）：计算受控重力旋转的安全法向力走廊 $[N_{\min,\mathrm{slide}}, N_{\max,\mathrm{pivot}}]$（几何不可行时 fail-closed 返回 `null`），并在多指灵巧手上评估单指抬离后剩余手指的 3D 力封闭与摩擦余量，禁止抬离唯一对向拇指并排序安全换指候选。
 - **零依赖 Hann-FFT 触觉微振与表面纹理频谱分析**（`src/texture.js`）：去直流加 Hann 窗计算单边功率谱、主频、频谱质心、Wiener 平坦度与高频占比，区分平滑静接触、周期条纹、宽带粗糙与高频微滑颤振（不冒充材质身份）；已在离线实验台集成「手内旋转与纹理」预设（`demo.html`）。
-- **一键全仓架构与零依赖安全审计**（`tools/audit.js`、`node tools/tactile.js audit`）：自动核验零第三方依赖、回环仅 `GET` 安全约束、离线 CSP 无外链、`demo.html` 构建同步、161 文件打包清单与 26 个核心引擎加载状态。
+- **一键全仓架构与零依赖安全审计**（`tools/audit.js`、`node tools/tactile.js audit`、`docs/ARCHITECTURE.md`）：自动核验零第三方依赖、回环仅 `GET` 安全约束、离线 CSP 无外链、`demo.html` 构建同步、162 文件打包清单与 26 个核心引擎加载状态，并沉淀六层架构与安全不变量规范文档。
 - **统一 SDK 入口、零依赖 TypeScript 类型声明与一键 11 门禁发布候选总检**（`src/index.js`、`src/index.d.ts`、`tools/release-check.js`、`demo.html` 预设分组导航）：冻结导出全部 26 个核心引擎并提供完整 `.d.ts` 类型提示；`node tools/tactile.js release-check` 一键串联审计、SDK 类型、历史 `v0.3.0` 资产保护、2250 扫参、11 任务策略竞技场、100 Hz 压测、对抗性 VLA 安全护盾、Sim-to-Real 域随机化、主动触觉探索、短视界世界模型 MPC 与全量单测；离线实验台升级至 26 预设 5 组分类筛选（与 26 核心引擎 1:1 对应）。
-- **40 Hz 实时工作台全栈进化（阵列健康 + 实时 VLA 语义流 + 在线全景门户）**（`src/monitor.js`、`tools/live.js`、`web/live.html`、`web/live.js`）：实时监督器同步输出多触面最差健康分摘要与 VLA 离散词元流，新增严格回环仅 `GET` 的 `/semantic.json`（过期/断流立即返回 `404`，绝不输出过期词元）与零脚本严格 CSP 的 `/showcase` 全景架构门户。
+- **40 Hz 实时工作台全栈进化（阵列健康 + 短视界世界模型预测 + 实时 VLA 语义流 + 在线全景门户）**（`src/monitor.js`、`tools/live.js`、`web/live.html`、`web/live.js`）：实时监督器同步输出多触面最差健康分、200 ms 短视界预测（`TTS_ms` / 最差余量）与 VLA 离散词元流（含 `<PRED:...>`），新增严格回环仅 `GET` 的 `/semantic.json`（过期/断流立即返回 `404` 并清零工作台预测条，绝不输出过期词元）与零脚本严格 CSP 的 `/showcase` 全景架构门户。
 - **零依赖 Python Gymnasium 兼容触觉 RL / VLA 环境桥与 ARS 策略训练器**（`bridges/tactile_gym_env.py`、`tools/gym-worker.js`、`bridges/tactile_train.py`、`docs/RL_VLA_GUIDE.md`）：纯 Python 标准库提供标准 `reset`/`step` 接口驱动 5 大连续控制物理任务（`wet_slip_catch`、`peg_in_hole`、`soapy_mu_lift`、`cable_follow`、`delayed_pour_mpc`，支持 Safe-RL `shield=True` 护盾模式）；内置零依赖 ARS-v2 + CVaR 风险厌恶策略训练器，可从 0/5 盲控出发在全部任务（含 75 ms 时延 `delayed_pour_mpc`）上训练出 5/5 (100%) 未知种子泛化策略并导出可复现 JSON 权重。
 
 ### 8. 双臂协同、视触融合、精密插装、在线辨识、柔性线缆随动与全栈 VLA/MCP
