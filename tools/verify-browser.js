@@ -176,8 +176,9 @@ async function verifyLiveLifecycle(cdpBase,viewport,shotsDir){
       const canvases=[...document.querySelectorAll('#maps canvas')];
       const drawn=Number(document.getElementById('drawn')?.textContent||'0');
       const hLive=document.getElementById('hLive')?.textContent?.trim()||'';
+      const wmLive=document.getElementById('wmLive')?.textContent?.trim()||'';
       const vlaLive=document.getElementById('vlaLive')?.textContent?.trim()||'';
-      if(sig!=='LIVE' || !adv || adv==='—' || canvases.length<2 || drawn<2 || !hLive.includes('100分') || !vlaLive.includes('<STATE:')) return null;
+      if(sig!=='LIVE' || !adv || adv==='—' || canvases.length<2 || drawn<2 || !hLive.includes('100分') || !wmLive.includes('200ms') || !vlaLive.includes('<STATE:') || !vlaLive.includes('<PRED:')) return null;
       const px=canvases[0].getContext('2d').getImageData(0,0,canvases[0].width,canvases[0].height).data;
       let nonWhite=0;for(let i=0;i<px.length;i+=4)if(px[i]<240||px[i+1]<240||px[i+2]<240)nonWhite++;
       return {sig,adv,log,hLive,vlaLive,nonWhite,overflow:document.documentElement.scrollWidth>window.innerWidth};
@@ -205,7 +206,8 @@ async function verifyLiveLifecycle(cdpBase,viewport,shotsDir){
       const adv=document.getElementById('advice')?.textContent?.trim();
       const hist=!document.getElementById('history')?.hidden;
       const vla=document.getElementById('vlaLive')?.textContent?.trim();
-      return sig==='STALE' && adv==='—' && hist && vla==='—' ? {sig,adv,hist,vla} : null;
+      const wm=document.getElementById('wmLive')?.textContent?.trim();
+      return sig==='STALE' && adv==='—' && hist && vla==='—' && wm==='短视界预测：—' ? {sig,adv,hist,vla,wm} : null;
     })()`),3000,`${tag} STALE state`);
     const staleMs=monotonic()-lastFrameAt;
     assert.equal(staleState.adv,'—');

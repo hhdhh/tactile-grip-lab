@@ -136,6 +136,8 @@ test('read-only /semantic.json respects live lease and /showcase serves zero-scr
   a.equal(sem.health,'LIVE');
   a.ok(sem.semantic.token_string.includes('<STATE:'));
   a.ok(sem.semantic.token_string.includes('<HEALTH:'));
+  a.ok(sem.semantic.token_string.includes('<PRED:'));
+  a.ok(sem.worldmodel && typeof sem.worldmodel.status==='string');
   a.equal(sem.array_health.health_score,100);
 
   await until(s=>s.health==='STALE');

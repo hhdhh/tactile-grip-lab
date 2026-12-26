@@ -132,7 +132,8 @@ async function runStreamBench(opts = {}) {
       && showcase.status === 200
       && !showcase.body.includes('<script')
       && typeof lastSem?.semantic?.token_string === 'string'
-      && lastSem.semantic.token_string.includes('<STATE:');
+      && lastSem.semantic.token_string.includes('<STATE:')
+      && lastSem.semantic.token_string.includes('<PRED:');
 
     return {
       ok,

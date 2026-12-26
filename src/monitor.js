@@ -8,6 +8,7 @@ const Hand=require('./hand');
 const {ComplianceAnalyzer}=require('./compliance');
 const Health=require('./health');
 const Semantic=require('./semantic');
+const WorldModel=require('./worldmodel');
 
 function summarizeArrayHealth(pads){
   if(!Array.isArray(pads) || !pads.length)return null;
@@ -53,8 +54,9 @@ class Monitor {
     this.frame=null;this.result=null;this.clip=[];this.times=[];this.lost=null;this.seq=null;
     this.detector=new IncipientDetector({peel_speed_mm_s:3,dwell_frames:2});
     this.complianceAnalyzer=new ComplianceAnalyzer();
+    this.worldModel=new WorldModel.TactileWorldModel({latency_ms:75});
     this.wrench=null;this.incipient=null;this.handProfile=null;this.hand=null;this.compliance=null;
-    this.array_health=null;this.semantic=null;
+    this.array_health=null;this.worldmodel=null;this.semantic=null;
   }
   note(kind,reason,now,extra=null){
     this.events.push({session:this.session,kind,reason,at_ms:now,frame_no:this.count,t_ms:this.frame?.t_ms??null,...(extra||{})});
@@ -65,7 +67,7 @@ class Monitor {
     // A historical map remains inspectable after EOF/stall, never a control target.
     if(this.result)this.lastPads=this.result.pads.map(({demand_N,...p})=>p);
     this.health=health;this.reason=reason;this.result=null;this.wrench=null;this.incipient=null;this.hand=null;this.compliance=null;
-    this.array_health=null;this.semantic=null;
+    this.array_health=null;this.worldmodel=null;this.semantic=null;
     this.note(health,reason,now);
   }
   fail(reason,now){this.stop('FAULT',reason,now);}
@@ -94,8 +96,16 @@ class Monitor {
     this.session++;this.count=0;this.since=now;this.health='WAIT';this.reason=null;
     this.frame=null;this.result=null;this.lastPads=null;this.clip=[];this.stamp=null;
     this.seq=null;this.lost=null;this.times=[];
-    this.detector.reset();this.complianceAnalyzer.reset();this.wrench=null;this.incipient=null;this.hand=null;this.compliance=null;
-    this.array_health=null;this.semantic=null;
+    this.detector.reset();this.complianceAnalyzer.reset();
+    this.worldModel=new WorldModel.TactileWorldModel({
+      latency_ms:75,
+      max_force_N:Number.isFinite(this.config.limit_N)?this.config.limit_N:12,
+      peak_limit_kPa:Number.isFinite(this.config.limit_Pa)?this.config.limit_Pa/1000:180,
+      max_rate_N_s:Number.isFinite(this.config.rate_N_s)?Math.max(this.config.rate_N_s,4):12,
+      safety_factor:Number.isFinite(this.config.factor)?this.config.factor:1.25
+    });
+    this.wrench=null;this.incipient=null;this.hand=null;this.compliance=null;
+    this.array_health=null;this.worldmodel=null;this.semantic=null;
     this.handProfile=typeof header.hand_profile==='string' && Object.hasOwn(Hand.PROFILES,header.hand_profile)?header.hand_profile:null;
     this.note('START','HEADER',now);
   }
@@ -125,10 +135,34 @@ class Monitor {
     this.compliance=this.complianceAnalyzer.step(clean,result);
     this.hand=this.handProfile?Hand.analyzeHand(this.handProfile,clean,result,{mu:this.config.mu,load_N:result.load_N??this.config.load_N}):null;
     this.array_health=summarizeArrayHealth(clean.pads);
+    this.worldmodel=null;
+    if(this.config.model!=='observe' && Number.isFinite(this.config.mu) && result?.pads?.length){
+      const crit=result.pads.find(p=>p.id===result.critical_pad) || result.pads[0];
+      if(crit && Number.isFinite(crit.normal_N) && Number.isFinite(crit.tangent_N)){
+        const wmOut=this.worldModel.observe({
+          t_ms:clean.t_ms,
+          normal_N:crit.normal_N,
+          shear_N:crit.tangent_N,
+          mu_safe:this.config.mu,
+          peak_kPa:crit.peak_Pa/1000,
+          supported:clean.phase==='supported'
+        });
+        this.worldmodel={
+          pad:crit.id,status:wmOut.status,tts_ms:wmOut.tts_ms,
+          current_reserve_N:wmOut.current_reserve_N,
+          min_hold_reserve_N:wmOut.min_hold_reserve_N,
+          min_mpc_reserve_N:wmOut.min_mpc_reserve_N,
+          recommended_N:wmOut.recommended_N,
+          force_ceiling_N:wmOut.force_ceiling_N,
+          trends:wmOut.trends
+        };
+      }
+    }
     this.semantic=Semantic.tokenizeStep({
       result,
       analyses:{wrench:this.wrench,incipient:this.incipient,compliance:this.compliance,hand:this.hand},
-      health:this.array_health
+      health:this.array_health,
+      worldmodel:this.worldmodel
     });
     this.stamp=trusted?Math.min(frame.t_ms,...frame.pads.map(p=>p.t_ms??frame.t_ms)):now;
     this.health='LIVE';this.clip.push(this.frame);
@@ -182,6 +216,7 @@ class Monitor {
       hand:this.health==='LIVE'?this.hand:null,
       compliance:this.health==='LIVE'?this.compliance:null,
       array_health:this.health==='LIVE'?this.array_health:null,
+      worldmodel:this.health==='LIVE'?this.worldmodel:null,
       semantic:this.health==='LIVE'?this.semantic:null,
       events:this.events.slice(-8),recorded:this.clip.length,
       first_frame_no:this.clip.length?this.clipStart:null,continuation:!!this.continuation,

@@ -68,7 +68,7 @@ function serve(v){
       if(monitor.health!=='LIVE' || !monitor.semantic)return done(404,'No live semantic telemetry');
       return done(200,JSON.stringify({
         instance,session:monitor.session,health:monitor.health,frame_no:monitor.count,
-        t_ms:monitor.frame?.t_ms??null,array_health:monitor.array_health,semantic:monitor.semantic
+        t_ms:monitor.frame?.t_ms??null,array_health:monitor.array_health,worldmodel:monitor.worldmodel,semantic:monitor.semantic
       }),'application/json');
     }
     if(path==='/showcase'){
