@@ -118,7 +118,7 @@ footer{margin-top:18px;font-size:12.5px;color:#526766;text-align:center}
   <line x1="696" y1="124" x2="736" y2="124" stroke="#2c6361" stroke-width="2.2" marker-end="url(#arr)"/>
   <rect x="739" y="24" width="200" height="200" rx="8" fill="#eef3f8" stroke="#8eb0cc"/>
   <text x="839" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4261">4. 工作台与具身 AI 输出</text>
-  <text x="839" y="78" text-anchor="middle" font-size="11.5" fill="#274763">单文件离线实验台 (27 预设)</text>
+  <text x="839" y="78" text-anchor="middle" font-size="11.5" fill="#274763">单文件离线实验台 (28 预设)</text>
   <text x="839" y="104" text-anchor="middle" font-size="11.5" fill="#274763">40Hz 实时手掌 + /semantic.json</text>
   <text x="839" y="130" text-anchor="middle" font-size="11.5" fill="#274763">Python Gym 桥 + ARS RL 训练</text>
   <text x="839" y="156" text-anchor="middle" font-size="11.5" fill="#274763">全栈 VLA 词元 + .npy / RLDS</text>
@@ -126,7 +126,7 @@ footer{margin-top:18px;font-size:12.5px;color:#526766;text-align:center}
   <text x="839" y="206" text-anchor="middle" font-size="11.5" fill="#274763">统一 SDK (.d.ts) + 13 门禁总检</text>
 </svg></section>
 
-<section><h2>多域闭环策略竞技场（${arena.challenges.length} 项物理 / 结构 / 插装 / 辨识 / 线缆 / 热防烫 / 主动触探 / 75ms MPC / 跨传感器迁移评测）</h2>
+<section><h2>多域闭环策略竞技场（${arena.challenges.length} 项物理 / 结构 / 插装 / 辨识 / 线缆 / 热防烫 / 主动触探 / 75ms MPC / 跨传感器迁移 / 全周期互锁评测）</h2>
 <svg viewBox="0 0 840 ${48 + arena.leaderboard.length * 44}" role="img" aria-label="策略竞技场评分条形图">
   ${barRows}
 </svg></section>

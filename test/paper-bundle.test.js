@@ -11,7 +11,7 @@ test('paper-bundle exports 7 zero-script CSP SVG reports, consolidated LaTeX tab
   try {
     const res = generatePaperBundle(dir, { force: true, trials: 10, seed: 2026 });
     assert.equal(res.manifest.engines_count, 28);
-    assert.equal(res.manifest.summary.arena_challenges, 12);
+    assert.equal(res.manifest.summary.arena_challenges, 13);
     assert.equal(res.manifest.summary.arena_top_score, 100);
     assert.equal(res.manifest.summary.shield_compliance_pct, 100);
     assert.equal(res.manifest.summary.worldmodel_mpc_pass_pct, 100);

@@ -91,7 +91,7 @@ function runAudit() {
   return {
     ok,
     framework: 'Tactile Grip Lab',
-    channel: 'v0.4.0-dev',
+    channel: 'v0.4.0',
     checks: { zero_deps, security, build_pkg, engines }
   };
 }

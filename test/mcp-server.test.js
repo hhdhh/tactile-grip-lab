@@ -55,7 +55,7 @@ test('read-only MCP JSON-RPC 2.0 server handles initialize, tools/list, tools/ca
 
   const arena = JSON.parse(lines[6].result.content[0].text);
   assert.equal(lines[6].result.isError, false);
-  assert.equal(arena.challenges.length, 12);
+  assert.equal(arena.challenges.length, 13);
   assert.equal(arena.leaderboard[0].score, 100);
 
   const gym = JSON.parse(lines[7].result.content[0].text);

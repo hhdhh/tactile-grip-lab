@@ -15,7 +15,7 @@ const COMMANDS = {
   doctor:    { script: 'doctor.js',         desc: '体检记录时序、缺帧、标定、卡死格点与饱和度' },
   calibrate: { script: 'calibrate.js',      desc: '使用保序回归 (PAVA) 拟合单调分段线性标定 LUT' },
   benchmark: { script: 'benchmark.js',      desc: '运行 6 场景 × 3 策略软件消融对比评测' },
-  arena:     { script: 'arena.js',          desc: '运行 12 大闭环物理/结构/插装/辨识/线缆/热防烫/主动触探/75ms MPC/跨传感器迁移竞技场排行榜' },
+  arena:     { script: 'arena.js',          desc: '运行 13 大闭环物理/结构/插装/辨识/线缆/热防烫/主动触探/75ms MPC/跨传感器迁移/全周期相态竞技场排行榜' },
   shield:    { script: 'shield-bench.js',   desc: '运行对抗性 VLA 幻觉安全护盾评测（CBF 包络滤波）' },
   thermal:   { script: 'thermal-bench.js',  desc: '运行瞬态热触觉材质蓄热系数辨识与高温防烫评测' },
   sim2real:  { script: 'sim2real-bench.js', desc: '运行 Sim-to-Real 硬件扰动域随机化压测（支持 --latex / --html）' },
@@ -41,7 +41,7 @@ const COMMANDS = {
 };
 
 function printHelp() {
-  console.log('Tactile Grip Lab · 统一命令行工具 (v0.4.0-dev · 研究软件)\n');
+  console.log('Tactile Grip Lab · 统一命令行工具 (v0.4.0 · 研究软件)\n');
   console.log('用法: node tools/tactile.js <command> [args...]\n');
   console.log('可用命令:');
   console.log(`  ${'info'.padEnd(11)} 查看框架内置引擎、灵巧手构型与柔顺物体原型 (--json)`);
@@ -53,7 +53,7 @@ function printHelp() {
 function printInfo(asJson) {
   const info = {
     name: 'Tactile Grip Lab',
-    channel: 'v0.4.0-dev',
+    channel: 'v0.4.0',
     zero_dependencies: true,
     read_only_research_prototype: true,
     models: ['observe', 'pinch', 'tripod', 'multifinger'],

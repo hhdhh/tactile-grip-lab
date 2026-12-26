@@ -32,7 +32,7 @@ const WorldModel = require('./worldmodel');
 const Transfer = require('./transfer');
 const Lifecycle = require('./lifecycle');
 
-const VERSION = '0.4.0-dev';
+const VERSION = '0.4.0';
 const DISCLAIMER = 'read_only_research_framework_not_hardware_certified_no_actuator_write';
 
 const ENGINES = Object.freeze([

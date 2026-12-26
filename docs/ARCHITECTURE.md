@@ -1,4 +1,4 @@
-# Tactile Grip Lab · 系统全景架构与安全不变量规范（v0.4.0-dev）
+# Tactile Grip Lab · 系统全景架构与安全不变量规范（v0.4.0）
 
 > **性质声明**：Tactile Grip Lab 是**零第三方依赖、严格只读**的机器人触觉感知与自适应抓握研究框架。全仓不含执行器写入路径，未经过真机标定或硬件安全认证；任何 `next_N: null`、`safe_N: null`、`recommended_N_valid == 0` 或告警状态**永不代表松手、零力或复用旧指令**。
 
@@ -24,10 +24,10 @@
 | 目标运行环境 | 入口文件 | 核心能力 | 自动化一致率 / 验收 |
 |---|---|---|---|
 | **Node.js 24 / TypeScript** | [src/index.js](../src/index.js) · [src/index.d.ts](../src/index.d.ts) | 全部 28 引擎 + 统一 CLI [tools/tactile.js](../tools/tactile.js) | `node tools/tactile.js release-check`（13 门禁 / 189 单测） |
-| **嵌入式 C99 / C++17 (`ros2_control`)** | [bridges/tactile_grip_core.h](../bridges/tactile_grip_core.h) · [C_EDGE_GUIDE.md](C_EDGE_GUIDE.md) | 纯栈分配、0 `malloc`：`tgl_project_canonical`（面积守恒 `< 1e-9 N`）、`tgl_pad_features`、`tgl_pinch_step`、`tgl_multifinger_step`（2–16 指）、`tgl_worldmodel_observe`（Smith Predictor MPC）、`tgl_shield_filter` | `gcc -std=c99 -Werror` & `g++ -std=c++17 -Werror` 零告警 + 跨语言数值一致率 |
+| **嵌入式 C99 / C++17 (`ros2_control`)** | [bridges/tactile_grip_core.h](../bridges/tactile_grip_core.h) · [C_EDGE_GUIDE.md](C_EDGE_GUIDE.md) | 纯栈分配、0 `malloc`：`tgl_project_canonical`（面积守恒 `< 1e-9 N`）、`tgl_pad_features`、`tgl_pinch_step`、`tgl_multifinger_step`（2–16 指）、`tgl_worldmodel_observe`（Smith Predictor MPC）、`tgl_lifecycle_step`（全周期防空中误放状态机）、`tgl_shield_filter` | `gcc -std=c99 -Werror` & `g++ -std=c++17 -Werror` 零告警 + 跨语言数值一致率 |
 | **Python RL / VLA / 工业总线** | [bridges/tactile_gym_env.py](../bridges/tactile_gym_env.py) · [bridges/tactile_train.py](../bridges/tactile_train.py) · [bridges/protocol_codecs.py](../bridges/protocol_codecs.py) | 5 任务 Gymnasium 兼容环境（含 Safe-RL `shield=True` 与 75 ms 时延 `delayed_pour_mpc`）、零依赖 ARS-v2 训练器、Modbus-RTU / CAN-FD / MuJoCo 桥 | `test/gym-env.test.js`、`test/train-rl.test.js`、`test/protocol-codecs.test.js` |
 | **AI 智能体 MCP 服务端** | [bridges/mcp_tactile_server.py](../bridges/mcp_tactile_server.py) | 15 个严格只读 stdio JSON-RPC 2.0 工具 | `test/mcp-server.test.js` |
-| **离线单文件与 40 Hz 实时工作台** | [demo.html](../demo.html) · [tools/live.js](../tools/live.js) | 27 个离线交互预设（严格 CSP、无外链）+ `127.0.0.1` 仅 `GET` 实时手掌/预测/语义工作台 | `node tools/tactile.js verify`（Chrome 159 桌面+窄屏）+ `stream-bench` |
+| **离线单文件与 40 Hz 实时工作台** | [demo.html](../demo.html) · [tools/live.js](../tools/live.js) | 28 个离线交互预设（严格 CSP、无外链）+ `127.0.0.1` 仅 `GET` 实时手掌/预测/语义工作台 | `node tools/tactile.js verify`（Chrome 159 桌面+窄屏）+ `stream-bench` |
 
 ---
 

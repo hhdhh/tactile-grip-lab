@@ -1,4 +1,4 @@
-// Zero-dependency TypeScript declarations for Tactile Grip Lab (v0.4.0-dev).
+// Zero-dependency TypeScript declarations for Tactile Grip Lab (v0.4.0).
 // Read-only research framework — no actuator write path.
 
 export const VERSION: string;

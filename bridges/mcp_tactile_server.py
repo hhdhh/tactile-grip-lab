@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-SERVER_INFO = {'name': 'tactile-grip-lab-readonly', 'version': '0.4.0-dev'}
+SERVER_INFO = {'name': 'tactile-grip-lab-readonly', 'version': '0.4.0'}
 
 TOOLS = [
     {

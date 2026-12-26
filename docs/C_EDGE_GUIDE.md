@@ -12,7 +12,7 @@
 
 ---
 
-## 2. 六个核心入口函数
+## 2. 七个核心入口函数
 
 | API | 对应 JS 内核 | 适用场景 |
 |---|---|---|
@@ -21,6 +21,7 @@
 | `tgl_pinch_step(&cfg, pads, ...)` | `Grip.Advisor` (`pinch`) | 双指平行夹爪快速集成（2 触面） |
 | `tgl_multifinger_step(&cfg, pads, ...)` | `Grip.Advisor` (`tripod` / `multifinger`) | 2–16 指对向灵巧手（支持逐指 `limit_N` / `limit_Pa` / `mu` / `torsion_radius_mm` 抗扭预算与 `uncertainty_N`） |
 | `tgl_worldmodel_observe(&wm, ...)` | `WorldModel.TactileWorldModel` | 滑动窗趋势回归 + Smith Predictor 时延补偿 + 200 ms 视界 MPC（提前预测 `tts_ms`，冲突时 `recommended_N_valid == 0` fail-closed） |
+| `tgl_lifecycle_step(&lc, ...)` | `Lifecycle.TactileLifecycleFSM` | 全周期 10 态取放接触相态状态机与防空中误放安全互锁（悬空/未满驻留/故障时 `can_release == 0`） |
 | `tgl_shield_filter(&scfg, proposed_N, &sctx, &sout)` | `Shield.TactileSafetyShield` | RL / VLA / 外部控制输出前的确定性 CBF 包络滤波与 7 类硬否决位掩码 |
 
 ---
