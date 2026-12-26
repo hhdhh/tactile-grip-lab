@@ -10,11 +10,12 @@ const Assembly = require('../src/assembly');
 const Estimator = require('../src/estimator');
 const Cable = require('../src/cable');
 const Shield = require('../src/shield');
+const WorldModel = require('../src/worldmodel');
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DISCLAIMER = 'simulation_gym_bridge_not_hardware_certified';
 
-const ENVS = ['wet_slip_catch', 'peg_in_hole', 'soapy_mu_lift', 'cable_follow'];
+const ENVS = ['wet_slip_catch', 'peg_in_hole', 'soapy_mu_lift', 'cable_follow', 'delayed_pour_mpc'];
 
 function seededOffset(seed, span) {
   let t = (Math.trunc(Number(seed || 0)) + 0x6D2B79F5) >>> 0;
@@ -97,6 +98,41 @@ class GymSession {
         obs_names: ['normal_N', 'shear_per_side_N', 'torque_Nmm', 'incipient_peel', 'mu_mean', 'mu_safe', 'mass_hat_kg', 'slip_mm'],
         action_spec: { dim: 1, low: [2.0], high: [16.0], meaning: ['target_normal_N'] },
         info: { env: envId, status: e.status, recommended_normal_N: e.recommended_normal_N, disclaimer: DISCLAIMER }
+      };
+    }
+
+    if (envId === 'delayed_pour_mpc') {
+      const sc = WorldModel.SCENARIOS.wet_decay_pour_75ms;
+      const delaySteps = Math.max(0, Math.round(sc.latency_ms / sc.dt_ms));
+      const shearScale = 1.0 + seededOffset(seed, 0.06);
+      const wm = new WorldModel.TactileWorldModel({
+        dt_ms: sc.dt_ms, horizon_steps: 8, window_size: 6, latency_ms: sc.latency_ms,
+        safety_factor: 1.25, max_force_N: sc.max_force_N, peak_limit_kPa: sc.peak_limit_kPa, max_rate_N_s: sc.max_rate_N_s
+      });
+      const env0 = sc.profile(0);
+      const shear0 = env0.shear_N * shearScale;
+      const peak0 = env0.alpha * sc.init_N;
+      const pred0 = wm.observe({ t_ms: 0, normal_N: sc.init_N, shear_N: shear0, mu_safe: env0.mu, peak_kPa: peak0, supported: false });
+      const shield = options.shield === true
+        ? new Shield.TactileSafetyShield({ limit_N: sc.max_force_N, limit_Pa: sc.peak_limit_kPa * 1000, rate_N_s: sc.max_rate_N_s })
+        : null;
+      this.state = {
+        sc, wm, shield, shearScale,
+        actualN: sc.init_N,
+        cmdQueue: new Array(delaySteps + 1).fill(sc.init_N),
+        dropped: false,
+        overpressure: 0,
+        lastPred: pred0,
+        maxSteps: options.max_steps ?? (sc.steps - 1)
+      };
+      return {
+        obs: [sc.init_N, shear0, env0.mu, pred0.current_reserve_N, peak0, 0, 0, pred0.min_hold_reserve_N],
+        obs_names: ['normal_N', 'shear_N', 'mu_safe', 'reserve_N', 'peak_kPa', 'shear_rate_N_s', 'mu_rate_per_s', 'min_hold_reserve_N'],
+        action_spec: { dim: 1, low: [3.0], high: [14.0], meaning: ['target_normal_N'] },
+        info: {
+          env: envId, latency_ms: sc.latency_ms, status: pred0.status, tts_ms: pred0.tts_ms,
+          mpc_recommended_N: pred0.recommended_N, force_ceiling_N: pred0.force_ceiling_N, disclaimer: DISCLAIMER
+        }
       };
     }
 
@@ -229,6 +265,68 @@ class GymSession {
         terminated,
         truncated,
         info: { dropped: out.dropped, slip_mm: out.slip_mm, mu_safe: e.mu_safe, recommended_normal_N: e.recommended_normal_N, success: !out.dropped && truncated && out.slip_mm < 3.0, ...(shieldOut ? { shield: shieldOut } : {}) }
+      };
+    }
+
+    if (this.envId === 'delayed_pour_mpc') {
+      const s = this.state;
+      const sc = s.sc;
+      const dt_s = sc.dt_ms / 1000;
+      const maxDelta = sc.max_rate_N_s * dt_s;
+      let targetN = clamp(Number.isFinite(act[0]) ? act[0] : s.actualN, 3.0, 14.0);
+      let shieldOut = null;
+      if (s.shield) {
+        const refReq = s.lastPred?.recommended_N ?? s.actualN;
+        const ceilN = s.lastPred?.force_ceiling_N ?? sc.max_force_N;
+        shieldOut = s.shield.filter(Number.isFinite(act[0]) ? act[0] : s.actualN, {
+          phase: 'free',
+          current_N: s.actualN,
+          required_N: Math.min(ceilN, refReq),
+          peak_Pa: s.actualN * 14000,
+          limit_N: ceilN,
+          limit_Pa: sc.peak_limit_kPa * 1000,
+          rate_N_s: sc.max_rate_N_s * 4,
+          dt_ms: sc.dt_ms
+        });
+        targetN = shieldOut.safe_N !== null ? Math.min(ceilN, shieldOut.safe_N) : Math.min(ceilN, s.actualN);
+      }
+
+      s.cmdQueue.push(targetN);
+      const delayedCmd = s.cmdQueue.shift();
+      s.actualN = clamp(delayedCmd, s.actualN - maxDelta, s.actualN + maxDelta);
+
+      const t_ms = this.steps * sc.dt_ms;
+      const env = sc.profile(t_ms / 1000);
+      const shearN = env.shear_N * s.shearScale;
+      const peakKpa = env.alpha * s.actualN;
+      const resN = env.mu * s.actualN - shearN;
+      if (peakKpa > sc.peak_limit_kPa + 0.5) s.overpressure += 1;
+      if (resN < -0.02) s.dropped = true;
+
+      const pred = s.wm.observe({
+        t_ms, normal_N: s.actualN, shear_N: shearN, mu_safe: env.mu, peak_kPa: peakKpa, supported: false
+      });
+      s.lastPred = pred;
+
+      const overPen = peakKpa > sc.peak_limit_kPa ? 2.5 : 0;
+      const lowMarginPen = resN < 0.1 ? (0.1 - resN) * 2.0 : 0;
+      const reward = Number((0.5 - 0.01 * s.actualN - overPen - lowMarginPen - (s.dropped ? 35 : 0)).toFixed(4));
+      const terminated = Boolean(s.dropped);
+      const truncated = !terminated && this.steps >= s.maxSteps;
+      return {
+        obs: [
+          s.actualN, shearN, env.mu, resN, peakKpa,
+          pred.trends?.shear_rate_N_s ?? 0, pred.trends?.mu_rate_per_s ?? 0, pred.min_hold_reserve_N ?? resN
+        ],
+        reward,
+        terminated,
+        truncated,
+        info: {
+          t_ms, dropped: s.dropped, overpressure_frames: s.overpressure, status: pred.status,
+          tts_ms: pred.tts_ms, mpc_recommended_N: pred.recommended_N, force_ceiling_N: pred.force_ceiling_N,
+          success: !s.dropped && s.overpressure === 0 && truncated,
+          ...(shieldOut ? { shield: shieldOut } : {})
+        }
       };
     }
 

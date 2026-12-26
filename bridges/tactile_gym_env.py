@@ -17,7 +17,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 WORKER = os.path.join(ROOT, 'tools', 'gym-worker.js')
-ENVS = ('wet_slip_catch', 'peg_in_hole', 'soapy_mu_lift', 'cable_follow')
+ENVS = ('wet_slip_catch', 'peg_in_hole', 'soapy_mu_lift', 'cable_follow', 'delayed_pour_mpc')
 DISCLAIMER = 'simulation_gym_bridge_not_hardware_certified'
 
 
@@ -106,6 +106,10 @@ def _heuristic_action(env_id, obs, info):
     if env_id == 'cable_follow':
         hints = info.get('hints') or {}
         return [float(hints.get('steer_y_mm', 0.0)), float(hints.get('steer_pitch_deg', 0.0)), 1.0]
+    if env_id == 'delayed_pour_mpc':
+        rec_n = info.get('mpc_recommended_N')
+        ceil_n = info.get('force_ceiling_N') or 12.8
+        return [float(rec_n) if rec_n is not None else min(float(obs[0]), float(ceil_n))]
     return [0.0]
 
 
@@ -118,6 +122,8 @@ def _blind_action(env_id, obs):
         return [3.8]
     if env_id == 'cable_follow':
         return [0.0, 0.0, 1.0]
+    if env_id == 'delayed_pour_mpc':
+        return [4.2]
     return [0.0]
 
 
@@ -148,7 +154,7 @@ def run_demo(seed=42):
 
 def format_markdown(rep):
     lines = [
-        '# Tactile Gym RL Bridge · Python 4 任务闭环对比（零依赖）',
+        '# Tactile Gym RL Bridge · Python 5 任务闭环对比（零依赖）',
         '',
         '| Environment | Obs Dim | Blind Reward / Success | Tactile Policy Reward / Success |',
         '|---|---:|---|---|',

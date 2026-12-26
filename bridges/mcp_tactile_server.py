@@ -77,7 +77,7 @@ TOOLS = [
     },
     {
         'name': 'tactile_gym_benchmark',
-        'description': 'Run the 4-task Python Gymnasium tactile RL benchmark (blind vs tactile baseline) and return JSON scores.',
+        'description': 'Run the 5-task Python Gymnasium tactile RL benchmark (blind vs tactile baseline) and return JSON scores.',
         'inputSchema': {
             'type': 'object',
             'properties': {

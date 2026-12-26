@@ -58,7 +58,7 @@ test('read-only MCP JSON-RPC 2.0 server handles initialize, tools/list, tools/ca
 
   const gym = JSON.parse(lines[7].result.content[0].text);
   assert.equal(lines[7].result.isError, false);
-  assert.equal(gym.envs.length, 4);
+  assert.equal(gym.envs.length, 5);
   assert.ok(gym.envs.every(e => e.tactile_policy.success === true));
 
   const shield = JSON.parse(lines[8].result.content[0].text);

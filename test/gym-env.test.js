@@ -7,8 +7,8 @@ const { GymSession, ENVS } = require('../tools/gym-worker');
 
 const root = path.resolve(__dirname, '..');
 
-test('GymSession exposes all 4 continuous-control tactile RL environments cleanly', () => {
-  assert.equal(ENVS.length, 4);
+test('GymSession exposes all 5 continuous-control tactile RL environments cleanly', () => {
+  assert.equal(ENVS.length, 5);
   const s = new GymSession();
   for (const id of ENVS) {
     const r0 = s.reset(id, 7);
@@ -20,7 +20,7 @@ test('GymSession exposes all 4 continuous-control tactile RL environments cleanl
   }
 });
 
-test('Python TactileGymEnv beats blind baseline across all 4 tasks via zero-dep stdio bridge', () => {
+test('Python TactileGymEnv beats blind baseline across all 5 tasks via zero-dep stdio bridge', () => {
   const res = spawnSync(
     'python3',
     [path.join(root, 'bridges/tactile_gym_env.py'), '--demo', '--json'],
@@ -29,7 +29,7 @@ test('Python TactileGymEnv beats blind baseline across all 4 tasks via zero-dep 
   assert.equal(res.status, 0, res.stderr);
   assert.equal(res.stderr.trim(), '');
   const data = JSON.parse(res.stdout);
-  assert.equal(data.envs.length, 4);
+  assert.equal(data.envs.length, 5);
 
   for (const row of data.envs) {
     assert.equal(row.tactile_policy.success, true, `${row.env}: tactile policy must succeed`);
@@ -41,8 +41,8 @@ test('Python TactileGymEnv beats blind baseline across all 4 tasks via zero-dep 
   }
 });
 
-test('Safe-RL Shielded mode (options.shield=true) prevents hostile mid-air release drops in wet_slip_catch & soapy_mu_lift', () => {
-  for (const envId of ['wet_slip_catch', 'soapy_mu_lift']) {
+test('Safe-RL Shielded mode (options.shield=true) prevents hostile mid-air release drops in wet_slip_catch, soapy_mu_lift, and delayed_pour_mpc', () => {
+  for (const envId of ['wet_slip_catch', 'soapy_mu_lift', 'delayed_pour_mpc']) {
     const hostileAct = envId === 'wet_slip_catch' ? [-0.5] : [0.5];
     // Unshielded hostile agent drops the object
     const raw = new GymSession();

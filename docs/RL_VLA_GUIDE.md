@@ -12,11 +12,12 @@
 python3 bridges/tactile_gym_env.py --demo
 ```
 
-支持 4 项连续控制触觉任务：
+支持 5 项连续控制触觉任务：
 - `wet_slip_catch`（7 维观测 / 1 维动作）：Cattaneo-Mindlin 局部剥离与湿滑突变抢先补力
 - `peg_in_hole`（6 维观测 / 3 维动作）：Whitney 轴孔插装柔顺纠偏与防几何楔紧
 - `soapy_mu_lift`（8 维观测 / 1 维动作）：未知肥皂湿滑玻璃在线贝叶斯摩擦辨识与稳握
 - `cable_follow`（6 维观测 / 3 维动作）：基于指腹 2D PCA 脊线提取的 S 弯柔性线缆随动
+- `delayed_pour_mpc`（8 维观测 / 1 维动作）：75 ms 执行/总线时延下湿滑衰减叠加增重，含 `TactileWorldModel` 趋势观测量与 Safe-RL 护盾支持
 
 ```python
 from bridges.tactile_gym_env import TactileGymEnv
@@ -34,7 +35,7 @@ with TactileGymEnv('wet_slip_catch', shield=True) as env:
 [bridges/tactile_train.py](../bridges/tactile_train.py) 使用纯 Python 3 标准库实现 **ARS-v2（Augmented Random Search）+ 零点保持 RMS 归一化 + 风险厌恶 CVaR 验证选择**，从盲控基线（0/5 失败）出发训练紧凑线性-tanh 策略并导出可审阅 JSON 权重：
 
 ```sh
-# 一次性训练全部 4 大触觉任务并在 5 个未见种子（100..104）上评测泛化能力
+# 一次性训练全部 5 大触觉任务并在 5 个未见种子（100..104）上评测泛化能力
 python3 bridges/tactile_train.py --env all --iters 22
 
 # 保存单任务权重并在独立进程复测
@@ -84,18 +85,19 @@ const out = shield.filter(proposedForceN, {
 
 ---
 
-## 5. 12 工具只读 MCP JSON-RPC 2.0 服务端
+## 5. 13 工具只读 MCP JSON-RPC 2.0 服务端
 
-[bridges/mcp_tactile_server.py](../bridges/mcp_tactile_server.py) 无需任何第三方 SDK，可直接通过 stdio 接入任意支持 MCP 协议的 AI 智能体，暴露 12 个只读工具：
-1. `tactile_framework_info`（25 引擎、灵巧手与柔顺物体元数据）
+[bridges/mcp_tactile_server.py](../bridges/mcp_tactile_server.py) 无需任何第三方 SDK，可直接通过 stdio 接入任意支持 MCP 协议的 AI 智能体，暴露 13 个只读工具：
+1. `tactile_framework_info`（26 引擎、灵巧手与柔顺物体元数据）
 2. `tactile_doctor`（记录时序、标定与坏点体检）
 3. `tactile_annotate_recording`（`TactilePipeline` 自动分段与风险标注）
-4. `tactile_audit_repo`（零依赖、回环安全、CSP 与 25 引擎审计）
-5. `tactile_policy_arena`（8 任务多域闭环策略竞技场）
+4. `tactile_audit_repo`（零依赖、回环安全、CSP 与 26 引擎审计）
+5. `tactile_policy_arena`（11 任务多域闭环策略竞技场）
 6. `tactile_replay_diff`（单/双记录 A/B 策略差异分析）
 7. `tactile_stress_profile`（纳秒级吞吐与 p99 实时延迟压测）
-8. `tactile_gym_benchmark`（Python 4 任务触觉 RL 基准对比）
+8. `tactile_gym_benchmark`（Python 5 任务触觉 RL 基准对比）
 9. `tactile_shield_audit`（对抗性 VLA 幻觉 CBF 安全护盾合规审计）
 10. `tactile_thermal_eval`（7 场景瞬态热触觉材质蓄热系数与高温防烫评测）
 11. `tactile_sim2real_audit`（Sim-to-Real 硬件扰动蒙特卡洛域随机化压测与 Wilson 95% CI）
 12. `tactile_active_explore`（主动触觉环形 GP 轮廓重建与信息增益 NBV 触探评测）
+13. `tactile_worldmodel_eval`（75 ms 时延短视界触觉世界模型与 Smith Predictor MPC 基准评测）
