@@ -47,7 +47,7 @@ TOOLS = [
     },
     {
         'name': 'tactile_policy_arena',
-        'description': 'Run the 10-challenge closed-loop Tactile Policy Arena simulation benchmark and return JSON scores.',
+        'description': 'Run the 11-challenge closed-loop Tactile Policy Arena simulation benchmark and return JSON scores.',
         'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
     },
     {

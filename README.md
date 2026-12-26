@@ -26,7 +26,7 @@ node tools/live.js --scenario tour
 
 打开 `http://127.0.0.1:8765/`。页面会显示实时压力热图、逐触面特征、建议租约和风险事件。合成源只用于软件验证，按 `Ctrl-C` 停止服务。也可以使用 `pour`、`pressure`、`drift`、`fault`、`dexterous`（五指灵巧手）或 `inspire`（因时 RH56 风格 7 触区灵巧手）场景。
 
-要接入自己的 JSONL 管道，可执行 `node tools/live.js --stdin`，再把带有协议头和触觉帧的 JSON Lines 写入标准输入。文件回放使用 `node tools/live.js --file examples/mixed.jsonl`。服务同时提供 `/offline`（离线 25 预设实验台）、`/showcase`（零脚本 SVG 全景架构展示页）与 `/semantic.json`（仅在 `LIVE` 期间返回接地 VLA 语义词元的只读 `GET` 接口，断流或过期即返回 `404`）。
+要接入自己的 JSONL 管道，可执行 `node tools/live.js --stdin`，再把带有协议头和触觉帧的 JSON Lines 写入标准输入。文件回放使用 `node tools/live.js --file examples/mixed.jsonl`。服务同时提供 `/offline`（离线 26 预设实验台）、`/showcase`（零脚本 SVG 全景架构展示页）与 `/semantic.json`（仅在 `LIVE` 期间返回接地 VLA 语义词元的只读 `GET` 接口，断流或过期即返回 `404`）。
 
 浏览器只在收到新鲜的单调时钟帧、服务状态为 `LIVE` 且模型输出 `HOLD`、`TRIM` 或 `RAISE` 时显示建议。心跳不能续租，超过 100 ms 没有新采样会进入 `STALE`，服务断开会进入 `DISCONNECTED`，建议变为 `—`，最后一帧只作为历史数据保留。漂移风险会锁存，需结束本次会话后重新核验。
 
